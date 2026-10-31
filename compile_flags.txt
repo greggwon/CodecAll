@@ -1,0 +1,5 @@
+-std=c99
+-Iinclude
+-Isrc
+-I../include
+-I../src

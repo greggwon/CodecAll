@@ -1,0 +1,98 @@
+[
+ {
+  "directory": "/Users/gregg/Documents/vocals",
+  "file": "src/analysis.c",
+  "arguments": [
+   "cc",
+   "-std=c99",
+   "-Iinclude",
+   "-Isrc",
+   "-c",
+   "src/analysis.c"
+  ]
+ },
+ {
+  "directory": "/Users/gregg/Documents/vocals",
+  "file": "src/fft.c",
+  "arguments": [
+   "cc",
+   "-std=c99",
+   "-Iinclude",
+   "-Isrc",
+   "-c",
+   "src/fft.c"
+  ]
+ },
+ {
+  "directory": "/Users/gregg/Documents/vocals",
+  "file": "src/synthesis.c",
+  "arguments": [
+   "cc",
+   "-std=c99",
+   "-Iinclude",
+   "-Isrc",
+   "-c",
+   "src/synthesis.c"
+  ]
+ },
+ {
+  "directory": "/Users/gregg/Documents/vocals",
+  "file": "src/wav.c",
+  "arguments": [
+   "cc",
+   "-std=c99",
+   "-Iinclude",
+   "-Isrc",
+   "-c",
+   "src/wav.c"
+  ]
+ },
+ {
+  "directory": "/Users/gregg/Documents/vocals",
+  "file": "tests/test_sine.c",
+  "arguments": [
+   "cc",
+   "-std=c99",
+   "-Iinclude",
+   "-Isrc",
+   "-c",
+   "tests/test_sine.c"
+  ]
+ },
+ {
+  "directory": "/Users/gregg/Documents/vocals",
+  "file": "tests/test_tones.c",
+  "arguments": [
+   "cc",
+   "-std=c99",
+   "-Iinclude",
+   "-Isrc",
+   "-c",
+   "tests/test_tones.c"
+  ]
+ },
+ {
+  "directory": "/Users/gregg/Documents/vocals",
+  "file": "tools/vocompare.c",
+  "arguments": [
+   "cc",
+   "-std=c99",
+   "-Iinclude",
+   "-Isrc",
+   "-c",
+   "tools/vocompare.c"
+  ]
+ },
+ {
+  "directory": "/Users/gregg/Documents/vocals",
+  "file": "tools/vocodec.c",
+  "arguments": [
+   "cc",
+   "-std=c99",
+   "-Iinclude",
+   "-Isrc",
+   "-c",
+   "tools/vocodec.c"
+  ]
+ }
+]
