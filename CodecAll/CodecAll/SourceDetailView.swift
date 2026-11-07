@@ -10,6 +10,11 @@ import SwiftData
 struct SourceDetailView: View {
 	@Bindable var item: CodecSource
 	@Environment(ConnectionStore.self) private var connections
+	/// Playback gain in dB, app-wide.
+	@AppStorage("outputGainDB") private var outputGainDB = 12.0
+	@AppStorage("outputHighPass") private var outputHighPass = true
+	@AppStorage("outputLowPass") private var outputLowPass = false
+	@AppStorage("outputLowMidCut") private var outputLowMidCut = false
 
 	var body: some View {
 		let conn = connections.connection(for: item)
@@ -36,7 +41,7 @@ struct SourceDetailView: View {
 							conn.disconnect()
 						} else {
 							UserDefaults.standard.set(item.user, forKey: "lastCallsign")
-							conn.connect(item)
+							connections.connect(item)
 						}
 					}
 					.keyboardShortcut(.defaultAction)
@@ -59,19 +64,40 @@ struct SourceDetailView: View {
 					LabeledContent("Mic level", value: String(format: "%.0f dBFS", conn.micLevelDBFS))
 					LabeledContent("AGC gain", value: String(format: "%+.0f dB → %.0f dBFS",
 																	conn.micGainDB, conn.micLevelDBFS + conn.micGainDB))
+					if conn.micLimiting {
+						Text("AGC limiting: input level is high")
+							.font(.callout)
+							.foregroundStyle(.orange)
+					}
 				}
 				if let err = conn.txError {
 					Text(err)
 						.font(.callout)
 						.foregroundStyle(.red)
+				} else if let advice = conn.txAdvice, !conn.transmitting {
+					Text(advice)
+						.font(.callout)
+						.foregroundStyle(.orange)
 				} else if conn.isActive && !conn.canTransmit {
-					Text("Transmit is not available for this codec yet.")
+					Text("Transmit is not available for this  codec yet.")
 						.font(.callout)
 						.foregroundStyle(.secondary)
 				}
 			}
 			Section("Audio") {
 				Toggle("Mute", isOn: Bindable(conn).muted)
+				Toggle("HPF 180 Hz", isOn: $outputHighPass)
+				Toggle("Cut 250 Hz (-4 dB)", isOn: $outputLowMidCut)
+				Toggle("LPF 3 kHz", isOn: $outputLowPass)
+				LabeledContent("Output gain") {
+					HStack {
+						Slider(value: $outputGainDB, in: 0...24, step: 1)
+							.frame(maxWidth: 220)
+						Text(String(format: "+%.0f dB", outputGainDB))
+							.monospacedDigit()
+							.frame(width: 52, alignment: .trailing)
+					}
+				}
 				if conn.ignoredFrames > 0 {
 					LabeledContent("Ignored frames (own)", value: "\(conn.ignoredFrames)")
 				}
@@ -103,6 +129,16 @@ struct SourceDetailView: View {
 			}
 		}
 		.formStyle(.grouped)
+		.onAppear {
+			conn.outputGainDB = outputGainDB
+			conn.outputHighPass = outputHighPass
+			conn.outputLowPass = outputLowPass
+			conn.outputLowMidCut = outputLowMidCut
+		}
+		.onChange(of: outputGainDB) { conn.outputGainDB = outputGainDB }
+		.onChange(of: outputHighPass) { conn.outputHighPass = outputHighPass }
+		.onChange(of: outputLowPass) { conn.outputLowPass = outputLowPass }
+		.onChange(of: outputLowMidCut) { conn.outputLowMidCut = outputLowMidCut }
 		.navigationTitle(item.name)
 	}
 
@@ -180,6 +216,7 @@ private struct SourceFields: View {
 		case .dmr: return "DMR ID"
 		case .ysf: return "Reflector"
 		case .nxdn: return "Talkgroup"
+		case .dstar: return "Reflector"
 		default: return "ID"
 		}
 	}
@@ -190,8 +227,14 @@ private struct SourceFields: View {
 					  text: $src.codecId.sourceId)
 			TextField("Host", text: $src.host)
 			TextField("Port", value: $src.port, format: .number.grouping(.never))
+			if let ds = src as? DSTARSource {
+				ModuleField(ds: ds)
+			}
 			if let dmr = src as? DMRSource {
 				TalkgroupField(dmr: dmr)
+			}
+			if let nxdn = src as? NXDNSource {
+				NXDNIDField(nxdn: nxdn)
 			}
 		}
 	}
@@ -202,5 +245,21 @@ private struct TalkgroupField: View {
 
 	var body: some View {
 		TextField("Talkgroup", value: $dmr.talkgroup, format: .number.grouping(.never))
+	}
+}
+
+private struct NXDNIDField: View {
+	@Bindable var nxdn: NXDNSource
+
+	var body: some View {
+		TextField("NXDN ID (for TX)", value: $nxdn.radioID, format: .number.grouping(.never))
+	}
+}
+
+private struct ModuleField: View {
+	@Bindable var ds: DSTARSource
+
+	var body: some View {
+		TextField("Module", text: $ds.module)
 	}
 }

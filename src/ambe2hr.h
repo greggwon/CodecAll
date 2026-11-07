@@ -58,14 +58,14 @@ int voc_hr_decode(voc_hr_state *s, const uint8_t bits[VOC_HR_BITS],
                   voc_params *p);
 
 /*
- * 72-bit channel frame (3600 bps), structure from the claims of
- * US 8,359,197: voice bits 0-11 -> Golay(24,12) codeword c0; voice bits
- * 12-23 -> Golay(23,12) codeword c1, XORed with a scrambling sequence
- * derived from the first parameter codeword; voice bits 24-48 unprotected.
- *
- * NOT YET INTEROPERABLE: the scrambling-sequence generator, the Golay
- * generator polynomial and the order of the 72 bits on air are not given
- * in the patent; placeholders are used (docs/AMBE2HR.md).
+ * 72-bit channel frame (3600 bps; DMR, NXDN EHR, P25 phase 2), structure
+ * from the claims of US 8,359,197: voice bits 0-11 -> extended Golay
+ * (24,12) c0; voice bits 12-23 -> Golay (23,12) c1, XORed with a sequence
+ * seeded from them; voice bits 24-48 unprotected. Details solved against
+ * the NXDN TS 1-A test vectors and DMR traffic (docs/AMBE2HR.md): generator
+ * 0xC75; c1 sequence p(0) = 16 u0, p(n) = 173 p(n-1) + 13849 mod 2^16, bit
+ * = p >= 32768; the 72 bits c0 c1 u2 u3 are written down 4 columns of 18
+ * and sent row by row (bit s on air at 4 (s mod 18) + s / 18).
  */
 #define VOC_HR_CH_BITS 72
 

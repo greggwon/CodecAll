@@ -7,11 +7,12 @@
  *   phase      uint32, 2^32 = one cycle; frequency is a per-sample
  *              increment, a frequency sweep a second-order increment
  *   cosine     voc_cos_q15[] (1024 points per cycle), linear interpolation
- *   amplitude  Q12, linear ramp per sample
+ *   amplitude  Q12, cross-fade window Q15
  *   voiced sum Q8 in int32
  *   unvoiced   512-point int32 FFT with Q15 twiddles, bins in Q4
- * Float is used only to convert the frame's parameters (a few operations
- * per harmonic per frame), which software floating point handles cheaply.
+ * Float is used only for the frame's parameters (formant enhancement,
+ * phase regeneration and conversion: per harmonic per frame), which
+ * software floating point handles cheaply.
  */
 #include "voc.h"
 
@@ -23,6 +24,10 @@
 #define SY_NFFT  512
 #define SY_LOG2  9
 #define SY_TWOPI 6.283185307179586f
+#define SY_BETA  50      /* see synthesis.c */
+#define SY_D     19
+#define SY_LAMBDA 0.44f
+#define SY_GAMMA 0.72f
 /* Amplitude clamp (2x full scale): keeps the Q8 voiced sum of all 64
  * harmonics at or below 2^30, so int32 accumulation cannot overflow. */
 #define AMP_MAX  65536.0f
@@ -31,7 +36,9 @@ extern const int16_t voc_cos_q15[1025];
 
 struct voc_synth {
     voc_params prev;
-    uint32_t   phase[VOC_MAX_HARM + 1];
+    uint32_t   psi;                     /* phase of the fundamental */
+    uint32_t   phi[VOC_MAX_HARM + 1];   /* regenerated phases of prev */
+    int32_t    ws[SY_N + 1];            /* cross-fade window, Q15 */
     int32_t    uv_tail[SY_N];   /* Q8 */
     int16_t    hann[2 * SY_N];  /* Q15 */
     uint32_t   rng;
@@ -56,6 +63,13 @@ static uint32_t w_to_inc(float w)
     return (uint32_t)lrintf(w * (4294967296.0f / SY_TWOPI) * 0.5f) * 2u;
 }
 
+/* Radians (any range) to a phase. */
+static uint32_t rad_to_ph(float r)
+{
+    r -= SY_TWOPI * floorf(r / SY_TWOPI + 0.5f);
+    return (uint32_t)(int32_t)lrintf(r * (2147483648.0f / SY_TWOPI)) * 2u;
+}
+
 static int32_t amp_q12(float a)
 {
     if (a > AMP_MAX)
@@ -72,6 +86,10 @@ voc_synth *voc_synth_new(uint32_t seed)
     for (n = 0; n < 2 * SY_N; n++) {
         uint32_t ph = (uint32_t)(((uint64_t)n << 32) / (2 * SY_N));
         s->hann[n] = (int16_t)((32767 - cos_q15(ph)) >> 1);
+    }
+    for (n = 0; n <= SY_N; n++) {
+        int32_t w = (32768 * (SY_N + SY_BETA - 2 * n)) / (2 * SY_BETA);
+        s->ws[n] = w > 32768 ? 32768 : w < 0 ? 0 : w;
     }
     s->rng = seed ? seed : 0x12345678u;
     s->prev.w0 = SY_TWOPI * 100.0f / VOC_FS;
@@ -94,69 +112,111 @@ static uint32_t xorshift(voc_synth *s)
     return x;
 }
 
-/* One sinusoid over the frame into out[] (Q8): amplitude a0->a1 (Q12),
- * frequency increment f0->f1. Returns the phase after the frame. */
-static uint32_t track(int32_t *out, uint32_t ph, int32_t a0, int32_t a1,
-                      uint32_t f0, uint32_t f1)
+/* Formant enhancement and phase regeneration: see synthesis.c. */
+static void enhance(const voc_params *in, voc_params *p)
+{
+    float R0 = 0.0f, R1 = 0.0f, e = 0.0f, mx = 0.0f, k, g;
+    int l;
+
+    *p = *in;
+    /* The weights do not depend on the level: work on amplitudes scaled
+     * to a peak of 1 so R0^3 cannot overflow. */
+    for (l = 1; l <= p->L; l++)
+        if (in->amp[l] > mx)
+            mx = in->amp[l];
+    if (mx <= 0.0f)
+        return;
+    for (l = 1; l <= p->L; l++) {
+        float m = in->amp[l] / mx;
+        R0 += m * m;
+        R1 += m * m * cosf(in->w0 * l);
+    }
+    if (R0 * R0 - R1 * R1 <= 0.0f)
+        return;
+    k = 0.96f * (float)M_PI / (in->w0 * R0 * (R0 * R0 - R1 * R1));
+    for (l = 1; l <= p->L; l++) {
+        float m = in->amp[l] / mx;
+        float w = sqrtf(m) *
+                  powf(k * (R0 * R0 + R1 * R1 - 2.0f * R0 * R1 * cosf(in->w0 * l)), 0.25f);
+        p->amp[l] = (w > 1.2f ? 1.2f : w) * m;
+        e += p->amp[l] * p->amp[l];
+    }
+    g = mx * sqrtf(R0 / e);
+    for (l = 1; l <= p->L; l++)
+        p->amp[l] *= g;
+}
+
+static void regen_phase(const voc_params *p, uint32_t *phi)
+{
+    float B[VOC_MAX_HARM + SY_D + 1];
+    int L = p->L, l, m;
+
+    B[0] = 0.0f;
+    for (l = 1; l <= L; l++)
+        B[l] = log2f(p->amp[l] > 1.0f ? p->amp[l] : 1.0f);
+    for (l = L + 1; l <= L + SY_D; l++)
+        B[l] = B[L] - SY_GAMMA * (l - L);
+    for (l = 1; l <= L; l++) {
+        float sum = 0.0f;
+        for (m = 1; m <= SY_D; m += 2)
+            sum += (B[l + m] - B[abs(l - m)]) / m;
+        phi[l] = rad_to_ph(SY_LAMBDA * sum);
+    }
+}
+
+/* One sinusoid over the frame into out[] (Q8): amplitude ws[n] * a0 +
+ * ws[N - n] * a1 (Q12), starting phase ph, frequency increment f0 -> f1. */
+static void track(const voc_synth *s, int32_t *out, uint32_t ph, int32_t a0,
+                  int32_t a1, uint32_t f0, uint32_t f1)
 {
     int32_t d = (int32_t)(f1 - f0) / SY_N;
-    int32_t da = (a1 - a0) / SY_N, a = a0;
     uint32_t f = f0 + (uint32_t)(d / 2);
     int n;
     for (n = 0; n < SY_N; n++) {
+        int32_t a = (int32_t)(((int64_t)s->ws[n] * a0 +
+                               (int64_t)s->ws[SY_N - n] * a1) >> 15);
         out[n] += (int32_t)(((int64_t)a * cos_q15(ph)) >> 19);
         ph += f;
         f += (uint32_t)d;
-        a += da;
     }
-    return ph;
 }
 
-/* Harmonic pairing across frames: see synthesis.c. */
+/* Harmonic l to harmonic l, regenerated phase: see synthesis.c. */
 static void synth_voiced(voc_synth *s, const voc_params *cur, int32_t *out)
 {
     const voc_params *pv = &s->prev;
-    float pw = pv->w0, cw = cur->w0, tol = 0.5f * (pw < cw ? pw : cw);
-    uint32_t nph[VOC_MAX_HARM + 1];
-    uint8_t used[VOC_MAX_HARM + 1];
-    int l, j;
+    float pw = pv->w0, cw = cur->w0;
+    uint32_t psi1 = s->psi + w_to_inc(0.5f * (pw + cw)) * SY_N;
+    uint32_t phi[VOC_MAX_HARM + 1];
+    int smooth = fabsf(cw - pw) < 0.1f * cw;
+    int L = pv->L > cur->L ? pv->L : cur->L, l;
 
-    memset(used, 0, sizeof(used));
-    for (l = 1; l <= cur->L; l++)
-        nph[l] = s->phase[l] + w_to_inc(l * cw) * SY_N;
-
-    for (l = 1; l <= cur->L; l++) {
-        float fc = l * cw, best = tol;
-        int jb = 0, jc = (int)lrintf(fc / pw);
-        if (!cur->voiced[l] || fc >= (float)M_PI)
+    regen_phase(cur, phi);
+    for (l = 1; l <= L; l++) {
+        int vp = l <= pv->L && pv->voiced[l] && l * pw < (float)M_PI;
+        int vc = l <= cur->L && cur->voiced[l] && l * cw < (float)M_PI;
+        uint32_t th0 = (uint32_t)l * s->psi + s->phi[l];
+        uint32_t th1 = (uint32_t)l * psi1 + phi[l];
+        if (vp && vc && smooth && l < 8) {
+            /* Phase difference left after the frequency sweep, wrapped to
+             * +-pi, spread over the frame as a frequency offset. */
+            uint32_t sweep = w_to_inc(0.5f * l * (pw + cw)) * SY_N;
+            float dw = (float)(int32_t)(th1 - th0 - sweep) * (SY_TWOPI / 4294967296.0f) / SY_N;
+            track(s, out, th0, amp_q12(pv->amp[l]), amp_q12(cur->amp[l]),
+                  w_to_inc(l * pw + dw), w_to_inc(l * cw + dw));
             continue;
-        for (j = jc - 1; j <= jc + 1; j++) {
-            if (j < 1 || j > pv->L || used[j] || !pv->voiced[j])
-                continue;
-            if (fabsf(j * pw - fc) < best) {
-                best = fabsf(j * pw - fc);
-                jb = j;
-            }
         }
-        if (jb) {
-            used[jb] = 1;
-            nph[l] = track(out, s->phase[jb], amp_q12(pv->amp[jb]),
-                           amp_q12(cur->amp[l]), w_to_inc(jb * pw),
-                           w_to_inc(fc));
-        } else {
-            uint32_t f = w_to_inc(fc);
-            nph[l] = track(out, s->phase[l], 0, amp_q12(cur->amp[l]), f, f);
+        if (vp) {
+            uint32_t f = w_to_inc(l * pw);
+            track(s, out, th0, amp_q12(pv->amp[l]), 0, f, f);
+        }
+        if (vc) {
+            uint32_t f = w_to_inc(l * cw);
+            track(s, out, th1 - f * SY_N, 0, amp_q12(cur->amp[l]), f, f);
         }
     }
-    for (j = 1; j <= pv->L; j++)
-        if (pv->voiced[j] && !used[j] && j * pw < (float)M_PI) {
-            uint32_t f = w_to_inc(j * pw);
-            track(out, s->phase[j], amp_q12(pv->amp[j]), 0, f, f);
-        }
-
-    for (l = 1; l <= VOC_MAX_HARM; l++)
-        s->phase[l] = l <= cur->L ? nph[l]
-                                  : s->phase[l] + w_to_inc(l * cw) * SY_N;
+    s->psi = psi1;
+    memcpy(s->phi, phi, sizeof(phi));
 }
 
 /* In-place inverse FFT without the 1/N factor: x[n] = sum X[k] e^{+j..}. */
@@ -237,11 +297,13 @@ static void synth_unvoiced(voc_synth *s, const voc_params *cur, int32_t *out)
     }
 }
 
-void voc_synthesize(voc_synth *s, const voc_params *p, int16_t out[VOC_FRAME])
+void voc_synthesize(voc_synth *s, const voc_params *in, int16_t out[VOC_FRAME])
 {
+    voc_params ep, *p = &ep;
     int32_t buf[SY_N];
     int n;
 
+    enhance(in, &ep);
     memset(buf, 0, sizeof(buf));
     synth_voiced(s, p, buf);
     synth_unvoiced(s, p, buf);

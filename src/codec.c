@@ -5,6 +5,7 @@
 #include "voc.h"
 #include "ambe2hr.h"
 #include "tonedet.h"
+#include "dstar.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -13,18 +14,20 @@
 #include <codec2/codec2.h>
 #endif
 
-/* Frame error processing for the 72-bit frame: conceal when c0 is
- * uncorrectable or more than this many bits were corrected in total. */
+/* Frame error processing for the 72-bit frames (hr72, D-STAR): conceal
+ * when c0 is uncorrectable or more than this many bits were corrected in
+ * total. */
 #define HR72_MAX_CORRECTED 5
 
 static const char *const mode_names[VOC_MODE_COUNT] = {
-    "model", "hr", "hr72", "c2-3200", "c2-1600",
+    "model", "hr", "hr72", "c2-3200", "c2-1600", "dstar",
 };
 
 struct voc_enc {
     voc_mode      mode;
     voc_analyzer *an;
     voc_params    last;         /* VOC_MODE_MODEL pass-through */
+    voc_dstar_enc ds;
 #ifdef VOC_ENABLE_AMBE2_HR
     voc_hr_state  hr;
     voc_tonedet   td;
@@ -38,6 +41,7 @@ struct voc_dec {
     voc_mode      mode;
     voc_synth    *sy;
     voc_enc      *link;
+    voc_dstar_state ds;
 #ifdef VOC_ENABLE_AMBE2_HR
     voc_hr_state  hr;
 #endif
@@ -64,6 +68,7 @@ static int mode_built(voc_mode m)
 {
     switch (m) {
     case VOC_MODE_MODEL:
+    case VOC_MODE_DSTAR:
         return 1;
     case VOC_MODE_HR49:
     case VOC_MODE_HR72:
@@ -127,6 +132,10 @@ voc_enc *voc_enc_new(voc_mode m)
         voc_tonedet_init(&e->td);
 #endif
         break;
+    case VOC_MODE_DSTAR:
+        e->an = voc_analyzer_new();
+        voc_dstar_enc_init(&e->ds);
+        break;
     default:
 #ifdef VOC_ENABLE_CODEC2
         e->c2 = c2_open(m);
@@ -153,6 +162,10 @@ voc_dec *voc_dec_new(voc_mode m)
 #ifdef VOC_ENABLE_AMBE2_HR
         voc_hr_init(&d->hr);
 #endif
+        break;
+    case VOC_MODE_DSTAR:
+        d->sy = voc_synth_new(1);
+        voc_dstar_init(&d->ds);
         break;
     default:
 #ifdef VOC_ENABLE_CODEC2
@@ -199,6 +212,7 @@ static int frame_bits(voc_mode m)
     case VOC_MODE_HR72: return 72;
     case VOC_MODE_C2_3200:
     case VOC_MODE_C2_1600: return 64;
+    case VOC_MODE_DSTAR: return DS_FRAME_BITS;
     default: return 0;
     }
 }
@@ -237,6 +251,13 @@ void voc_encode(voc_enc *e, const int16_t *pcm, uint8_t *bits)
         break;
     }
 #endif
+    case VOC_MODE_DSTAR: {
+        uint8_t v[DS_VOICE_BITS];
+        voc_analyze(e->an, pcm, &p);
+        voc_dstar_encode(&e->ds, &p, v);
+        voc_dstar_pack(v, bits);
+        break;
+    }
 #ifdef VOC_ENABLE_CODEC2
     case VOC_MODE_C2_3200:
     case VOC_MODE_C2_1600: {
@@ -290,6 +311,19 @@ int voc_decode(voc_dec *d, const uint8_t *bits, int16_t *pcm)
         break;
     }
 #endif
+    case VOC_MODE_DSTAR: {
+        uint8_t v[DS_VOICE_BITS];
+        int nerr = voc_dstar_unpack(bits, v);
+        if (nerr < 0 || nerr > HR72_MAX_CORRECTED) {
+            voc_dstar_conceal(&d->ds, &p);
+            ret = -1;
+        } else {
+            voc_dstar_decode_voice(&d->ds, v, &p);
+            ret = nerr;
+        }
+        voc_synthesize(d->sy, &p, pcm);
+        break;
+    }
 #ifdef VOC_ENABLE_CODEC2
     case VOC_MODE_C2_3200:
     case VOC_MODE_C2_1600: {
@@ -317,6 +351,10 @@ void voc_decode_erasure(voc_dec *d, int16_t *pcm)
         voc_synthesize(d->sy, &p, pcm);
         return;
 #endif
+    case VOC_MODE_DSTAR:
+        voc_dstar_conceal(&d->ds, &p);
+        voc_synthesize(d->sy, &p, pcm);
+        return;
     default:
         /* Modes without concealment of their own: silence. */
         memset(pcm, 0, sizeof(int16_t) * frame_samples(d->mode));

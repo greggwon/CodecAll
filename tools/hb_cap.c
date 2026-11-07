@@ -5,7 +5,14 @@
  * receives, for checking the 72-bit channel frame against real traffic.
  * It never sends DMRD (voice or data) packets.
  *
- *   hb_cap [-c conf] [-t seconds] [-o out.hbc] TALKGROUP
+ *   hb_cap [-c conf] [-t seconds] [-o out.hbc] [-m] [-s SOFTWARE] [-p PACKAGE]
+ *          [-x] TALKGROUP
+ *
+ *   -m  format latitude/longitude/height as MMDVMHost does
+ *   -s/-p  software / package identification strings in the configuration
+ *   -x  diagnostic: stop as soon as the configuration is accepted or refused
+ *   -H HOST  use this master instead of hbhost= (same credentials)
+ *   -O OPTS  raw RPTO options string instead of "TS2=<talkgroup>"
  *
  * conf (default ~/.config/vocals/brandmeister.conf), outside the repo:
  *   id=<DMR ID>            password=<SelfCare hotspot password>
@@ -84,7 +91,12 @@ int main(int argc, char **argv)
     char confpath[512], line[256], outpath[512] = "";
     char pw[128] = "", call[16] = "", host[256] = "", port[8] = "62031";
     uint32_t base = 0, id, tg, salt = 0;
-    int suffix = -1, state = ST_LOGIN, i;
+    int suffix = -1, state = ST_LOGIN, quiet = 0, i;
+    const char *raw_opts = NULL;
+    const char *host_override = NULL;
+    int suffix_arg = -1;        /* -S: ID suffix, overrides suffix= */
+    int mmdvm_fmt = 0, check_only = 0;
+    const char *software = "vocals-hb_cap 1.0", *package = "vocals";
     double dur = 600, t0, last_tx, last_rx;
     long n_dmrd = 0, n_voice = 0, n_calls = 0;
     uint32_t cur_stream = 0;
@@ -99,13 +111,27 @@ int main(int argc, char **argv)
             snprintf(confpath, sizeof(confpath), "%s", argv[++i]);
         else if (!strcmp(argv[i], "-t"))
             dur = atof(argv[++i]);
+        else if (!strcmp(argv[i], "-m"))
+            mmdvm_fmt = 1;
+        else if (!strcmp(argv[i], "-O"))
+            raw_opts = argv[++i];
+        else if (!strcmp(argv[i], "-H"))
+            host_override = argv[++i];
+        else if (!strcmp(argv[i], "-x"))
+            check_only = 1;
+        else if (!strcmp(argv[i], "-s"))
+            software = argv[++i];
+        else if (!strcmp(argv[i], "-p"))
+            package = argv[++i];
         else if (!strcmp(argv[i], "-o"))
             snprintf(outpath, sizeof(outpath), "%s", argv[++i]);
+        else if (!strcmp(argv[i], "-S"))
+            suffix_arg = atoi(argv[++i]);
         else
             break;
     }
     if (i != argc - 1) {
-        fprintf(stderr, "usage: hb_cap [-c conf] [-t sec] [-o out.hbc] TALKGROUP\n");
+        fprintf(stderr, "usage: hb_cap [-c conf] [-S suffix] [-t sec] [-o out.hbc] TALKGROUP\n");
         return 2;
     }
     tg = (uint32_t)strtoul(argv[i], NULL, 10);
@@ -131,11 +157,15 @@ int main(int argc, char **argv)
     }
     if (f)
         fclose(f);
+    if (suffix_arg >= 0)
+        suffix = suffix_arg;
     if (!base || !pw[0] || !call[0] || !host[0]) {
         fprintf(stderr, "need id=, password=, callsign=, hbhost= in %s\n", confpath);
         return 1;
     }
     id = suffix >= 0 ? base * 100 + (uint32_t)suffix : base;
+    if (host_override)
+        snprintf(host, sizeof(host), "%s", host_override);
 
     if (!outpath[0]) {
         char ts[32];
@@ -179,16 +209,16 @@ int main(int argc, char **argv)
         ssize_t n = recv(g_sock, b, sizeof(b), 0);
         double t = now_s();
 
-        if (t - last_tx >= 5.0) {
-            if (state == ST_RUN)
-                send_cmd("RPTPING", id, NULL, 0);
-            else
-                send_cmd("RPTL", id, NULL, 0), state = ST_LOGIN;
+        /* Keepalive every 10 s once running. The login is sent once and
+         * never repeated: re-sending to a slow master restarts its login
+         * and looks like badgering. */
+        if (state == ST_RUN && t - last_tx >= 10.0) {
+            send_cmd("RPTPING", id, NULL, 0);
             last_tx = t;
         }
-        if (t - last_rx > 30.0) {
-            fprintf(stderr, "hb_cap: no reply for 30 s, giving up\n");
-            break;
+        if (t - last_rx > 30.0 && !quiet) {
+            fprintf(stderr, "hb_cap: no reply for 30 s, still trying\n");
+            quiet = 1;
         }
         if (n < 0) {
             if (errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR)
@@ -196,6 +226,7 @@ int main(int argc, char **argv)
             continue;
         }
         last_rx = t;
+        quiet = 0;
         {
             uint64_t us = (uint64_t)((t - t0) * 1e6);
             uint8_t rec[10];
@@ -239,12 +270,20 @@ int main(int argc, char **argv)
             }
             case ST_AUTH: {
                 char c[302];
-                snprintf(c, sizeof(c),
-                         "%-8.8s%09u%09u%02u%02u%08.4f%09.4f%03d%-20.20s%-19.19s%c"
-                         "%-124.124s%-40.40s%-40.40s",
-                         call, HB_FREQ, HB_FREQ, 1u, 1u, 0.0, 0.0, 0, "Tulsa OK",
-                         "vocals RX-only", '4', "", "vocals-hb_cap 1.0",
-                         "vocals");
+                if (mmdvm_fmt)          /* as MMDVMHost: %08f / %09f / %03d */
+                    snprintf(c, sizeof(c),
+                             "%-8.8s%09u%09u%02u%02u%08f%09f%03d%-20.20s%-19.19s%c"
+                             "%-124.124s%-40.40s%-40.40s",
+                             call, HB_FREQ, HB_FREQ, 1u, 1u, 0.0, 0.0, 0, "Tulsa OK",
+                             "RX-only test", '4', "", software, package);
+                else
+                    snprintf(c, sizeof(c),
+                             "%-8.8s%09u%09u%02u%02u%08.4f%09.4f%03d%-20.20s%-19.19s%c"
+                             "%-124.124s%-40.40s%-40.40s",
+                             call, HB_FREQ, HB_FREQ, 1u, 1u, 0.0, 0.0, 0, "Tulsa OK",
+                             "vocals RX-only", '4', "", software, package);
+                fprintf(stderr, "hb_cap: config %zu bytes, software \"%s\", package \"%s\"%s\n",
+                        strlen(c), software, package, mmdvm_fmt ? ", MMDVMHost formatting" : "");
                 send_cmd("RPTC", id, c, strlen(c));
                 state = ST_CONFIG;
                 fprintf(stderr, "hb_cap: authenticated\n");
@@ -252,10 +291,18 @@ int main(int argc, char **argv)
             }
             case ST_CONFIG: {
                 char o[64];
-                snprintf(o, sizeof(o), "TS2=%u", tg);
+                if (check_only) {
+                    fprintf(stderr, "hb_cap: CONFIGURATION ACCEPTED (diagnostic run, disconnecting)\n");
+                    g_stop = 1;
+                    break;
+                }
+                if (raw_opts)
+                    snprintf(o, sizeof(o), "%s", raw_opts);
+                else
+                    snprintf(o, sizeof(o), "TS2=%u", tg);
                 send_cmd("RPTO", id, o, strlen(o));
                 state = ST_OPTIONS;
-                fprintf(stderr, "hb_cap: configured, requesting static TG %u\n", tg);
+                fprintf(stderr, "hb_cap: configured, options \"%s\"\n", o);
                 break;
             }
             case ST_OPTIONS:
@@ -268,7 +315,8 @@ int main(int argc, char **argv)
             last_tx = t;
         } else if (n >= 6 && !memcmp(b, "MSTNAK", 6)) {
             fprintf(stderr, "hb_cap: master refused (state %d)%s\n", state,
-                    state == ST_AUTH ? " - check the hotspot password" : "");
+                    state == ST_AUTH ? " - check the hotspot password" :
+                    state == ST_CONFIG ? " - CONFIGURATION REFUSED" : "");
             if (state == ST_OPTIONS) {
                 state = ST_RUN;     /* run without the option */
             } else {

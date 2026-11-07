@@ -9,6 +9,8 @@ import Foundation
 import Observation
 import SwiftData
 
+private let connLog = MyLogger(logger: "Connection")
+
 @Observable
 final class SourceConnection {
 	enum Status: Equatable {
@@ -35,15 +37,41 @@ final class SourceConnection {
 	/// Why voice from this source cannot be heard yet, if it cannot.
 	private(set) var voiceNote: String?
 	var muted = false
+	/// Playback gain, dB.
+	var outputGainDB: Double = 12 {
+		didSet { audio.gainDB = outputGainDB }
+	}
+	/// 180 Hz high-pass on playback.
+	var outputHighPass = true {
+		didSet { audio.highPass = outputHighPass }
+	}
+	/// 250 Hz cut on playback.
+	var outputLowMidCut = false {
+		didSet { audio.lowMidCut = outputLowMidCut }
+	}
+	/// 3 kHz low-pass on playback.
+	var outputLowPass = false {
+		didSet { audio.lowPass = outputLowPass }
+	}
 	/// The current transmission is our own (from MSeven); not played.
 	private(set) var talkerIgnored = false
+	/// After our own transmission from here, the next one in our callsign
+	/// starting before this time is a parrot (echo test) playing it back,
+	/// and is played.
+	@ObservationIgnored private var echoUntil: Date?
+	/// Longest wait for a parrot's playback.
+	static let echoWindow: TimeInterval = 30
 	private(set) var ignoredFrames = 0
 	private(set) var transmitting = false
 	private(set) var txFrames = 0
 	private(set) var txError: String?
+	/// MicAGC's advice on the last transmission (too soft, noisy).
+	private(set) var txAdvice: String?
 	/// Microphone level before gain, and the AGC gain, while transmitting.
 	private(set) var micLevelDBFS: Double = -90
 	private(set) var micGainDB: Double = 0
+	/// The AGC is holding the microphone down now.
+	private(set) var micLimiting = false
 
 	@ObservationIgnored private var link: Link?
 	@ObservationIgnored private let audio = AudioOutput()
@@ -89,12 +117,20 @@ final class SourceConnection {
 			}
 			link = DMRLink(host: src.host, port: src.port, id: id, password: item.creds,
 						   callsign: item.user, talkgroup: UInt32(clamping: dmr.talkgroup))
-		} else if src is NXDNSource {
+		} else if let ds = src as? DSTARSource {
+			guard let module = ds.module.uppercased().first, module.isLetter else {
+				status = .failed("Enter a module letter (A-Z)")
+				return
+			}
+			link = DStarLink(host: src.host, port: src.port, callsign: item.user,
+							 reflector: src.codecId.sourceId.trimmingCharacters(in: .whitespaces), module: module)
+		} else if let nx = src as? NXDNSource {
 			guard let tg = UInt16(src.codecId.sourceId.trimmingCharacters(in: .whitespaces)) else {
 				status = .failed("Enter a valid NXDN talkgroup (1-65535)")
 				return
 			}
-			link = NXDNLink(host: src.host, port: src.port, callsign: item.user, talkgroup: tg)
+			link = NXDNLink(host: src.host, port: src.port, callsign: item.user, talkgroup: tg,
+							source: UInt16(clamping: nx.radioID))
 		} else {
 			link = YSFLink(host: src.host, port: src.port, callsign: item.user)
 		}
@@ -110,11 +146,15 @@ final class SourceConnection {
 		concealedFrames = 0
 		talker = nil
 		status = .connecting
+		connLog.info("\(item.name): connecting to \(src.host):\(src.port) as \(item.user)")
 		audio.start()
 		link.start()
 	}
 
 	func disconnect() {
+		if link != nil {
+			connLog.info("disconnect requested")
+		}
 		stopTransmit()
 		link?.stop()
 		link = nil
@@ -157,8 +197,10 @@ final class SourceConnection {
 		self.encoder = encoder
 		self.mic = mic
 		txError = nil
+		txAdvice = nil
 		txFrames = 0
 		transmitting = true
+		connLog.info("transmit started")
 		let id = UInt32(item.src?.codecId.sourceId.trimmingCharacters(in: .whitespaces) ?? "") ?? 0
 		for f in engine.beginTransmission(TxIdentity(callsign: item.user, id: id)) {
 			link.send(f)
@@ -173,10 +215,12 @@ final class SourceConnection {
 			if let agc = self.mic?.agc {
 				self.micLevelDBFS = agc.levelDBFS
 				self.micGainDB = agc.gainDB
+				self.micLimiting = agc.isLimiting
 			}
 		}
 		mic.start { [weak self] problem in
 			guard let self, let problem else { return }
+			connLog.warning("microphone: \(problem)")
 			self.txError = problem
 			self.stopTransmit()
 		}
@@ -188,10 +232,19 @@ final class SourceConnection {
 	/// PTT released: flush and send the terminator.
 	func stopTransmit() {
 		guard transmitting else { return }
+		// The microphone first delivers what its AGC look-ahead still holds
+		// (260 ms), while transmitting is still on.
+		mic?.stop()
+		txAdvice = mic?.agc.advice
+		if let txAdvice {
+			connLog.info("mic: \(txAdvice)")
+		}
 		transmitting = false
+		micLimiting = false
+		connLog.info("transmit ended after \(txFrames) frames")
+		echoUntil = Date.now + Self.echoWindow
 		txTimer?.invalidate()
 		txTimer = nil
-		mic?.stop()
 		mic = nil
 		encoder = nil
 		if let engine, let link {
@@ -230,16 +283,24 @@ final class SourceConnection {
 	private func handle(_ event: LinkEvent) {
 		switch event {
 		case .linked(let what):
+			connLog.info("linked: \(what)")
 			status = .connected(what)
 		case .failed(let why):
+			connLog.warning("connection failed: \(why)")
 			stopTransmit()
 			link = nil
 			stopAudio()
 			talker = nil
 			status = .failed(why)
 		case .talker(let who):
+			connLog.fine(who.map { "talker: \($0)" } ?? "talker ended")
 			talker = who
 			talkerIgnored = who.map(isIgnoredTalker) ?? false
+			if talkerIgnored, let until = echoUntil, Date.now < until {
+				connLog.info("playing our own transmission back (echo/parrot)")
+				talkerIgnored = false
+				echoUntil = nil
+			}
 			if let who {
 				lastHeard.insert(Heard(who: who, at: .now), at: 0)
 				if lastHeard.count > 20 {
@@ -272,21 +333,35 @@ final class SourceConnection {
 }
 
 /// One SourceConnection per CodecSource, created on first use.
+///
+/// Keyed by the model object, not persistentModelID: a newly inserted
+/// item's ID is temporary and changes when SwiftData first saves, which
+/// left a playing connection that no view could reach.
 @Observable
 final class ConnectionStore {
-	@ObservationIgnored private var connections: [PersistentIdentifier: SourceConnection] = [:]
+	@ObservationIgnored private var connections: [ObjectIdentifier: SourceConnection] = [:]
 
 	func connection(for item: CodecSource) -> SourceConnection {
-		if let c = connections[item.persistentModelID] {
+		if let c = connections[ObjectIdentifier(item)] {
 			return c
 		}
 		let c = SourceConnection()
-		connections[item.persistentModelID] = c
+		connections[ObjectIdentifier(item)] = c
 		return c
+	}
+
+	/// Connects one source, closing every other connection first, so only
+	/// one source plays at a time.
+	func connect(_ item: CodecSource) {
+		let c = connection(for: item)
+		for other in connections.values where other !== c && other.isActive {
+			other.disconnect()
+		}
+		c.connect(item)
 	}
 
 	/// Disconnects and forgets a source that is being deleted.
 	func remove(_ item: CodecSource) {
-		connections.removeValue(forKey: item.persistentModelID)?.disconnect()
+		connections.removeValue(forKey: ObjectIdentifier(item))?.disconnect()
 	}
 }

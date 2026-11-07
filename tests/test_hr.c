@@ -170,12 +170,32 @@ static int test_nxdn_vectors(void)
     return ok;
 }
 
-/* 72-bit channel frame: clean round trip; any 3 errors in c0 plus any 3 in
- * c1 corrected; a corrupted c0 changes the descrambling of c1, so c1's
- * syndrome is no longer valid (the purpose of the scrambler). */
+/* On-air position of bit s of c0 c1 u2 u3 (see ambe2hr.h). */
+static int ch_pos(int s)
+{
+    return 4 * (s % 18) + s / 18;
+}
+
+/* 72-bit channel frame: the NXDN TS 1-A 7.2.1 EHR test vectors (tone and
+ * silence, 49 and 72 bits) both ways; clean round trip; one error in c0
+ * plus two in c1 corrected. */
 static int test_fec72(void)
 {
+    static const char *vec[2][2] = {
+        { "FEE2121212100", "CEA8FE83ACC458200A" },
+        { "F801A99F8CE08", "B9E881526173002A6B" },
+    };
     int i, j, fails = 0;
+    for (i = 0; i < 2; i++) {
+        uint8_t v[52], ch[VOC_HR_CH_BITS], want[VOC_HR_CH_BITS], out[VOC_HR_BITS];
+        hex_bits(vec[i][0], 52, v);
+        hex_bits(vec[i][1], 72, want);
+        voc_hr_fec_encode(v, ch);
+        if (memcmp(ch, want, sizeof(ch)))
+            fails++;
+        if (voc_hr_fec_decode(want, out) != 0 || memcmp(v, out, VOC_HR_BITS))
+            fails++;
+    }
     for (i = 0; i < 500; i++) {
         uint8_t v[VOC_HR_BITS], ch[VOC_HR_CH_BITS], out[VOC_HR_BITS];
         for (j = 0; j < VOC_HR_BITS; j++)
@@ -183,9 +203,10 @@ static int test_fec72(void)
         voc_hr_fec_encode(v, ch);
         if (voc_hr_fec_decode(ch, out) != 0 || memcmp(v, out, VOC_HR_BITS))
             fails++;
-        ch[rnd() % 24] ^= 1;
-        ch[24 + rnd() % 23] ^= 1;
-        ch[24 + (rnd() % 23)] ^= 1;
+        ch[ch_pos(rnd() % 24)] ^= 1;
+        j = rnd() % 23;
+        ch[ch_pos(24 + j)] ^= 1;
+        ch[ch_pos(24 + (j + 1 + rnd() % 22) % 23)] ^= 1;
         if (voc_hr_fec_decode(ch, out) < 0 || memcmp(v, out, 24))
             fails++;
     }

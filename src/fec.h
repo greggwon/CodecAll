@@ -22,6 +22,14 @@ uint32_t voc_golay23_decode(uint32_t cw23, int *nerr);
 uint32_t voc_golay24_encode(uint32_t data12);
 uint32_t voc_golay24_decode(uint32_t cw24, int *nerr);
 
+/* The same codes with the reciprocal generator 0xC75 (x^11 + x^10 + x^6 +
+ * x^5 + x^4 + x^2 + 1), as in the AMBE 72-bit frames of D-STAR and AMBE+2
+ * half rate. */
+uint32_t voc_golay23r_encode(uint32_t data12);
+uint32_t voc_golay23r_decode(uint32_t cw23, int *nerr);
+uint32_t voc_golay24r_encode(uint32_t data12);
+uint32_t voc_golay24r_decode(uint32_t cw24, int *nerr);
+
 /* Hamming (15,11), generator x^4 + x + 1. Corrects 1 error. */
 uint32_t voc_hamming15_encode(uint32_t data11);
 uint32_t voc_hamming15_decode(uint32_t cw15, int *nerr);

@@ -40,6 +40,11 @@ struct ContentView: View {
 							}
 						}
 						Button("Add NXDN Source") { addItem(CodecSource(NXDNSource(31313))) }
+						Menu("Add D-STAR Source") {
+							ForEach(DSTARPreset.all) { p in
+								Button(p.title) { addItem(CodecSource(p.makeSource())) }
+							}
+						}
 					} label: {
 						Label("Add Source", systemImage: "plus")
 					}
@@ -59,6 +64,7 @@ struct ContentView: View {
 		case .dmr: return "dot.radiowaves.left.and.right"
 		case .ysf: return "dot.radiowaves.up.forward"
 		case .nxdn: return "dot.radiowaves.forward"
+		case .dstar: return "star.circle"
 		default: return "questionmark.circle"
 		}
 	}
@@ -86,7 +92,7 @@ struct ContentView: View {
 #Preview {
     ContentView()
 		.environment(ConnectionStore())
-		.modelContainer(for: [CodecID.self, Source.self, DMRSource.self, YSFSource.self, NXDNSource.self, CodecSource.self], inMemory: true)
+		.modelContainer(for: [CodecID.self, Source.self, DMRSource.self, YSFSource.self, NXDNSource.self, DSTARSource.self, CodecSource.self], inMemory: true)
 }
 
 /// YSF reflectors offered in the Add menu (host list: pistar.uk YSF_Hosts).
@@ -106,6 +112,30 @@ struct YSFPreset: Identifiable {
 		let s = YSFSource(id)
 		s.host = host
 		s.port = port
+		return s
+	}
+}
+
+/// D-STAR reflectors reachable over DExtra (UDP 30001), from the DVRef
+/// directory; the Japanese XLX245/274/296 cluster is busy in Asian daytime.
+struct DSTARPreset: Identifiable {
+	var id: String { reflector + module }
+	let reflector: String
+	let module: String
+	let title: String
+	let host: String
+
+	static let all = [
+		DSTARPreset(reflector: "XRF458", module: "A", title: "XRF458 A (Kansas City Wide)", host: "136.35.141.187"),
+		DSTARPreset(reflector: "XLX245", module: "Z", title: "XLX245 Z (Japan)", host: "153.171.107.170"),
+		DSTARPreset(reflector: "XLX296", module: "Z", title: "XLX296 Z (Japan, linked to XLX245)", host: "153.127.50.48"),
+		DSTARPreset(reflector: "XLX301", module: "C", title: "XLX301 C (Canberra, Australia)", host: "44.32.9.156"),
+		DSTARPreset(reflector: "XLX033", module: "E", title: "XLX033 E (France, linked to XLX933)", host: "164.132.230.151"),
+	]
+
+	func makeSource() -> DSTARSource {
+		let s = DSTARSource(reflector, module: module)
+		s.host = host
 		return s
 	}
 }

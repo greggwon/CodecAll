@@ -260,7 +260,139 @@ decode/re-encode loss).
   transmissions (the reflector transcodes) to map the 48 voice bits
   against the decoded AMBE+2 parameters.
 
-### 19. Next unblocked items
+### 19. D-STAR AMBE 72-bit frame solved; 48-bit map started (2026-10-31)
+Data: 30-min simultaneous capture XRF458 A (D-STAR) + YSF32453, Kansas City
+Wide transcodes between them; YSF arrives 0.43 s ahead of D-STAR. 33,121
+distinct D-STAR frames.
+- 72 bits = 12 groups of 6, slot s of group g at bit 6g+s:
+  s0 = c0 data (u0, 12 bits, g0 = MSB), s1 = c0 parity, s2 = c1 data,
+  s3 = c1 parity, s4/s5 = unprotected (u2, u3). c0, c1: Golay(23,12),
+  generator 0xC75, in "data slots then parity slots" order; bits 67/69 are
+  the 24th bits. c1 is XORed with a PN sequence p(0) = 16*u0,
+  p(n) = 173 p(n-1) + 13849 mod 65536, bit = p >= 32768 (the IMBE
+  modulation of TIA-102.BABA, a published standard — hypothesis form; the
+  positions/verification are from our captures). Verified: c0 valid in all
+  frames tested, descrambled c1 valid in 3000/3000.
+  (Found by: GF(2) null space of the frame matrix — 11 relations on the
+  24 s0/s1 positions — then Golay validity searches.)
+- 48 voice bits = u0 (12) + u1 (12, descrambled) + u2 (12) + u3 (12).
+  Mutual information against paired YSF parameters:
+  pitch: 7-bit index b = u0.0..u0.5 (MSB first) + u3.11 (LSB);
+         f0/8000 = 2^-((b + 195.07)/45.86) fitted (rms 0.0075 oct) — the
+         AMBE+2 Eq. [1] quantizer (195.626, 45.368) within error.
+         Correction (2026-11-01): against the YSF f0 itself (not its
+         index) every b from 48 to 102 decodes 5.3% low with 195.626;
+         src/dstar.c uses 192.126 (the curve shifted 3.5 steps).
+  voicing: u3.1..u3.4 (+ u0.0 correlates via pitch range).
+  gain/level: u0.6..u0.10 (+ u0.11?).
+  u1, u2, rest of u3: no pitch/voicing/level information — spectral
+  shape (PRBA/HOC-like), to be mapped next.
+- gain: 6 bits gi = u0.6..u0.9 (MSB first) + u3.5 + u3.6; ABSOLUTE (not
+  differential): YSF G = 0.144*gi - 0.025 (log2), 0.87 dB/step.
+- voicing: 4 bits u3.1..u3.4, 16 entries, mostly "voiced up to band N"
+  patterns (codebook estimated from paired YSF band voicing).
+- spectral: the remaining 31 bits (u0.10, u0.11, u1, u2, u3.0, u3.7-10).
+  Predicted from the previous frame (rho 0.65: held-out R2 0.73 vs 0.66
+  for the previous frame alone). Working field hypothesis (pairwise
+  interaction analysis): A u0.10 u0.11 u1.0-4 u3.7 u3.8 (9), B u1.5-9
+  u3.9 u3.10 (7), C u1.10 u1.11 u2.0 u2.1 (4), D u2.2-5 (4), E u2.6-9
+  (4), F u2.10 u2.11 u3.0 (3).
+- Prototype decoder (pitch/gain/voicing + estimated additive tables):
+  energy contour follows the YSF decode of the same speech (corr 0.90),
+  but spectra are wrong for talkers other than AE5ME (KD4CAU: -13 dB below
+  1 kHz): 85% of training frames were AE5ME via the M17 transcoder.
+- Resolved with the full 2-hour capture (129k paired frames, 15+ talkers):
+  the 31 spectral bits map onto the AMBE+2 representation of the
+  prediction residual (rho 0.65, Table 4 blocks): R1 = u0.10 u0.11 u1.0
+  u3.7 u3.8, R2 = u1.1 u1.2, R3 = u1.3 u1.4, R4 = u1.5 u1.6 u3.9, R5 =
+  u1.7, R6 = u1.8 u3.10, R7 = u1.9 (scalar-like), HOC blocks 0-3 =
+  u1.10 u1.11 u2.0 u2.1 / u2.2-5 / u2.6-9 / u2.10 u2.11 u3.0. Magnitude
+  scale: synthesis amplitude = 2 x magnitude (measured offset 1.001 log2,
+  same as our AMBE+2 interpretation). Estimated additive tables + 1.15
+  contrast: held-out talkers within -2..+2 dB level of the YSF rendering.
+- Library: src/dstar.c + generated src/dstar_tables.c, codec mode "dstar"
+  (decode only, always built: the D-STAR AMBE patents have expired); C
+  matches the Python reference decoder (tools/dstar). Next: listening test
+  in CodecAll; Golay correction of c0/c1; better tables as data grows.
+
+### 20. D-STAR spectral tables rebuilt (2026-11-01)
+Full record, with sources and evidence per step: docs/DSTAR.md (D9-D14).
+- Ablation: the buzz is the spectral envelope (LSD 6.87 dB; 1.97 dB with
+  the reference envelope), not pitch or voicing.
+- The D-STAR/YSF pairing was off by up to several frames: D-STAR packets
+  arrive in bursts and were paired by arrival time. Now paired by DSVT
+  sequence number and per-chunk pitch alignment (tools/dstar/build_seq.py).
+- New spectral decoder: one 64-point log2 envelope row per field index,
+  predicted from the previous envelope with rho 0.80 (fitted; the leakage
+  of US 6,131,084), fitted through time (tools/dstar/fit_env.py).
+  Held-out talkers 0.73 of the envelope variance explained; all frames
+  0.79 / 4.0 dB shape error vs 0.64 / 5.2 dB for the section 19 tables.
+- Speech origin (native D-STAR, DMR via BM3104, M17 via M17LNK) does not
+  change the fit: the transcoded reference is not the limit.
+- Captures now kept in refs: qso1, now1, kcw3 (paired), xlx245z (Japan,
+  out-of-sample test only).
+
+### 21. Synthesiser: regenerated phase and formant enhancement (2026-11-01)
+Record of the listening tests that led here: docs/DSTAR.md D15-D21.
+- Voiced synthesis now follows US 5,701,390 (expired): harmonic l paired
+  with harmonic l; phase at each frame boundary = l x the fundamental's
+  running phase + a phase regenerated from the log2 envelope (odd kernel
+  0.44/m, |m| <= 19, roll-off 0.72 per harmonic above L); one continuous
+  sinusoid only for l < 8 with pitch change under 10%, otherwise a 50-sample
+  trapezoid cross-fade. Replaces frequency-nearest pairing and
+  phase-locked harmonics (all harmonics peaking together: the "ring").
+- Formant enhancement before synthesis, US 5,247,579 Eq. (3)-(6) (expired):
+  first-order all-pole fit, weights capped at 1.2. Our addition: the
+  frame's energy is restored afterwards so levels do not change.
+- Same in src/synthesis_fx.c; fixed vs float sample SNR 43-55 dB on three
+  hr captures (section 13's 64.6-69.5 dB was on the speech corpus, so not
+  directly comparable). Levels identical.
+- Levels within 1% of before on every clip; no frame-boundary clicks.
+  Listening (YSF, D-STAR, NXDN): "noticeably less tingy on the end of
+  syllables"; with enhancement "clearer and crisper".
+
+### 22. D-STAR: Golay correction; gain/voicing refit checked (2026-11-01)
+Record: docs/DSTAR.md D22-D23.
+- c0 and c1 are now Golay-corrected (up to 3 bits each); bit 67 is c0's
+  parity, so 4 errors in c0 are detected. voc_decode returns the corrected
+  count and conceals above 5, as for hr72. No correctable errors occur in
+  211k captured reflector frames (only the end-of-stream filler fails), so
+  this is for raw RF sources; injected 1-3 bit errors are all corrected.
+- Gain/voicing refit on the new pairing: 3.14 -> 3.10 dB level spread,
+  0.884 -> 0.887 band agreement held out; not adopted.
+
+### 23. AMBE+2 72-bit channel frame solved; DMR decodes (2026-11-02)
+Record: docs/AMBE2HR.md (72-bit channel frame), steps 1-5.
+- Found from a receive-only TGIF capture (13,983 DMR frames) plus the two
+  NXDN TS 1-A EHR test vectors: Golay generator 0xC75 for c0 (with overall
+  parity) and c1; c1 sequence = TIA-102.BABA's (our placeholder was
+  already right); on-air order = c0 c1 u2 u3 down 4 columns of 18.
+- voc_hr_fec_encode/decode now bit-exact with both NXDN vectors; every
+  captured TGIF frame passes both Golay checks; speech decodes.
+- src/fec.c gains the 0xC75 Golay codes (voc_golay23r/24r_*), now also used
+  by src/dstar.c.
+- Networks: BrandMeister refuses this receive-only client's configuration;
+  TGIF accepts it (account "User Security" password; talkgroup set in
+  TGIF Self Care, the TS2= option is ignored).
+
+### 24. DMR transmit; DMR both ways on TGIF (2026-11-02)
+- Burst coding written from ETSI TS 102 361-1 V2.7.1 (refs/dmr, free from
+  etsi.org): voice LC header and terminator (RS (12,9) + CRC mask,
+  BPTC (196,96), slot type Golay (20,8), MS data sync), voice superframe
+  (MS voice sync in A, embedded LC in B-E with QR (16,7,6) EMB and the
+  Hamming (16,11,4) BPTC + 5-bit checksum, null F).
+- tools/dmr/dmr_tx.py re-encodes the TGIF capture's headers (5/5),
+  terminators (7/7) and FLCO 0 embedded LC bit for bit; the remaining
+  superframes carry talker alias (FLCO 4). CodecAll's DMRCodec reproduces
+  dmr_tx.py's vectors byte for byte.
+- On air (user): W5GGW in TGIF last-heard; TGIF parrot playback of our
+  encoded speech "sounds great"; live TG 4455 decode intelligible.
+- App fixes the same day: 300 ms playout prebuffer (TGIF packet gaps:
+  1% over 256 ms), and UDP links now send their goodbye (RPTCL, YSFU)
+  before closing (TGIF showed the hotspot still connected).
+- D-STAR refit with four times the paired data: no gain (DSTAR.md D24).
+
+### 25. Next unblocked items
 - Measure FIXED=1 cycles on real Cortex-M hardware or a cycle-accurate
   simulator (needs an arm-none-eabi toolchain; none installed here).
 - Integer analyser (encoder) if an MCU encoder is wanted.

@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")/.."
 OUT=refs/patents
 mkdir -p "$OUT"
-for p in US5630011A US5649050A US5701390A US5715365A US5754974A US5826222A \
+for p in US5247579A US5630011A US5649050A US5701390A US5715365A US5754974A US5826222A \
          US6199037B1 US8315860B2 US8359197B2 US8595002B2; do
     [ -f "$OUT/$p.html" ] || curl -sfL -A "Mozilla/5.0" -o "$OUT/$p.html" \
         "https://patents.google.com/patent/$p/en"

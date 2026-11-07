@@ -79,3 +79,12 @@ func unpackBits(_ bytes: ArraySlice<UInt8>) -> [UInt8] {
 	}
 	return bits
 }
+
+/// Shared helper: bits (most significant first) to bytes.
+func packBits(_ bits: [UInt8]) -> [UInt8] {
+	var out = [UInt8](repeating: 0, count: bits.count / 8)
+	for (i, b) in bits.enumerated() where b != 0 {
+		out[i >> 3] |= 0x80 >> UInt8(i & 7)
+	}
+	return out
+}

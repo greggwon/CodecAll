@@ -12,7 +12,7 @@ import SwiftData
 struct CodecAllApp: App {
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
-			CodecID.self, DMRSource.self, YSFSource.self, NXDNSource.self, CodecSource.self, Source.self
+			CodecID.self, DMRSource.self, YSFSource.self, NXDNSource.self, DSTARSource.self, CodecSource.self, Source.self
         ])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 

@@ -33,6 +33,7 @@ The USB-3000 manual lists US 5,630,011; 5,649,050; 5,701,390; 5,715,365;
 | **8,359,197** | **Half-rate vocoder** | **2003-04-01** | **Active — adjusted expiry 2028-05-20** (granted 2013, patent-term adjustment) | **The AMBE+2 half-rate 2450 bps format** |
 | 5,630,011 | Quantization of harmonic amplitudes representing speech | 1990-12-05 | Expired 2014 | Magnitude quantisation (IMBE-era) |
 | 5,649,050 | Maintaining data rate integrity despite mismatched rates | 1993-03-15 | Expired | |
+| 5,247,579 | Methods for speech transmission (not on the USB-3000 list; cited by 5,701,390) | 1990-12-05 | Expired | Formant enhancement in the decoder |
 
 ### US 8,359,197 is the key document
 

@@ -1,0 +1,17 @@
+{
+  "status": "success",
+  "generated_at": "2026-10-31T19:05:29.398947Z",
+  "_dvref_metadata": {
+    "license": {
+      "name": "Creative Commons Attribution 4.0 International",
+      "spdx_id": "CC-BY-4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "attribution": "Reflector data provided by DVRef — https://dvref.com/",
+    "aup_url": "https://dvref.com/aup/"
+  },
+  "data": {
+    "reflectors": [],
+    "notice": "D-Star reflector listings (REF, DCS, XRF) are currently disabled in DVRef. XRF is being split out into a dedicated app; REF and DCS are maintained externally."
+  }
+}

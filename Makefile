@@ -4,7 +4,7 @@ CFLAGS  += -Iinclude -Isrc -D_DEFAULT_SOURCE $(EXTRA)
 LDLIBS  += -lm
 
 LIB_SRC := src/fft.c src/analysis.c src/synthesis.c src/wav.c \
-           src/ambe2hr.c src/ambe2hr_tables.c src/tonedet.c src/fec.c src/fec_tables.c src/codec.c
+           src/ambe2hr.c src/ambe2hr_tables.c src/tonedet.c src/fec.c src/fec_tables.c src/dstar.c src/dstar_tables.c src/dstar_enc_tables.c src/codec.c
 
 # AMBE+2-compatible half-rate frame (US 8,359,197, in force in the US until
 # ~2028-05-20; see docs/PATENTS.md). Off by default: build with `make HR=1`.

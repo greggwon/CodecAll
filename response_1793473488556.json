@@ -1,0 +1,3602 @@
+{
+  "status": "success",
+  "generated_at": "2026-10-31T19:04:47.976671Z",
+  "_dvref_metadata": {
+    "license": {
+      "name": "Creative Commons Attribution 4.0 International",
+      "spdx_id": "CC-BY-4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "attribution": "Reflector data provided by DVRef — https://dvref.com/",
+    "aup_url": "https://dvref.com/aup/"
+  },
+  "data": {
+    "networks": [
+      {
+        "network": "01HAMRADIODX",
+        "slug": "01hamradiodx",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/01hamradiodx/talkgroups/",
+        "url": "http://radiodigitalspain.ddns.net/dashboard",
+        "sponsor": null,
+        "servers": [
+          {
+            "server": "01HAMRADIODX",
+            "slug": "01hamradiodx-server-01hamradiodx",
+            "dns": "radiodigitalspain.ddns.net",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "ES"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "03407",
+        "slug": "03407",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/03407/talkgroups/",
+        "url": "https://74.207.225.205",
+        "sponsor": "XE2ERA",
+        "servers": [
+          {
+            "server": "BM_3341_Mexico",
+            "slug": "03407-server-bm_3341_mexico",
+            "dns": null,
+            "ipv4": "74.207.225.205",
+            "ipv6": null,
+            "port": 62030,
+            "country": "MX"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "2223.adn.systems",
+        "slug": "2223adnsystems",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/2223adnsystems/talkgroups/",
+        "url": "http://2223.adn-systems",
+        "sponsor": "Lisci Antioco",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "26269.de",
+        "slug": "26269de",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/26269de/talkgroups/",
+        "url": "https://urf269.26269.de",
+        "sponsor": "DC9VQ",
+        "servers": [
+          {
+            "server": "URF269",
+            "slug": "26269de-server-urf269",
+            "dns": "urf269.26269.de",
+            "ipv4": "44.31.0.6",
+            "ipv6": null,
+            "port": 62030,
+            "country": "DE"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "46002",
+        "slug": "46002",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/46002/talkgroups/",
+        "url": "https://arch.hljrsa.cn/status/",
+        "sponsor": "BG2GA",
+        "servers": [
+          {
+            "server": "srv2.hljrsa.cn",
+            "slug": "46002-server-srv2hljrsacn",
+            "dns": "srv2.hljrsa.cn",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62030,
+            "country": "CN"
+          }
+        ],
+        "description": "<p>ARCH DMR 46002</p>\r\n<p>Server: srv2.hljrsa.cn:62030</p>\r\n<p>Talkgroup: 46002</p>"
+      },
+      {
+        "network": "730444 - ZONA DMR CL",
+        "slug": "730444-zona-dmr-cl",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/730444-zona-dmr-cl/talkgroups/",
+        "url": "https://chile.adn.systems/",
+        "sponsor": "ZONA DMR CHILE - CA2RDP - TELECOVIAJERO",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "871",
+        "slug": "871",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/871/talkgroups/",
+        "url": "http://47.109.149.230:8888/",
+        "sponsor": "Rescue System",
+        "servers": [
+          {
+            "server": "871",
+            "slug": "871-server-871",
+            "dns": null,
+            "ipv4": "47.109.149.230",
+            "ipv6": null,
+            "port": 8888,
+            "country": "CN"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "ADN Belgium",
+        "slug": "adn-belgium",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/adn-belgium/talkgroups/",
+        "url": "http://2061.adn.systems",
+        "sponsor": "UBA-LGE",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "ADN France Digital",
+        "slug": "adn-france-digital",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/adn-france-digital/talkgroups/",
+        "url": "http://2082.adn.systems/",
+        "sponsor": "F6KTM HamClub Station",
+        "servers": [
+          {
+            "server": "ADN France Digital",
+            "slug": "adn-france-digital-server-adn-france-digital",
+            "dns": "2082.adn.systems",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "FR"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "ADN Hauts de France",
+        "slug": "adn-hauts-de-france",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/adn-hauts-de-france/talkgroups/",
+        "url": "https://2084.adn.systems",
+        "sponsor": "F4MZI",
+        "servers": [
+          {
+            "server": "ADN Hauts de France",
+            "slug": "adn-hauts-de-france-server-adn-hauts-de-france",
+            "dns": "2084.adn.systems",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "FR"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "ADN SYSTEMS ESPAÑA",
+        "slug": "adn-systems-espana",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/adn-systems-espana/talkgroups/",
+        "url": "http://2141.adn.systems:8090",
+        "sponsor": "2141.adn.systems",
+        "servers": [
+          {
+            "server": "Server 1 España ADN-SYSTEMS",
+            "slug": "adn-systems-espana-server-server-1-espana-adn-systems",
+            "dns": "2141.adn.systems",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "ES"
+          },
+          {
+            "server": "Server 2 España ADN-SYSTEMS",
+            "slug": "adn-systems-espana-server-server-2-espana-adn-systems",
+            "dns": "2142.adn.systems",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "ES"
+          }
+        ],
+        "description": "<p>Red ADN SYSTEMS ESPA&Ntilde;A</p>"
+      },
+      {
+        "network": "ADN Systems Chile",
+        "slug": "adn-systems-chile",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/adn-systems-chile/talkgroups/",
+        "url": "https://chile.adn.systems/index.php?p=systems",
+        "sponsor": "ADN Chile - RedChile EchoLink",
+        "servers": [
+          {
+            "server": "Chile.ADN",
+            "slug": "adn-systems-chile-server-chileadn",
+            "dns": "chile.adn.systems",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "CL"
+          }
+        ],
+        "description": "<p>ADN Systems Chile</p>"
+      },
+      {
+        "network": "ADN Systems Colombia",
+        "slug": "adn-systems-colombia",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/adn-systems-colombia/talkgroups/",
+        "url": "http://7321.adn.systems:8011/",
+        "sponsor": "HUBNet REM52Hz",
+        "servers": [
+          {
+            "server": "ADN_7321_Colombia",
+            "slug": "adn-systems-colombia-server-adn_7321_colombia",
+            "dns": "7321.adn.systems",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "CO"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "ADN Systems Switzerland",
+        "slug": "adn-systems-switzerland",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/adn-systems-switzerland/talkgroups/",
+        "url": "http://2280.adn.systems",
+        "sponsor": null,
+        "servers": [
+          {
+            "server": "ADN Systems Switzerland",
+            "slug": "adn-systems-switzerland-server-adn-systems-switzerland",
+            "dns": "2280.adn.systems",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "CH"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "ADN United Kingdom",
+        "slug": "adn-united-kingdom",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/adn-united-kingdom/talkgroups/",
+        "url": "http://2341.adn.systems",
+        "sponsor": "FreeStar UK",
+        "servers": [
+          {
+            "server": "ADN United Kingdom",
+            "slug": "adn-united-kingdom-server-adn-united-kingdom",
+            "dns": "2341.adn.systems",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "GB"
+          }
+        ],
+        "description": "<p>This is ADNs UK server administered by&nbsp; the FreeSTAR Network.</p>"
+      },
+      {
+        "network": "ADN-Systems",
+        "slug": "adn-systems",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/adn-systems/talkgroups/",
+        "url": "https://adn.systems/",
+        "sponsor": "Team ADN Sytems",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "ADN_ITALY_SUD",
+        "slug": "adn_italy_sud",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/adn_italy_sud/talkgroups/",
+        "url": "http://2222.adn.systems/",
+        "sponsor": "Team adn_systems_italy",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "AMComm - 31701 - Trek Talk",
+        "slug": "amcomm-31701-trek-talk",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/amcomm-31701-trek-talk/talkgroups/",
+        "url": "http://45.30.129.91:8182/supermon/link.php?nodes=649920",
+        "sponsor": "Starfleet Amateur Radio Group",
+        "servers": [],
+        "description": "<p>Starfleet Amateur Radio Club - SFARG - Trek Talk on AMComm 31701</p>"
+      },
+      {
+        "network": "AR Norasingh",
+        "slug": "ar-norasingh",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ar-norasingh/talkgroups/",
+        "url": "http://toptech.3bbddns.com:17077",
+        "sponsor": null,
+        "servers": [
+          {
+            "server": "Server 1",
+            "slug": "ar-norasingh-server-server-1",
+            "dns": null,
+            "ipv4": "44.32.81.2",
+            "ipv6": null,
+            "port": null,
+            "country": "TH"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "AU-Central Qld",
+        "slug": "au-central-qld",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/au-central-qld/talkgroups/",
+        "url": "https://xlx820.com",
+        "sponsor": "John VK4UE",
+        "servers": [
+          {
+            "server": "http://172.105.180.77/",
+            "slug": "au-central-qld-server-http17210518077",
+            "dns": null,
+            "ipv4": "172.105.180.77",
+            "ipv6": null,
+            "port": 62030,
+            "country": "AU"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "AmComm",
+        "slug": "amcomm",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/amcomm/talkgroups/",
+        "url": "https://amcomm.network",
+        "sponsor": "Amateur Communications Network",
+        "servers": [
+          {
+            "server": "3101 - Alabama",
+            "slug": "amcomm-server-3101-alabama",
+            "dns": "3101.amcomm.network",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          },
+          {
+            "server": "31010 - Seattle",
+            "slug": "amcomm-server-31010-seattle",
+            "dns": "31010.amcomm.network",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          },
+          {
+            "server": "31011 - Alabama Hotspot",
+            "slug": "amcomm-server-31011-alabama-hotspot",
+            "dns": "31011.amcomm.network",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          },
+          {
+            "server": "3102 - Atlanta",
+            "slug": "amcomm-server-3102-atlanta",
+            "dns": "3102.amcomm.network",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          },
+          {
+            "server": "3103 - Chicago",
+            "slug": "amcomm-server-3103-chicago",
+            "dns": "3103.amcomm.network",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          },
+          {
+            "server": "3104 - Dallas",
+            "slug": "amcomm-server-3104-dallas",
+            "dns": "3104.amcomm.network",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          },
+          {
+            "server": "3105 - Los Angeles",
+            "slug": "amcomm-server-3105-los-angeles",
+            "dns": "3105.amcomm.network",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          },
+          {
+            "server": "31051 - Arkansas",
+            "slug": "amcomm-server-31051-arkansas",
+            "dns": "31051.amcomm.network",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          },
+          {
+            "server": "3106 - Miami",
+            "slug": "amcomm-server-3106-miami",
+            "dns": "3106.amcomm.network",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          },
+          {
+            "server": "3108 - New Jersey",
+            "slug": "amcomm-server-3108-new-jersey",
+            "dns": "3108.amcomm.network",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          },
+          {
+            "server": "3109 - Washington D.C.",
+            "slug": "amcomm-server-3109-washington-dc",
+            "dns": "3109.amcomm.network",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          }
+        ],
+        "description": "<p>The <strong>AmComm DMR Networ</strong>k offers several compelling reasons for amateur radio enthusiasts to join:</p>\r\n<p>&nbsp;</p>\r\n<ul>\r\n<li><strong>Global Connectivity</strong>: With multiple interconnected servers worldwide, you can communicate seamlessly across continents.</li>\r\n<li><strong>Community Focus</strong>: It was created by ham radio operators who value respect and camaraderie, fostering a friendly and inclusive environment.</li>\r\n<li><strong>Ease of Use</strong>: No account is needed&mdash;just a callsign, DMR ID, and a connection to one of our master servers.</li>\r\n<li><strong>Learning Opportunities</strong>: It's a great platform to experiment and learn more about amateur radio and enhance your skills.</li>\r\n</ul>\r\n<p>&nbsp;</p>\r\n<p>If you're into amateur radio, this is a fantastic way to connect and grow!&nbsp; Need help? Please Call 888-944-4334 Ext. 103 for any help you need.</p>\r\n<p>&nbsp;</p>\r\n<p><em><sup>This listing is maintained by the Ham Radio Village.&nbsp; E-Mail ai0j@hamvillage.org with any questions or corrections.&nbsp;</sup></em></p>"
+      },
+      {
+        "network": "Anhui Digital-Integrated Emergency Communication",
+        "slug": "anhui-digital-integrated-emergency-communication",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/anhui-digital-integrated-emergency-communication/talkgroups/",
+        "url": "http://dmr.zper.org.cn/",
+        "sponsor": "BI6AN",
+        "servers": [
+          {
+            "server": "Anhui Digital-Integrated Emergency Communication",
+            "slug": "anhui-digital-integrated-emergency-communication-server-anhui-digital-integrated-emergency-communication",
+            "dns": null,
+            "ipv4": "60.173.209.129",
+            "ipv6": null,
+            "port": 55551,
+            "country": "CN"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "Azimuth Club",
+        "slug": "azimuth-club",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/azimuth-club/talkgroups/",
+        "url": "https://ur4wwr.org",
+        "sponsor": "UR4WWR team",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "BH8UJK",
+        "slug": "bh8ujk",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/bh8ujk/talkgroups/",
+        "url": "http://47.109.149.230:8888/",
+        "sponsor": "Amateur radio of CN",
+        "servers": [],
+        "description": "<p>Amateur radio of CN</p>"
+      },
+      {
+        "network": "BM2222",
+        "slug": "bm2222",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/bm2222/talkgroups/",
+        "url": "https://bm2222.dmrbrescia.it",
+        "sponsor": "dmrbrescia.it",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "BORICUAS",
+        "slug": "boricuas",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/boricuas/talkgroups/",
+        "url": "http://wp4vw1.ddns.net",
+        "sponsor": "WP4VW",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "Boriken Memorial",
+        "slug": "boriken-memorial",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/boriken-memorial/talkgroups/",
+        "url": "http://ysfborikenct.ddns.net/",
+        "sponsor": null,
+        "servers": [
+          {
+            "server": "http://192.168.1.226/",
+            "slug": "boriken-memorial-server-http1921681226",
+            "dns": "192.168.1.226",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 50000,
+            "country": "US"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "CQ Zone",
+        "slug": "cq-zone",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/cq-zone/talkgroups/",
+        "url": "https://cq.hamzone.org",
+        "sponsor": "CQ Zone! - Member of ( HELLAS Zone Net )",
+        "servers": [
+          {
+            "server": "CQ Zone",
+            "slug": "cq-zone-server-cq-zone",
+            "dns": "cq.hamzone.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "SE"
+          }
+        ],
+        "description": "<p>Welcome to CQ Zone ADN Systems Server Enjoy Your Stay!</p>"
+      },
+      {
+        "network": "CQ-UK DMR MASTER",
+        "slug": "cq-uk-dmr-master",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/cq-uk-dmr-master/talkgroups/",
+        "url": "https://dmr.cq-uk.uk",
+        "sponsor": "CQ-UK WORLDWIDE",
+        "servers": [
+          {
+            "server": "CQ-UK DMR MASTER",
+            "slug": "cq-uk-dmr-master-server-cq-uk-dmr-master",
+            "dns": "dmr.cq-uk.uk",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "GB"
+          }
+        ],
+        "description": "<p>Sponsored by CQ-UK&nbsp;</p>"
+      },
+      {
+        "network": "CRHRC",
+        "slug": "crhrc",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/crhrc/talkgroups/",
+        "url": "http://crhrc.org",
+        "sponsor": "CRHRC",
+        "servers": [
+          {
+            "server": "CRHRC HB-Link Server TG 11",
+            "slug": "crhrc-server-crhrc-hb-link-server-tg-11",
+            "dns": "vpn.crhrc.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62030,
+            "country": "US"
+          },
+          {
+            "server": "CRHRC HB-Link Server TG 50",
+            "slug": "crhrc-server-crhrc-hb-link-server-tg-50",
+            "dns": "vpn.crhrc.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "China Homebrew DMR Bridge",
+        "slug": "china-homebrew-dmr-bridge",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/china-homebrew-dmr-bridge/talkgroups/",
+        "url": "https://mmdvm.cc/",
+        "sponsor": "DRCC Team",
+        "servers": [
+          {
+            "server": "CNHK",
+            "slug": "china-homebrew-dmr-bridge-server-cnhk",
+            "dns": null,
+            "ipv4": "47.75.129.117",
+            "ipv6": null,
+            "port": 62031,
+            "country": "CN"
+          }
+        ],
+        "description": "<p>A handmade MMDVM HB and MOTO IPSC server with interconnection to BM network.&nbsp;</p>"
+      },
+      {
+        "network": "CumbriaCQ DMR Master",
+        "slug": "cumbriacq-dmr-master",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/cumbriacq-dmr-master/talkgroups/",
+        "url": "https://dmr.cumbriacq.com",
+        "sponsor": "CumbriaCQ",
+        "servers": [
+          {
+            "server": "dmr.cumbriacq.com",
+            "slug": "cumbriacq-dmr-master-server-dmrcumbriacqcom",
+            "dns": "dmr.cumbriacq.com",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "GB"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "DL-Nordwest XLX421",
+        "slug": "dl-nordwest-xlx421",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/dl-nordwest-xlx421/talkgroups/",
+        "url": "https://dl-nordwest.com/xlx/",
+        "sponsor": "dl-nordwest.com",
+        "servers": [],
+        "description": "<p><strong>DL-Nordwest Multigateway</strong></p>\r\n<p>DMR: BM TG26429, IPSC2 TG8421 (DMR-DL, DL-Rptr, DL-Hotspot, Ham-Cloud)<br>YSF: 54919, 26200 DG-ID 79<br>YCS: 262, DG-ID 79<br>Wires-X: 27741<br>D-Star: DCS421DL, XLX421DL<br>NXDN: TG20421<br>P25: TG10421<br>M17: URF421 D<br>Peanut: YSF-DLNW</p>\r\n<p>&nbsp;</p>\r\n<p>Sysops: Bernd DK5BS, Stephan 9V1LH/DG1BGS<br><em>for more information visit dl-nordwest.com</em></p>"
+      },
+      {
+        "network": "DMR 070",
+        "slug": "dmr-070",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/dmr-070/talkgroups/",
+        "url": "https://xlx.dstar.com.br/",
+        "sponsor": "PY4EI",
+        "servers": [
+          {
+            "server": "070",
+            "slug": "dmr-070-server-070",
+            "dns": "xlx.dstar.com.br",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62030,
+            "country": "BR"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "DMR Network Ham United - 1701 - Trek Talk",
+        "slug": "dmr-network-ham-united-1701-trek-talk",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/dmr-network-ham-united-1701-trek-talk/talkgroups/",
+        "url": "http://45.30.129.91:8182/supermon/link.php?nodes=649920",
+        "sponsor": "Starfleet Amateur Radio Group",
+        "servers": [],
+        "description": "<p>Starfleet Amateur Radio Club - SFARG - Trek Talk on Ham United 1701</p>"
+      },
+      {
+        "network": "DMR Network WSPD-SV2SNH/Live Caller",
+        "slug": "dmr-network-wspd-sv2snhlive-caller",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/dmr-network-wspd-sv2snhlive-caller/talkgroups/",
+        "url": "http://live-dashboard.ddns.net:8086/live/",
+        "sponsor": "Digital Voice GREECE",
+        "servers": [],
+        "description": "<p>LIVE Caller Dashboard-SV2SNH</p>"
+      },
+      {
+        "network": "DMR XLX026",
+        "slug": "dmr-xlx026",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/dmr-xlx026/talkgroups/",
+        "url": "https://xlx026.net",
+        "sponsor": "PU2PNY",
+        "servers": [
+          {
+            "server": "DMR_XLX026",
+            "slug": "dmr-xlx026-server-dmr_xlx026",
+            "dns": "xlx026.net",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62030,
+            "country": "BR"
+          }
+        ],
+        "description": "<p data-path-to-node=\"12,0\">Desenvolvido para inovar e ampliar as op&ccedil;&otilde;es de comunica&ccedil;&atilde;o digital no radioamadorismo, nosso servidor conecta o Brasil ao mundo atrav&eacute;s de uma infraestrutura de ponta.</p>\r\n<p data-path-to-node=\"12,1\"><strong data-path-to-node=\"12,1\" data-index-in-node=\"0\">Nossos Diferenciais:</strong></p>\r\n<ul data-path-to-node=\"12,2\">\r\n<li>\r\n<p data-path-to-node=\"12,2,0,0\"><strong data-path-to-node=\"12,2,0,0\" data-index-in-node=\"0\">Alta Estabilidade:</strong> Um ambiente independente e confi&aacute;vel para suas transmiss&otilde;es.</p>\r\n</li>\r\n<li>\r\n<p data-path-to-node=\"12,2,1,0\"><strong data-path-to-node=\"12,2,1,0\" data-index-in-node=\"0\">Integra&ccedil;&atilde;o Multiplataforma:</strong> Suporte completo e unificado para os sistemas <strong data-path-to-node=\"12,2,1,0\" data-index-in-node=\"74\">D-Star, DMR e YSF</strong>.</p>\r\n</li>\r\n<li>\r\n<p data-path-to-node=\"12,2,2,0\"><strong data-path-to-node=\"12,2,2,0\" data-index-in-node=\"0\">Conex&atilde;o Global:</strong> Foco em fortalecer a interconex&atilde;o e o interc&acirc;mbio de conhecimento entre radioamadores de todas as regi&otilde;es.</p>\r\n</li>\r\n</ul>\r\n<p data-start=\"218\" data-end=\"268\"><strong data-start=\"218\" data-end=\"261\"><br>XLX026&nbsp; (Multiprotocolo)</strong> 🇧🇷</p>\r\n<ul data-start=\"269\" data-end=\"496\">\r\n<li data-start=\"269\" data-end=\"305\">\r\n<p data-start=\"271\" data-end=\"305\"><strong data-start=\"271\" data-end=\"284\">Endere&ccedil;o: https://xlx026.net</strong></p>\r\n</li>\r\n<li data-start=\"306\" data-end=\"330\">\r\n<p data-start=\"308\" data-end=\"330\"><strong data-start=\"308\" data-end=\"322\">Porta DMR:</strong> 62030</p>\r\n</li>\r\n<li data-start=\"331\" data-end=\"352\">\r\n<p data-start=\"333\" data-end=\"352\"><strong data-start=\"333\" data-end=\"343\">Senha: passw0rd</strong></p>\r\n</li>\r\n<li data-start=\"353\" data-end=\"389\">\r\n<p data-start=\"355\" data-end=\"389\"><strong data-start=\"355\" data-end=\"370\">Protocolo:</strong> DMR</p>\r\n</li>\r\n<li data-start=\"390\" data-end=\"427\">\r\n<p data-start=\"392\" data-end=\"427\"><strong data-start=\"392\" data-end=\"411\">M&oacute;dulo ativo:</strong> C ( TG 4003) para falar usando radio configure o TG-6.</p>\r\n</li>\r\n</ul>"
+      },
+      {
+        "network": "DMR-MARC",
+        "slug": "dmr-marc",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/dmr-marc/talkgroups/",
+        "url": "http://dmr-marc.net",
+        "sponsor": "DMR-MARC",
+        "servers": [],
+        "description": "<p>DMR-MARC and IPSC2 USA</p>"
+      },
+      {
+        "network": "DMR-SE Network",
+        "slug": "dmr-se-network",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/dmr-se-network/talkgroups/",
+        "url": "http://hotspot.cbridge.net",
+        "sponsor": "DMR-SE",
+        "servers": [
+          {
+            "server": "DMR-SE2",
+            "slug": "dmr-se-network-server-dmr-se2",
+            "dns": null,
+            "ipv4": "74.91.112.72",
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "DMRplus IPSC2 UK",
+        "slug": "dmrplus-ipsc2-uk",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/dmrplus-ipsc2-uk/talkgroups/",
+        "url": "https://ipsc2.freestar.network/ipsc",
+        "sponsor": "FreeSTAR Network DMR+",
+        "servers": [
+          {
+            "server": "DMR+ United Kingdom",
+            "slug": "dmrplus-ipsc2-uk-server-dmr-united-kingdom",
+            "dns": "ipsc2.freestar.network/ipsc",
+            "ipv4": "185.169.252.213",
+            "ipv6": null,
+            "port": 55555,
+            "country": "GB"
+          }
+        ],
+        "description": "<p>The UK Official DMRplus IPSC2 Master for the United Kingdom.</p>"
+      },
+      {
+        "network": "DS3DIF",
+        "slug": "ds3dif",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ds3dif/talkgroups/",
+        "url": "http://ds3dif.iptime.org/",
+        "sponsor": "DS3DIF DV HAM Would",
+        "servers": [
+          {
+            "server": "DMR Network",
+            "slug": "ds3dif-server-dmr-network",
+            "dns": null,
+            "ipv4": "220.123.96.162",
+            "ipv6": null,
+            "port": 50000,
+            "country": "KR"
+          }
+        ],
+        "description": "<p>DS3DIF GeunJin Moon DVref DMR Network</p>"
+      },
+      {
+        "network": "DVMIS_DMO",
+        "slug": "dvmis_dmo",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/dvmis_dmo/talkgroups/",
+        "url": "https://HBLinkDVMIS.K8JTK.org",
+        "sponsor": "DVMIS Multimode ILS (K8JTK.org)",
+        "servers": [],
+        "description": "<div>DVMIS: Ham Radio Digital VoIP Multimode Interlink System ... Bridged to:</div>\r\n<div>\r\n<ul>\r\n<li>AllStar Link: 50394</li>\r\n<li>AmateurWire: 90004</li>\r\n<li>EchoLink: *DVMIS* 600008</li>\r\n<li>Hams Over IP: 15010</li>\r\n<li>DMR: HB_US_K8JTK-HUB-DVMIS_DMO talkgroup 31983 timeslot 2</li>\r\n<li>DMR: BrandMeister talkgroup 3172783</li>\r\n<li>DMR: TGIF talkgroup 31983</li>\r\n<li>D-STAR: XLX/DCS983A</li>\r\n<li>M17: M17-983A</li>\r\n<li>NXDN: TG 31983</li>\r\n<li>P25: TG 31983</li>\r\n<li>YSF: US-DVMIS 31983</li>\r\n<li>Wires-X: K8JTK-ROOM 40680</li>\r\n</ul>\r\n<p>System details: http://www.k8jtk.org/ham-radio/k8jtk-hub-digital-voip-mutimode-interlink-system/</p>\r\n</div>"
+      },
+      {
+        "network": "DX1ARM",
+        "slug": "dx1arm",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/dx1arm/talkgroups/",
+        "url": "http://armi.bolsademaria.com/",
+        "sponsor": "DV1ROY",
+        "servers": [
+          {
+            "server": "515044",
+            "slug": "dx1arm-server-515044",
+            "dns": "echolink.bolsademaria.com",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "PH"
+          },
+          {
+            "server": "TG51518",
+            "slug": "dx1arm-server-tg51518",
+            "dns": "armi.bolsademaria.com",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "PH"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "DX6CN",
+        "slug": "dx6cn",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/dx6cn/talkgroups/",
+        "url": "http://172.237.71.216",
+        "sponsor": "DU6PEW",
+        "servers": [
+          {
+            "server": "CENARL",
+            "slug": "dx6cn-server-cenarl",
+            "dns": null,
+            "ipv4": "172.237.71.216",
+            "ipv6": null,
+            "port": null,
+            "country": "PH"
+          }
+        ],
+        "description": "<p>Ref XLX598</p>"
+      },
+      {
+        "network": "Digital Voice Down Under (DVDU)",
+        "slug": "digital-voice-down-under-dvdu",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/digital-voice-down-under-dvdu/talkgroups/",
+        "url": "https://dvdmr.org/",
+        "sponsor": "VK2WAY, VK3JED, VK5ZSH, ZL2RO",
+        "servers": [
+          {
+            "server": "DVDU DVAU",
+            "slug": "digital-voice-down-under-dvdu-server-dvdu-dvau",
+            "dns": "dmr.dvau.au",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "AU"
+          },
+          {
+            "server": "DVDU DVNZ",
+            "slug": "digital-voice-down-under-dvdu-server-dvdu-dvnz",
+            "dns": "dmr.dvnz.nz",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "NZ"
+          },
+          {
+            "server": "DVDU VKRadio",
+            "slug": "digital-voice-down-under-dvdu-server-dvdu-vkradio",
+            "dns": "dmr.vkradio.com",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "AU"
+          }
+        ],
+        "description": "<p>We&rsquo;re not just another DMR network; we&rsquo;re a community-driven platform that champions:</p>\r\n<p>&nbsp;</p>\r\n<ul>\r\n<li>Openness to Innovation: Have a unique idea for a talkgroup? Want to experiment with data modes? Digital Voice DMR provides a welcoming environment for you to try it out.</li>\r\n<li>&nbsp;</li>\r\n<li>Flexibility and Adaptability: Our infrastructure is designed to be nimble, allowing for quicker implementation of new features and protocols.</li>\r\n<li>&nbsp;</li>\r\n<li>A &ldquo;Try It and See&rdquo; Mentality: We encourage healthy experimentation, even if it means occasional bumps along the road. Learning and growth are paramount.</li>\r\n<li>&nbsp;</li>\r\n<li>Collaboration and Knowledge Sharing: We envision a vibrant community where users share their discoveries, troubleshoot challenges together, and collectively advance the capabilities of digital communications.</li>\r\n</ul>"
+      },
+      {
+        "network": "Digital Voice GREECE",
+        "slug": "digital-voice-greece",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/digital-voice-greece/talkgroups/",
+        "url": "http://digital-voice.sv2snh.gr/",
+        "sponsor": "sv2snh.gr",
+        "servers": [
+          {
+            "server": "Digital Voice GREECE",
+            "slug": "digital-voice-greece-server-digital-voice-greece",
+            "dns": null,
+            "ipv4": "38.19.200.56",
+            "ipv6": "2001:a40:100:e:be24:11ff:feb3:b207",
+            "port": 62031,
+            "country": "GR"
+          }
+        ],
+        "description": "<p>Digital Voice GREECE</p>\r\n<p>Amateur Radio Network</p>"
+      },
+      {
+        "network": "El Verdadero Radio Aficionado",
+        "slug": "el-verdadero-radio-aficionado",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/el-verdadero-radio-aficionado/talkgroups/",
+        "url": "http://734650.adn-systems",
+        "sponsor": "734650",
+        "servers": [
+          {
+            "server": "http://734650.adn-systems",
+            "slug": "el-verdadero-radio-aficionado-server-http734650adn-systems",
+            "dns": "8.8.8.8",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "VE"
+          },
+          {
+            "server": "http://734650.adn.systems",
+            "slug": "el-verdadero-radio-aficionado-server-http734650adnsystems",
+            "dns": "8.8.8.8",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "VE"
+          }
+        ],
+        "description": "<p>Por El Gusto de Hacer Radio</p>"
+      },
+      {
+        "network": "Extended Freedom Network",
+        "slug": "extended-freedom-network",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/extended-freedom-network/talkgroups/",
+        "url": "https://dmr.m0xfn.radio",
+        "sponsor": "Extended Freedom Network",
+        "servers": [
+          {
+            "server": "XFreedom",
+            "slug": "extended-freedom-network-server-xfreedom",
+            "dns": "dmr.m0xfn.radio",
+            "ipv4": "217.61.17.111",
+            "ipv6": null,
+            "port": 62031,
+            "country": "GB"
+          },
+          {
+            "server": "XFreedom-USA",
+            "slug": "extended-freedom-network-server-xfreedom-usa",
+            "dns": "DMR-USA.m0xfn.radio",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          }
+        ],
+        "description": "<p>The Extended Freedom Network is a Multimode Amateur Radio Network allowing a diverse range of Amateur Operators to come together via different and normally incompatible modes, with connections spanning the globe to bring people together making those QSO's happen.</p>\r\n<p>You can connect to the Extended Freedom Network via a number of ways. Our primary route is via the Allstar system, node no&rsquo;s. <strong>2195 &amp; 2197</strong>.</p>\r\n<p>We have connectivity using EchoLink, DMR, Yaesu Fusion (YSF), Teamspeak, Hamshack Hotline and our own VoIP Network Extended Freedom SIP.</p>"
+      },
+      {
+        "network": "FB DMR Network",
+        "slug": "fb-dmr-network",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/fb-dmr-network/talkgroups/",
+        "url": "http://fbdmr.network",
+        "sponsor": "N2MRH",
+        "servers": [
+          {
+            "server": "Digital Ocean",
+            "slug": "fb-dmr-network-server-digital-ocean",
+            "dns": null,
+            "ipv4": "159.65.222.149",
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          }
+        ],
+        "description": "<p>Started off as a simple network for a few local hams.&nbsp; It is open to all who care to join.&nbsp; You can request a talk group if you like.</p>"
+      },
+      {
+        "network": "FD_2022_ADN_HELLAS_NODE",
+        "slug": "fd_2022_adn_hellas_node",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/fd_2022_adn_hellas_node/talkgroups/",
+        "url": "http://2022.adn.systems",
+        "sponsor": "2022_ADN_SYSTEMS_HELLAS_NODE",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "FD_ADN_2021_GREECE",
+        "slug": "fd_adn_2021_greece",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/fd_adn_2021_greece/talkgroups/",
+        "url": "https://2021.adn.systems",
+        "sponsor": "2021_ADN_SYSTEMS_GREECE",
+        "servers": [],
+        "description": "<p>2021_ADN_SYSTEMS_GREECE</p>"
+      },
+      {
+        "network": "FD_ADN_22211_Italy",
+        "slug": "fd_adn_22211_italy",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/fd_adn_22211_italy/talkgroups/",
+        "url": "http://93.90.205.46/",
+        "sponsor": "iw9gtr",
+        "servers": [
+          {
+            "server": "FD_ADN_22211_Italy",
+            "slug": "fd_adn_22211_italy-server-fd_adn_22211_italy",
+            "dns": null,
+            "ipv4": "93.90.205.46",
+            "ipv6": null,
+            "port": 62031,
+            "country": "IT"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "FD_ADN_22212",
+        "slug": "fd_adn_22212",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/fd_adn_22212/talkgroups/",
+        "url": "http://185.203.216.4/",
+        "sponsor": "iw9gtr",
+        "servers": [
+          {
+            "server": "FD_ADN_22212_Italy",
+            "slug": "fd_adn_22212-server-fd_adn_22212_italy",
+            "dns": null,
+            "ipv4": "185.203.216.4",
+            "ipv6": null,
+            "port": 62031,
+            "country": "IT"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "FD_ADN_2221_Italy",
+        "slug": "fd_adn_2221_italy",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/fd_adn_2221_italy/talkgroups/",
+        "url": "http://2221.adn.systems/",
+        "sponsor": "ADN SYSTEMS",
+        "servers": [
+          {
+            "server": "FD_ADN_22211_Italy",
+            "slug": "fd_adn_2221_italy-server-fd_adn_22211_italy",
+            "dns": null,
+            "ipv4": "185.201.65.165",
+            "ipv6": null,
+            "port": 62031,
+            "country": "IT"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "FD_ADN_2601_Poland",
+        "slug": "fd_adn_2601_poland",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/fd_adn_2601_poland/talkgroups/",
+        "url": "http://2601.adn.systems/",
+        "sponsor": "SP5NAF",
+        "servers": [],
+        "description": "<p>&nbsp;</p>\r\n<div id=\"sconnect-is-installed\" style=\"display: none;\">2.14.0.0</div>"
+      },
+      {
+        "network": "FI-DMRLINK",
+        "slug": "fi-dmrlink",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/fi-dmrlink/talkgroups/",
+        "url": "https://5.61.88.113",
+        "sponsor": "OH7NFC",
+        "servers": [
+          {
+            "server": "FI-DMRLINK",
+            "slug": "fi-dmrlink-server-fi-dmrlink",
+            "dns": null,
+            "ipv4": "5.61.88.113",
+            "ipv6": null,
+            "port": 62031,
+            "country": "FI"
+          }
+        ],
+        "description": "<p>FI-DMRLINK is a small self-hosted DMR network in Finland run by OH7NFC. It is a standalone server with no link to BrandMeister or other DMR networks. Hotspots connect with the Homebrew protocol (MMDVMHost, Pi-Star, WPSD) or the SharkRF IP Connector protocol (openSPOT). Talkgroup 9 is a cross-mode bridge: DMR calls are converted to Fusion (YSF 244) and NXDN (TG 244) and back, so DMR, Fusion and NXDN users can talk to each other. A Parrot echo test is on private call 9990.</p>"
+      },
+      {
+        "network": "FreeDMR Central America",
+        "slug": "freedmr-central-america",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/freedmr-central-america/talkgroups/",
+        "url": "http://fdmrpa.link",
+        "sponsor": "FreeDMR Central America",
+        "servers": [
+          {
+            "server": "FreeDMR Panama Network",
+            "slug": "freedmr-central-america-server-freedmr-panama-network",
+            "dns": "fdmrpa.link",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "PA"
+          }
+        ],
+        "description": "<p>FreeDMR Central America is an independent regional DMR network connecting FreeDMR/HBLink servers and licensed amateur radio operators across Central America. The network operates 24/7 and provides regional, national, and international DMR connectivity through an interconnected infrastructure based on FreeDMR technology.</p>\r\n<p><br>The network is open to licensed amateur radio operators and promotes cooperation and interoperability between FreeDMR systems throughout Central America, while maintaining connectivity with international DMR networks.</p>"
+      },
+      {
+        "network": "FreeDMR Network",
+        "slug": "freedmr-network",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/freedmr-network/talkgroups/",
+        "url": "https://www.freedmr.uk/index.php/server-status/",
+        "sponsor": "FreeDMR",
+        "servers": [
+          {
+            "server": "FreeDMR Cymru",
+            "slug": "freedmr-network-server-freedmr-cymru",
+            "dns": "cy.freedmr.cymru",
+            "ipv4": "44.31.91.234",
+            "ipv6": null,
+            "port": 62031,
+            "country": "GB"
+          },
+          {
+            "server": "FreeDMR EU",
+            "slug": "freedmr-network-server-freedmr-eu",
+            "dns": "freedmreu.gb7fr.org.uk",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "FR"
+          },
+          {
+            "server": "FreeDMR Greece",
+            "slug": "freedmr-network-server-freedmr-greece",
+            "dns": "dmr.freedmr.gr",
+            "ipv4": "185.243.214.85",
+            "ipv6": null,
+            "port": 62031,
+            "country": "GR"
+          },
+          {
+            "server": "FreeDMR ITALY",
+            "slug": "freedmr-network-server-freedmr-italy",
+            "dns": "hotspot.freedmr.it",
+            "ipv4": "44.31.102.137",
+            "ipv6": null,
+            "port": 62031,
+            "country": "IT"
+          },
+          {
+            "server": "FreeDMR UK Offical",
+            "slug": "freedmr-network-server-freedmr-uk-offical",
+            "dns": "hotspots.freedmr.uk",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "GB"
+          },
+          {
+            "server": "FreeDMR_Argentina",
+            "slug": "freedmr-network-server-freedmr_argentina",
+            "dns": "master.freedmr.com.ar",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "AR"
+          },
+          {
+            "server": "FreeDMR_Australia-VK44NET",
+            "slug": "freedmr-network-server-freedmr_australia-vk44net",
+            "dns": "srv-dmr1.vk44.net",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "AU"
+          },
+          {
+            "server": "FreeDMR_Brasil",
+            "slug": "freedmr-network-server-freedmr_brasil",
+            "dns": "freedmr.network365.com.br",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "BR"
+          },
+          {
+            "server": "FreeDMR_Colombia",
+            "slug": "freedmr-network-server-freedmr_colombia",
+            "dns": "freedmr.hk4rau.com",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "CO"
+          },
+          {
+            "server": "FreeDMR_Mexico",
+            "slug": "freedmr-network-server-freedmr_mexico",
+            "dns": "freedmr.xe1e.net",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "MX"
+          },
+          {
+            "server": "FreeDMR_NewZealand",
+            "slug": "freedmr-network-server-freedmr_newzealand",
+            "dns": "freedmr.dvnz.nz",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "NZ"
+          },
+          {
+            "server": "FreeDMR_Nicaragua",
+            "slug": "freedmr-network-server-freedmr_nicaragua",
+            "dns": "freedmr.gremnic.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "NI"
+          },
+          {
+            "server": "FreeDMR_OZ-DMR-AUSTRALIA",
+            "slug": "freedmr-network-server-freedmr_oz-dmr-australia",
+            "dns": "australia.oz-dmr.network",
+            "ipv4": "172.105.188.159",
+            "ipv6": null,
+            "port": 62031,
+            "country": "AU"
+          },
+          {
+            "server": "FreeDMR_OZ-DMR-AUSTRALIA_REPEATER",
+            "slug": "freedmr-network-server-freedmr_oz-dmr-australia_repeater",
+            "dns": "repeater.australia.oz-dmr.network",
+            "ipv4": "172.105.187.182",
+            "ipv6": null,
+            "port": 62031,
+            "country": "AU"
+          },
+          {
+            "server": "FreeDMR_OZ-DMR-UNITED-KINGDOM",
+            "slug": "freedmr-network-server-freedmr_oz-dmr-united-kingdom",
+            "dns": "england.oz-dmr.network",
+            "ipv4": "212.71.252.50",
+            "ipv6": null,
+            "port": 62031,
+            "country": "GB"
+          },
+          {
+            "server": "FreeDMR_USA Central",
+            "slug": "freedmr-network-server-freedmr_usa-central",
+            "dns": "usacentral.ddns.net",
+            "ipv4": "161.35.6.182",
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          },
+          {
+            "server": "FreeDMR_USA-Florida",
+            "slug": "freedmr-network-server-freedmr_usa-florida",
+            "dns": "freedmr.dvswitch.org",
+            "ipv4": "129.158.217.141",
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          },
+          {
+            "server": "FreeDMR_UnitedKingdom-Scotland",
+            "slug": "freedmr-network-server-freedmr_unitedkingdom-scotland",
+            "dns": "scotland.freedmr.co.uk",
+            "ipv4": "44.32.96.51",
+            "ipv6": null,
+            "port": 62031,
+            "country": "GB"
+          },
+          {
+            "server": "FreeMR_Sardinia",
+            "slug": "freedmr-network-server-freemr_sardinia",
+            "dns": null,
+            "ipv4": "87.106.152.249",
+            "ipv6": null,
+            "port": null,
+            "country": "IT"
+          },
+          {
+            "server": "Freedmr_CN_JiangXi",
+            "slug": "freedmr-network-server-freedmr_cn_jiangxi",
+            "dns": "freedmr.jxham.cn",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "CN"
+          }
+        ],
+        "description": "<h4>FreeDMR Network.</h4>\r\n<p>The FreeDMR Network is a group of independent servers running the FreeDMR Peer Server Software. The FreeDMR Peer Servers are connected via OpenBridge &ldquo;OPB&rdquo; connections in a Mesh topology to one another to redundantly and diversely share all available TalkGroups among all Servers. The FreeDMR Network, does NOT utilize a &ldquo;Master/Slave&rdquo; topology. All FreeDMR peer servers are seen as equal peers to each other just as all the individuals who run the servers are. We do not control when where, what how or who can use our software. Free means free as in speech and free as in beer!.</p>"
+      },
+      {
+        "network": "Funknetz-Celle",
+        "slug": "funknetz-celle",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/funknetz-celle/talkgroups/",
+        "url": "http://85.215.198.111:8970",
+        "sponsor": "DL2OAM",
+        "servers": [
+          {
+            "server": "Funknetz-Celle",
+            "slug": "funknetz-celle-server-funknetz-celle",
+            "dns": null,
+            "ipv4": "85.215.198.111",
+            "ipv6": null,
+            "port": 62030,
+            "country": "DE"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "GR-AETHER-HELLAS",
+        "slug": "gr-aether-hellas",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/gr-aether-hellas/talkgroups/",
+        "url": "http://svham.eu",
+        "sponsor": "AETHER HELLAS NET",
+        "servers": [
+          {
+            "server": "C4FM YSF PARROT ECHO VOICE TEST AETHER HELLAS",
+            "slug": "gr-aether-hellas-server-c4fm-ysf-parrot-echo-voice-test-aether-hellas",
+            "dns": "svham.eu",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 42012,
+            "country": "GR"
+          },
+          {
+            "server": "Digital Voice GREECE",
+            "slug": "gr-aether-hellas-server-digital-voice-greece",
+            "dns": "digital-voice.sv2snh.gr",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "GR"
+          },
+          {
+            "server": "GR-AETHER-C4FM",
+            "slug": "gr-aether-hellas-server-gr-aether-c4fm",
+            "dns": "svham.eu",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 42000,
+            "country": "GR"
+          },
+          {
+            "server": "HBLINK AETHER HELLAS",
+            "slug": "gr-aether-hellas-server-hblink-aether-hellas",
+            "dns": "svham.eu",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 53000,
+            "country": "GR"
+          },
+          {
+            "server": "P25 AETHER HELLAS",
+            "slug": "gr-aether-hellas-server-p25-aether-hellas",
+            "dns": "svham.eu",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 41000,
+            "country": "GR"
+          }
+        ],
+        "description": "<p><strong>AETHER HELLAS</strong> is an experimental <strong>Greek</strong> DMR digital voice project.</p>\r\n<p>Initiated and currently operated by a licensed radio amateur,<br>it openly invites fellow system operators to interconnect and collaborate,<br>as well as licensed radio amateurs to connect via hotspots<br>for testing, experimentation and on-air communication.</p>\r\n<h5>What is \"Aether Hellas\"?</h5>\r\n<p>In Greek Mythology,&nbsp;<strong>Aether</strong>&nbsp;was the personification of the upper air breathed by the Gods. In early physics, it was believed to be the medium that fills the universe, allowing waves to propagate through space.<br>For us, <strong>Aether Hellas</strong> represents the \"invisible web\" that connects Greece to the world. It is our digital gateway that transforms the air into communication, bridging the distances between Rhodes, Thessaly, and Central Greece, uniting people and technology under a shared amateur radio vision.</p>\r\n<ul>\r\n<li>\r\n<p class=\"ds-markdown-paragraph\"><span style=\"color: rgb(22, 145, 121);\"><strong><span class=\"\">Name:</span><span class=\"\">&nbsp;HB_GR_&Alpha;&Epsilon;&Tau;&Eta;&Epsilon;R HELLAS NET</span></strong></span></p>\r\n</li>\r\n<li>\r\n<p class=\"ds-markdown-paragraph\"><strong><span class=\"\">ID:</span></strong><span class=\"\">&nbsp;0000</span></p>\r\n</li>\r\n<li>\r\n<p class=\"ds-markdown-paragraph\"><strong><span class=\"\">Address/Host:</span></strong><span class=\"\">&nbsp;</span><a href=\"https://svham.eu/\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=\"\">svham.eu</span></a><span class=\"\">&nbsp;(38.19.202.24)</span></p>\r\n</li>\r\n<li>\r\n<p class=\"ds-markdown-paragraph\"><strong><span class=\"\">Password:</span></strong><span class=\"\">&nbsp;passw0rd</span></p>\r\n</li>\r\n<li>\r\n<p class=\"ds-markdown-paragraph\"><strong><span class=\"\">Port:</span></strong><span class=\"\">&nbsp;53000</span></p>\r\n</li>\r\n<li>\r\n<p class=\"ds-markdown-paragraph\"><strong><span class=\"\">Type:</span></strong><span class=\"\">&nbsp;HBLink</span></p>\r\n</li>\r\n<li>\r\n<p class=\"ds-markdown-paragraph\"><strong><span class=\"\">Description:</span></strong><span class=\"\"> HB_GR_&Alpha;&Epsilon;&Tau;&Eta;&Epsilon;R HELLAS NET HBLINK DMR SERVER</span></p>\r\n</li>\r\n<li style=\"color: rgb(35, 111, 161); font-weight: bold;\"><span style=\"color: rgb(35, 111, 161);\"><strong><span class=\"\">The first independent HBLink DMR Server in Greece &ndash; AETHER HELLAS NET, dedicated to promoting digital voice communication and HBLink technology.</span></strong></span></li>\r\n</ul>\r\n<p>&nbsp;</p>"
+      },
+      {
+        "network": "HAMclock SV2SNH",
+        "slug": "hamclock-sv2snh",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/hamclock-sv2snh/talkgroups/",
+        "url": "http://hamclock.sv2snh.gr:8082/live.html",
+        "sponsor": "Digital Voice GREECE",
+        "servers": [],
+        "description": "<p><em>&ldquo;HamClock is a kiosk-style application that provides real time space weather, radio propagation models, operating events and other information particularly useful to the radio amateur.&rdquo;</em></p>"
+      },
+      {
+        "network": "HBLink 5021 Malaysia",
+        "slug": "hblink-5021-malaysia",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/hblink-5021-malaysia/talkgroups/",
+        "url": "http://hblink.lucifernet.com/",
+        "sponsor": "HBLink 5021 Malaysia",
+        "servers": [
+          {
+            "server": "HBLink 5021",
+            "slug": "hblink-5021-malaysia-server-hblink-5021",
+            "dns": "xlx.lucifernet.com",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "MY"
+          }
+        ],
+        "description": "<p>HBLink 5021 Malaysia</p>"
+      },
+      {
+        "network": "HBLink-HELLAS-NODE",
+        "slug": "hblink-hellas-node",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/hblink-hellas-node/talkgroups/",
+        "url": "http://hellas-node.ddns.net",
+        "sponsor": "hellas-node.net",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "HBLink-SV2SNH",
+        "slug": "hblink-sv2snh",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/hblink-sv2snh/talkgroups/",
+        "url": "http://xlx165.ddns.net:81",
+        "sponsor": "Digital Voice GREECE",
+        "servers": [],
+        "description": "<p>HBlink 3 Master Server</p>"
+      },
+      {
+        "network": "HB_CN_ADEC",
+        "slug": "hb_cn_adec",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/hb_cn_adec/talkgroups/",
+        "url": "http://dmr.zper.org.cn/",
+        "sponsor": "BI6AN",
+        "servers": [
+          {
+            "server": "HB_CN_ADEC",
+            "slug": "hb_cn_adec-server-hb_cn_adec",
+            "dns": null,
+            "ipv4": "60.173.209.129",
+            "ipv6": null,
+            "port": 55552,
+            "country": "CN"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "HB_CN_GUANGZHOU",
+        "slug": "hb_cn_guangzhou",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/hb_cn_guangzhou/talkgroups/",
+        "url": "http://47.109.55.52/",
+        "sponsor": "BD7PET",
+        "servers": [
+          {
+            "server": "TG46020",
+            "slug": "hb_cn_guangzhou-server-tg46020",
+            "dns": null,
+            "ipv4": "47.109.47.36",
+            "ipv6": null,
+            "port": 62031,
+            "country": "CN"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "HB_CN_HAM-Club",
+        "slug": "hb_cn_ham-club",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/hb_cn_ham-club/talkgroups/",
+        "url": "https://hamclub.net/dv/",
+        "sponsor": "HAMClub.net",
+        "servers": [
+          {
+            "server": "CN01",
+            "slug": "hb_cn_ham-club-server-cn01",
+            "dns": null,
+            "ipv4": "47.104.177.248",
+            "ipv6": null,
+            "port": 62031,
+            "country": "CN"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "HB_CN_Henan",
+        "slug": "hb_cn_henan",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/hb_cn_henan/talkgroups/",
+        "url": "http://dmr6.cn/",
+        "sponsor": "BH6IDD",
+        "servers": [
+          {
+            "server": "HB_CN_Henan",
+            "slug": "hb_cn_henan-server-hb_cn_henan",
+            "dns": "link.dmr6.cn",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55551,
+            "country": "CN"
+          }
+        ],
+        "description": "<blockquote data-path-to-node=\"3\">\r\n<p data-path-to-node=\"3,0\"><strong data-path-to-node=\"3,0\" data-index-in-node=\"0\">DMR Interconnection for Henan Province (Zhongyuan), China. Powered by HBlink and hosted by BH6IDD. Supports TG&nbsp; 900.</strong></p>\r\n</blockquote>"
+      },
+      {
+        "network": "HB_FR_HBLINK4",
+        "slug": "hb_fr_hblink4",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/hb_fr_hblink4/talkgroups/",
+        "url": "http://xlx311.ysf-france.fr:8585/",
+        "sponsor": "F1PTL Bruno",
+        "servers": [
+          {
+            "server": "HB_FR_HBLINK4",
+            "slug": "hb_fr_hblink4-server-hb_fr_hblink4",
+            "dns": "xlx311.ysf-france.fr",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "FR"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "HB_IT_BAT",
+        "slug": "hb_it_bat",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/hb_it_bat/talkgroups/",
+        "url": "http://hb-bat.duckdns.org:8844/",
+        "sponsor": "IT-C4FM_BAT",
+        "servers": [
+          {
+            "server": "HB_IT_BAT",
+            "slug": "hb_it_bat-server-hb_it_bat",
+            "dns": "hb-bat.duckdns.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "IT"
+          }
+        ],
+        "description": "<p>Server DMR SESTA PROVINCIA PUGLIESE BAT Barletta-Andria-Trani</p>\r\n<p>https://www.pistar.uk/downloads/DMR_Hosts.txt</p>"
+      },
+      {
+        "network": "HB_IT_LECCE",
+        "slug": "hb_it_lecce",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/hb_it_lecce/talkgroups/",
+        "url": "http://80.211.135.179:8090",
+        "sponsor": "IZ7KYS",
+        "servers": [
+          {
+            "server": "HB_IT_LECCE",
+            "slug": "hb_it_lecce-server-hb_it_lecce",
+            "dns": null,
+            "ipv4": "80.211.135.179",
+            "ipv6": null,
+            "port": 62031,
+            "country": "IT"
+          }
+        ],
+        "description": "<p>HBLINK SERVER</p>"
+      },
+      {
+        "network": "HB_IT_Trani_Conference",
+        "slug": "hb_it_trani_conference",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/hb_it_trani_conference/talkgroups/",
+        "url": "http://hb-trani.ampr.org:8090/",
+        "sponsor": "Sezione A.R.I.  di Trani    -   Italy",
+        "servers": [
+          {
+            "server": "Trani Conference",
+            "slug": "hb_it_trani_conference-server-trani-conference",
+            "dns": "aritrani.is-very-good.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55554,
+            "country": "IT"
+          }
+        ],
+        "description": "<p><strong>TG 8</strong> dell'HBLink &nbsp;&egrave; interconnesso con TGIF &nbsp;76125 &nbsp;e il TG 22276 &nbsp;di Tgif, FreeDMR, ADN<br><br>Collegabile anche con hotspot, essendo presente su:<br>http://www.pistar.uk/downloads/DMR_Hosts.txt<br><br><strong>TRANI Conference</strong> &egrave; altres&igrave; collegabile tramite il nodo ASL-556990,&nbsp; Echolink I7IGX-R, come interno 25003 di HoIP, come interno 7999 di HamPhone Italia&nbsp;<br><br>In DSTAR&nbsp; tramite il modulo E&nbsp; di&nbsp; XLX-718<br><br>In YSF&nbsp; tramite&nbsp; nodi&nbsp; #76125&nbsp; e&nbsp; #22276<br><br>Rete connessa anche&nbsp; ad&nbsp; M17-BAT&nbsp; e&nbsp; URF-BAT</p>"
+      },
+      {
+        "network": "HB_PL_Kadzidlo",
+        "slug": "hb_pl_kadzidlo",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/hb_pl_kadzidlo/talkgroups/",
+        "url": "http://sp5naf.ddns.net:8585",
+        "sponsor": "HB_PL_Kadzidlo",
+        "servers": [],
+        "description": "<p>Polski Serwer HBLink Kadzidlo</p>\r\n<div id=\"sconnect-is-installed\" style=\"display: none;\">2.14.0.0</div>"
+      },
+      {
+        "network": "HELLAS Zone !",
+        "slug": "hellas-zone",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/hellas-zone/talkgroups/",
+        "url": "https://hellaszone.com/index.php",
+        "sponsor": "HELLAS Zone Net!",
+        "servers": [],
+        "description": "<p>Welcome to Hellas Zone and Enjoy your Stay!</p>"
+      },
+      {
+        "network": "Ham Radio Crusader TGIF DMR TalkGroup",
+        "slug": "ham-radio-crusader-tgif-dmr-talkgroup",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ham-radio-crusader-tgif-dmr-talkgroup/talkgroups/",
+        "url": "http://kd5fmu.com:8888/supermon/link.php?nodes=58176,1776,577880,576335,57841,576337",
+        "sponsor": "Ham Radio Crusader YouTube Channel",
+        "servers": [],
+        "description": "<p>This is the AllStarNode and TGIF DMR Talkgroup #756 for the Ham Radio Crusader Comm/Link Network.</p>"
+      },
+      {
+        "network": "Ham United 3101",
+        "slug": "ham-united-3101",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ham-united-3101/talkgroups/",
+        "url": "http://3101.hamunited.com",
+        "sponsor": "Ham United",
+        "servers": [
+          {
+            "server": "3101",
+            "slug": "ham-united-3101-server-3101",
+            "dns": "3101.hamunited.com",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55560,
+            "country": "US"
+          }
+        ],
+        "description": "<p>Ham United 3101 DMR Network</p>"
+      },
+      {
+        "network": "Ham United 3102",
+        "slug": "ham-united-3102",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ham-united-3102/talkgroups/",
+        "url": "http://3102.hamunited.com",
+        "sponsor": "Ham United",
+        "servers": [
+          {
+            "server": "3102",
+            "slug": "ham-united-3102-server-3102",
+            "dns": "3102.hamunited.com",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55561,
+            "country": "US"
+          }
+        ],
+        "description": "<p>Ham United 3102 DMR Server</p>"
+      },
+      {
+        "network": "Ham United 3103",
+        "slug": "ham-united-3103",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ham-united-3103/talkgroups/",
+        "url": "http://3103.hamunited.com",
+        "sponsor": "Ham United",
+        "servers": [
+          {
+            "server": "3103",
+            "slug": "ham-united-3103-server-3103",
+            "dns": "3103.hamunited.com",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55563,
+            "country": "US"
+          }
+        ],
+        "description": "<p>Ham United 3103 DMR Server</p>"
+      },
+      {
+        "network": "Ham United 3104",
+        "slug": "ham-united-3104",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ham-united-3104/talkgroups/",
+        "url": "http://hamunited.com",
+        "sponsor": "Ham United",
+        "servers": [
+          {
+            "server": "3104",
+            "slug": "ham-united-3104-server-3104",
+            "dns": null,
+            "ipv4": "104.251.223.142",
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          }
+        ],
+        "description": "<p>Ham United - Building a Brighter Network</p>"
+      },
+      {
+        "network": "Ham United Hytera",
+        "slug": "ham-united-hytera",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ham-united-hytera/talkgroups/",
+        "url": "http://hytera.hamunited.com",
+        "sponsor": "Ham United",
+        "servers": [
+          {
+            "server": "Hytera",
+            "slug": "ham-united-hytera-server-hytera",
+            "dns": "hytera.hamunited.com",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55564,
+            "country": "US"
+          }
+        ],
+        "description": "<p>Ham United Hytera DMR Server</p>"
+      },
+      {
+        "network": "Ham United Motorola",
+        "slug": "ham-united-motorola",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ham-united-motorola/talkgroups/",
+        "url": "http://motorola.hamunited.com",
+        "sponsor": "Ham United",
+        "servers": [
+          {
+            "server": "Motorola",
+            "slug": "ham-united-motorola-server-motorola",
+            "dns": "motorola.hamunited.com",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62033,
+            "country": "US"
+          }
+        ],
+        "description": "<p>Ham United Motorola DMR Server</p>"
+      },
+      {
+        "network": "HamThings",
+        "slug": "hamthings",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/hamthings/talkgroups/",
+        "url": "https://hamthings.it/",
+        "sponsor": "IU7MNA",
+        "servers": [
+          {
+            "server": "Master 2221",
+            "slug": "hamthings-server-master-2221",
+            "dns": "2221.master.hamthings.it",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "IT"
+          }
+        ],
+        "description": "<p>&nbsp;</p>\r\n<h2>What is HamThings?</h2>\r\n<p>HamThings is a server platform designed to operate as part of a global, interconnected network of digital voice systems and analog system for amateur radio.</p>\r\n<ul>\r\n<li>If you're a ham radio operator using digital voice modes such as D-STAR, DMR, C4FM, or Analog Svxlink, or others (support varies by mode!!), there's no need to understand the internal workings of HamThings &mdash; connecting to and using the network is straightforward.</li>\r\n<li>If you manage a local repeater, you may want to explore how HamThings works in more depth and how your repeater can become part of the network.</li>\r\n</ul>"
+      },
+      {
+        "network": "INDONESIA TG 51075",
+        "slug": "indonesia-tg-51075",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/indonesia-tg-51075/talkgroups/",
+        "url": "http://dvsmgl.ddns.net/",
+        "sponsor": "YG2BTP",
+        "servers": [
+          {
+            "server": "Indonesia TG 51075",
+            "slug": "indonesia-tg-51075-server-indonesia-tg-51075",
+            "dns": "dvsmgl.ddns.net",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "ID"
+          }
+        ],
+        "description": "<p>Indonesia DMR Talkgroup 51075 Linked to Indonesia P25 Reflector 51075</p>"
+      },
+      {
+        "network": "IPSC2",
+        "slug": "ipsc2",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ipsc2/talkgroups/",
+        "url": "http://bmaster-eu.xreflector.net/bmaster+",
+        "sponsor": "ÖVSV",
+        "servers": [
+          {
+            "server": "IPSC2-OE-DMO",
+            "slug": "ipsc2-server-ipsc2-oe-dmo",
+            "dns": "dmo.oevsv.at",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "AT"
+          },
+          {
+            "server": "IPSC2-OE-MASTER",
+            "slug": "ipsc2-server-ipsc2-oe-master",
+            "dns": "ipsc2.oevsv.at",
+            "ipv4": "89.185.97.36",
+            "ipv6": null,
+            "port": null,
+            "country": "AT"
+          }
+        ],
+        "description": "<p>Central Srever - bMaster+&nbsp;</p>"
+      },
+      {
+        "network": "IPSC2 DB0FEU",
+        "slug": "ipsc2-db0feu",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ipsc2-db0feu/talkgroups/",
+        "url": "http://80.152.206.180/html/ipsc/index.html",
+        "sponsor": "DC9NYC",
+        "servers": [
+          {
+            "server": "IPSC2 DB0FEU",
+            "slug": "ipsc2-db0feu-server-ipsc2-db0feu",
+            "dns": "80.152.206.180",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55555,
+            "country": "DE"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "IPSC2 DL-HOTSPOT",
+        "slug": "ipsc2-dl-hotspot",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ipsc2-dl-hotspot/talkgroups/",
+        "url": "https://ipsc2-dl-hotspot.xreflector.net/",
+        "sponsor": "DG9FFM",
+        "servers": [
+          {
+            "server": "IPSC2 DL-HOTSPOT",
+            "slug": "ipsc2-dl-hotspot-server-ipsc2-dl-hotspot",
+            "dns": "91.132.144.235",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55555,
+            "country": "DE"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "IPSC2 DMR-DL",
+        "slug": "ipsc2-dmr-dl",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ipsc2-dmr-dl/talkgroups/",
+        "url": "http://ipsc.dmr-dl.net/ipsc/",
+        "sponsor": "DG3JKB",
+        "servers": [
+          {
+            "server": "IPSC2 DMR-DL",
+            "slug": "ipsc2-dmr-dl-server-ipsc2-dmr-dl",
+            "dns": "5.28.41.138",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55555,
+            "country": "DE"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "IPSC2 FRANCE 3",
+        "slug": "ipsc2-france-3",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ipsc2-france-3/talkgroups/",
+        "url": "http://ipsc2fr.radio-amat.fr/ipsc",
+        "sponsor": "None",
+        "servers": [
+          {
+            "server": "IPSC2 FRANCE 3",
+            "slug": "ipsc2-france-3-server-ipsc2-france-3",
+            "dns": "ipsc2fr.radio-amat.fr/ipsc",
+            "ipv4": "135.125.205.227",
+            "ipv6": null,
+            "port": null,
+            "country": "FR"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "IPSC2 New Zealand",
+        "slug": "ipsc2-new-zealand",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ipsc2-new-zealand/talkgroups/",
+        "url": "http://ipsc2.arec.info",
+        "sponsor": "ZL4JY",
+        "servers": [
+          {
+            "server": "IPSC2 New Zealand",
+            "slug": "ipsc2-new-zealand-server-ipsc2-new-zealand",
+            "dns": "ipsc2.arec.info",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55555,
+            "country": "NZ"
+          }
+        ],
+        "description": "<p>DMR+ New Zealand server and gateway to AREC ZL TRBO DMR MARC affiliated cBridge that connects major fixed DMR repeaters in New Zealand.&nbsp;<br><br></p>\r\n<p>Transcoded audio is not permitted on ZK (TS1 TG8) and ZL (TS2 TG530) talkgroups.</p>\r\n<p>&nbsp;</p>"
+      },
+      {
+        "network": "IPSC2 OE DMO",
+        "slug": "ipsc2-oe-dmo",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ipsc2-oe-dmo/talkgroups/",
+        "url": "https://dmo.oevsv.at",
+        "sponsor": "OE1KBC",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "IPSC2 OE Master",
+        "slug": "ipsc2-oe-master",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ipsc2-oe-master/talkgroups/",
+        "url": "https://ipsc2.oevsv.at",
+        "sponsor": "OE1KBC",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "IPSC2-DIG-ITALIA",
+        "slug": "ipsc2-dig-italia",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ipsc2-dig-italia/talkgroups/",
+        "url": "https://ipsc2.dig-italia.it/",
+        "sponsor": "https://www.dig-italia.it/",
+        "servers": [
+          {
+            "server": "IPSC2-DIG-ITALIA",
+            "slug": "ipsc2-dig-italia-server-ipsc2-dig-italia",
+            "dns": "ipsc2.dig-italia.it",
+            "ipv4": "209.227.237.98",
+            "ipv6": null,
+            "port": 55555,
+            "country": "IT"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "IPSC2-DK",
+        "slug": "ipsc2-dk",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ipsc2-dk/talkgroups/",
+        "url": "http://77.243.53.206/ipsc/index.html",
+        "sponsor": "OZ1LNI",
+        "servers": [
+          {
+            "server": "IPSC2-DK",
+            "slug": "ipsc2-dk-server-ipsc2-dk",
+            "dns": "77.243.53.206",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55555,
+            "country": "DK"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "IPSC2-DL-NORD",
+        "slug": "ipsc2-dl-nord",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ipsc2-dl-nord/talkgroups/",
+        "url": "http://176.10.105.252/ipsc/index.html",
+        "sponsor": "DL1BH",
+        "servers": [
+          {
+            "server": "IPSC2-DL-NORD",
+            "slug": "ipsc2-dl-nord-server-ipsc2-dl-nord",
+            "dns": "176.10.105.252",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55555,
+            "country": "DE"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "IPSC2-DL-RPTR",
+        "slug": "ipsc2-dl-rptr",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ipsc2-dl-rptr/talkgroups/",
+        "url": "https://ipsc2-dl-rptr.xreflector.net",
+        "sponsor": "DG9FFM",
+        "servers": [
+          {
+            "server": "IPSC2-DL-RPTR",
+            "slug": "ipsc2-dl-rptr-server-ipsc2-dl-rptr",
+            "dns": "152.89.107.65",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55555,
+            "country": "DE"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "IPSC2-DVSPh",
+        "slug": "ipsc2-dvsph",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ipsc2-dvsph/talkgroups/",
+        "url": "https://dvsph.net/uk-dmr-last-heard",
+        "sponsor": "DVSPh",
+        "servers": [
+          {
+            "server": "IPSC2-DVSPh-A",
+            "slug": "ipsc2-dvsph-server-ipsc2-dvsph-a",
+            "dns": "dvsph-a.dvsph.net",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55555,
+            "country": "GB"
+          },
+          {
+            "server": "IPSC2-DVSPh-F",
+            "slug": "ipsc2-dvsph-server-ipsc2-dvsph-f",
+            "dns": "dvsph-f.dvsph.net",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55555,
+            "country": "GB"
+          },
+          {
+            "server": "IPSC2-DVSPh-K",
+            "slug": "ipsc2-dvsph-server-ipsc2-dvsph-k",
+            "dns": "dvsph-k.dvsph.net",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55555,
+            "country": "GB"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "IPSC2-KOREA",
+        "slug": "ipsc2-korea",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ipsc2-korea/talkgroups/",
+        "url": "http://ipsc.dvham.com/ipsc/",
+        "sponsor": "HL1RR DMR KOREA",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "IPSC2-Moldova",
+        "slug": "ipsc2-moldova",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ipsc2-moldova/talkgroups/",
+        "url": "http://91.211.48.135/ipsc/index.html",
+        "sponsor": null,
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "IPSC2-Poland",
+        "slug": "ipsc2-poland",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ipsc2-poland/talkgroups/",
+        "url": "http://88.220.250.55/ipsc/",
+        "sponsor": "SP4XKB",
+        "servers": [
+          {
+            "server": "IPSC2-Poland",
+            "slug": "ipsc2-poland-server-ipsc2-poland",
+            "dns": null,
+            "ipv4": "88.220.250.55",
+            "ipv6": null,
+            "port": null,
+            "country": "PL"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "IPSC2-Portugal",
+        "slug": "ipsc2-portugal",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ipsc2-portugal/talkgroups/",
+        "url": "http://ipsc2.from-ct.com/",
+        "sponsor": "BrandMeister PT",
+        "servers": [
+          {
+            "server": "IPSC2-Portugal",
+            "slug": "ipsc2-portugal-server-ipsc2-portugal",
+            "dns": "ipsc2.from-ct.com",
+            "ipv4": "164.68.117.231",
+            "ipv6": null,
+            "port": 55555,
+            "country": "PT"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "IPSC2-SWEDEN-@",
+        "slug": "ipsc2-sweden",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ipsc2-sweden/talkgroups/",
+        "url": "https://ipsc2.org/ipsc/index.html",
+        "sponsor": "SWEDEN Zone Net!  By SA7SVR",
+        "servers": [
+          {
+            "server": "IPSC2-SWEDEN-@",
+            "slug": "ipsc2-sweden-server-ipsc2-sweden",
+            "dns": "ipsc2.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55555,
+            "country": "SE"
+          }
+        ],
+        "description": "<p>Sysop: SA7SVR&nbsp; - Country: Sweden - E-mail: info@ipsc2.org - sa7svr@ssa.se</p>"
+      },
+      {
+        "network": "IPSC3",
+        "slug": "ipsc3",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ipsc3/talkgroups/",
+        "url": "http://wiki.ipsc3.net",
+        "sponsor": "Matt Perkins",
+        "servers": [
+          {
+            "server": "ipsc3-freedmr-uk 55555",
+            "slug": "ipsc3-server-ipsc3-freedmr-uk-55555",
+            "dns": "ipsc3.freedmr.uk",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55555,
+            "country": "GB"
+          },
+          {
+            "server": "ipsc3-freedmr-uk 62031",
+            "slug": "ipsc3-server-ipsc3-freedmr-uk-62031",
+            "dns": "ipsc3.freedmr.uk",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "GB"
+          },
+          {
+            "server": "ipsc3-uk 55555",
+            "slug": "ipsc3-server-ipsc3-uk-55555",
+            "dns": "uk.ipsc3.net",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55555,
+            "country": "GB"
+          },
+          {
+            "server": "ipsc3-uk 62031",
+            "slug": "ipsc3-server-ipsc3-uk-62031",
+            "dns": "uk.ipsc3.net",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "GB"
+          },
+          {
+            "server": "ipsc3-us 55555",
+            "slug": "ipsc3-server-ipsc3-us-55555",
+            "dns": "us.ipsc3.net",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55555,
+            "country": "US"
+          },
+          {
+            "server": "ipsc3-us 62031",
+            "slug": "ipsc3-server-ipsc3-us-62031",
+            "dns": "us.ipsc3.net",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          },
+          {
+            "server": "ipsc3-vkdmr 55555",
+            "slug": "ipsc3-server-ipsc3-vkdmr-55555",
+            "dns": "ipsc3.vkdmr.com",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55555,
+            "country": "AU"
+          },
+          {
+            "server": "ipsc3-zl 55555",
+            "slug": "ipsc3-server-ipsc3-zl-55555",
+            "dns": "zl.ipsc3.net",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55555,
+            "country": "NZ"
+          },
+          {
+            "server": "ipsc3-zl 62031",
+            "slug": "ipsc3-server-ipsc3-zl-62031",
+            "dns": "zl.ipsc3.net",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "NZ"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "IR8UCW",
+        "slug": "ir8ucw",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ir8ucw/talkgroups/",
+        "url": "http://baiamurena.ddns.net/",
+        "sponsor": "IK8WEQ",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "IT-MULTI-NET",
+        "slug": "it-multi-net",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/it-multi-net/talkgroups/",
+        "url": "http://xlx068.ircddb.it:8888/",
+        "sponsor": "ircDDB-italia",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "IT-MULTINET-SR1-ACCESS-SYSTEMS",
+        "slug": "it-multinet-sr1-access-systems",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/it-multinet-sr1-access-systems/talkgroups/",
+        "url": "http://xlx068.ircddb.it:8888/",
+        "sponsor": "IT-MULTIPROTOCOL-NETWORK",
+        "servers": [
+          {
+            "server": "HB_IT_MULTI_NET_DMO_1",
+            "slug": "it-multinet-sr1-access-systems-server-hb_it_multi_net_dmo_1",
+            "dns": "it-multiprotocol-network.dyndns.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55570,
+            "country": "IT"
+          },
+          {
+            "server": "HB_IT_MULTI_NET_DMO_2",
+            "slug": "it-multinet-sr1-access-systems-server-hb_it_multi_net_dmo_2",
+            "dns": "it-multiprotocol-network.dyndns.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55571,
+            "country": "IT"
+          },
+          {
+            "server": "HB_IT_MULTI_NET_DMO_3",
+            "slug": "it-multinet-sr1-access-systems-server-hb_it_multi_net_dmo_3",
+            "dns": "it-multiprotocol-network.dyndns.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55572,
+            "country": "IT"
+          },
+          {
+            "server": "HB_IT_MULTI_NET_DMO_4",
+            "slug": "it-multinet-sr1-access-systems-server-hb_it_multi_net_dmo_4",
+            "dns": "it-multiprotocol-network.dyndns.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55573,
+            "country": "IT"
+          },
+          {
+            "server": "HB_IT_MULTI_NET_DMO_5",
+            "slug": "it-multinet-sr1-access-systems-server-hb_it_multi_net_dmo_5",
+            "dns": "it-multiprotocol-network.dyndns.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55574,
+            "country": "IT"
+          },
+          {
+            "server": "HB_IT_MULTI_NET_DMO_6",
+            "slug": "it-multinet-sr1-access-systems-server-hb_it_multi_net_dmo_6",
+            "dns": "it-multiprotocol-network.dyndns.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55575,
+            "country": "IT"
+          },
+          {
+            "server": "HB_IT_MULTI_NET_DMO_7",
+            "slug": "it-multinet-sr1-access-systems-server-hb_it_multi_net_dmo_7",
+            "dns": "it-multiprotocol-network.dyndns.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55576,
+            "country": "IT"
+          },
+          {
+            "server": "HB_IT_MULTI_NET_DMO_8",
+            "slug": "it-multinet-sr1-access-systems-server-hb_it_multi_net_dmo_8",
+            "dns": "it-multiprotocol-network.dyndns.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55577,
+            "country": "IT"
+          },
+          {
+            "server": "HB_IT_MULTI_NET_DUP_1",
+            "slug": "it-multinet-sr1-access-systems-server-hb_it_multi_net_dup_1",
+            "dns": "it-multiprotocol-network.dyndns.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55578,
+            "country": "IT"
+          },
+          {
+            "server": "HB_IT_MULTI_NET_DUP_2",
+            "slug": "it-multinet-sr1-access-systems-server-hb_it_multi_net_dup_2",
+            "dns": "it-multiprotocol-network.dyndns.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55579,
+            "country": "IT"
+          },
+          {
+            "server": "HB_IT_MULTI_NET_DUP_3",
+            "slug": "it-multinet-sr1-access-systems-server-hb_it_multi_net_dup_3",
+            "dns": "it-multiprotocol-network.dyndns.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55580,
+            "country": "IT"
+          },
+          {
+            "server": "HB_IT_MULTI_NET_DUP_4",
+            "slug": "it-multinet-sr1-access-systems-server-hb_it_multi_net_dup_4",
+            "dns": "it-multiprotocol-network.dyndns.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55581,
+            "country": "IT"
+          },
+          {
+            "server": "HB_IT_MULTI_NET_DUP_5",
+            "slug": "it-multinet-sr1-access-systems-server-hb_it_multi_net_dup_5",
+            "dns": "it-multiprotocol-network.dyndns.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55582,
+            "country": "IT"
+          },
+          {
+            "server": "HB_IT_MULTI_NET_DUP_6",
+            "slug": "it-multinet-sr1-access-systems-server-hb_it_multi_net_dup_6",
+            "dns": "it-multiprotocol-network.dyndns.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55583,
+            "country": "IT"
+          }
+        ],
+        "description": "<p>ACCESS SYSTEMS FOR DMR NETWORK IT-MULTIPROTOCOL-NETWORK.</p>\r\n<p>SR-1 SERVER TG-222995 MULTIPROTOCOL.</p>"
+      },
+      {
+        "network": "IU3GMR_TEST",
+        "slug": "iu3gmr_test",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/iu3gmr_test/talkgroups/",
+        "url": "https://tpworld.duckdns.org/",
+        "sponsor": null,
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "Indiana Link",
+        "slug": "indiana-link",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/indiana-link/talkgroups/",
+        "url": "http://na9vy.us:44",
+        "sponsor": "Southern Indiana Network",
+        "servers": [
+          {
+            "server": "DMR-MMDVM",
+            "slug": "indiana-link-server-dmr-mmdvm",
+            "dns": "na9vy.us:44",
+            "ipv4": "174.137.23.148",
+            "ipv6": null,
+            "port": 62030,
+            "country": "US"
+          }
+        ],
+        "description": "<p>Indiana Link - Covering areas of north central and northern Indiana. Several county nets are linked to the system during the evenings.<br><br>Linked to Brandmiester TG 31181, DMR XLX181 Module A, YSF31181/XLX181 Module A.</p>"
+      },
+      {
+        "network": "Indiana State Wide",
+        "slug": "indiana-state-wide",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/indiana-state-wide/talkgroups/",
+        "url": "http://na9vy.us:46",
+        "sponsor": "Southern Indiana Network",
+        "servers": [],
+        "description": "<p>This is the state wide multi-mode reflector for Indiana. All modes are active but the reflector is still being tested so may be down from time to time.</p>\r\n<p>&nbsp;</p>\r\n<p>The multi-mode reflector will allow users of one mode to talk with users of that and all other modes at the same time. Uses will include general rag-chewing, state level coordination, and Emergency Management support activities.</p>"
+      },
+      {
+        "network": "Indiana-W9ILS",
+        "slug": "indiana-w9ils",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/indiana-w9ils/talkgroups/",
+        "url": "http://xlxils.w9ils.org",
+        "sponsor": "W9ILS Digital Group",
+        "servers": [
+          {
+            "server": "W9ILS - Indiana ILS",
+            "slug": "indiana-w9ils-server-w9ils-indiana-ils",
+            "dns": null,
+            "ipv4": "66.42.118.123",
+            "ipv6": null,
+            "port": 62030,
+            "country": "US"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "International Radio Network",
+        "slug": "international-radio-network",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/international-radio-network/talkgroups/",
+        "url": "http://irn.m0xfn.radio",
+        "sponsor": null,
+        "servers": [
+          {
+            "server": "FD_US_IRN",
+            "slug": "international-radio-network-server-fd_us_irn",
+            "dns": "irn.m0xfn.radio",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "K0XM Cloud HBLink4",
+        "slug": "k0xm-cloud-hblink4",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/k0xm-cloud-hblink4/talkgroups/",
+        "url": "http://dmr.k0xm.net:8080",
+        "sponsor": "K0XM",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "K0XM Test",
+        "slug": "k0xm-test",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/k0xm-test/talkgroups/",
+        "url": "http://reflectors.k0xm.net",
+        "sponsor": null,
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "LARK",
+        "slug": "lark",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/lark/talkgroups/",
+        "url": "http://w8lrk-xlx947.duckdns.org/",
+        "sponsor": "LIVINGSTON AMATEUR RADIO KLUB",
+        "servers": [
+          {
+            "server": "w8lrk-xlx947.ddnsfree.com",
+            "slug": "lark-server-w8lrk-xlx947ddnsfreecom",
+            "dns": "w8lrk-xlx947.duckdns.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62030,
+            "country": "US"
+          }
+        ],
+        "description": "<h4>LIVINGSTON AMATEUR RADIO KLUB - YSF / DMR networked DR-2x repeaters around Livingston county Michigan</h4>"
+      },
+      {
+        "network": "LARK XLX982",
+        "slug": "lark-xlx982",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/lark-xlx982/talkgroups/",
+        "url": "http://w8lrk.dnsalias.org:8181/",
+        "sponsor": "LIVINGSTON AMATEUR RADIO KLUB",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "LORA",
+        "slug": "lora",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/lora/talkgroups/",
+        "url": "https://tinygs.com/station/SV2SNH@LqXJKQTqRNG9m7Qk",
+        "sponsor": "Digital Voice GREECE",
+        "servers": [],
+        "description": "<h1 class=\"heading\" data-v-2dbf4625=\"\">&nbsp;SV2SNH Console LORA</h1>"
+      },
+      {
+        "network": "MNTRBO",
+        "slug": "mntrbo",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/mntrbo/talkgroups/",
+        "url": "http://www.mntrbo.net/",
+        "sponsor": "MNRADIO.NET",
+        "servers": [
+          {
+            "server": "IPSC2-MINNESOTA",
+            "slug": "mntrbo-server-ipsc2-minnesota",
+            "dns": "ipsc2.mntrbo.net",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55555,
+            "country": "US"
+          }
+        ],
+        "description": "<p>I am part of the DMRPlus DMR Network.&nbsp; (WWW.DMRPLUS.NET)</p>\r\n<p>The DMRPLUS C-bridge is now hosting all the old DMRX TAC Talkgroups.&nbsp;&nbsp;</p>\r\n<p>If you have a network that is not connected with Brandmeister and would like to get linked in, please let me know.&nbsp;&nbsp;</p>"
+      },
+      {
+        "network": "Mi5",
+        "slug": "mi5",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/mi5/talkgroups/",
+        "url": "https://w8cmn.net/dmr/",
+        "sponsor": "W8CMN - Central Michigan Emergency Network",
+        "servers": [],
+        "description": "<p>CMEN has built Michigan&rsquo;s largest Digital Voice network and the First DMR/MotoTRBO network. &nbsp;We already have full network coverage in over 15 Michigan Counties. Wayne, Oakland, Macomb, St. Clair, Genesee, Shiawassee, Livingston, Washtenaw, Jackson, Ingham, Eaton, Clinton, Calhoun, Kalamazoo and Barry, with additional sites being added!</p>"
+      },
+      {
+        "network": "NA0D",
+        "slug": "na0d",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/na0d/talkgroups/",
+        "url": "https://switch.na0d.com/index.php",
+        "sponsor": "AmComm",
+        "servers": [],
+        "description": "<p>A AmComm talk group for DMR access to NA0D Repeaters in Arkansas, ASL Linking System and general fun. Open for all to use as needed.</p>"
+      },
+      {
+        "network": "NA0D TGIF Talk Group 227 Reflector",
+        "slug": "na0d-tgif-talk-group-227-reflector",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/na0d-tgif-talk-group-227-reflector/talkgroups/",
+        "url": "https://tgif.na0d.com/dvswitch/",
+        "sponsor": "TGIF",
+        "servers": [],
+        "description": "<p>This is the DMR bridge for TGIF users into the NA0D System and Arkansas Auxcomm systems. Now ya get a choice! Connected to allstar repeaters in Arkansas for AUXCOMM and general chitter chatter.</p>"
+      },
+      {
+        "network": "NEDMR",
+        "slug": "nedmr",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/nedmr/talkgroups/",
+        "url": "http://monitor.newenglanddigitalradio.com/index.php",
+        "sponsor": "New England Digital Radio",
+        "servers": [
+          {
+            "server": "MA 1",
+            "slug": "nedmr-server-ma-1",
+            "dns": "xlx097.newenglanddigitalradio.com",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62030,
+            "country": "US"
+          }
+        ],
+        "description": "<p>This network has only 9 talkgroups, 10 - 18. Each talkgroup corresponds with modules A - I on the New England Digital Radio XLX097 Multimode reflector. All 9 talkgroups are static and on Timeslot 2.</p>"
+      },
+      {
+        "network": "NRL",
+        "slug": "nrl",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/nrl/talkgroups/",
+        "url": "https://dmr.nrlptt.com",
+        "sponsor": "BH4TIH",
+        "servers": [
+          {
+            "server": "NRLDMR",
+            "slug": "nrl-server-nrldmr",
+            "dns": "dmr.nrlptt.com",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 60231,
+            "country": "CN"
+          }
+        ],
+        "description": "<div class=\"kv-row\">IP <strong>110.42.107.105</strong></div>\r\n<div class=\"kv-row\">Moto IPSC <strong>55005</strong></div>\r\n<div class=\"kv-row\">Hytera P2P <strong>50000</strong></div>\r\n<div class=\"kv-row\">Hytera DMR <strong>50001</strong></div>\r\n<div class=\"kv-row\">Hytera RDAC <strong>50002</strong></div>\r\n<div class=\"kv-row\">MMDVM <strong>62031</strong></div>\r\n<div class=\"kv-row\">HyTalk <strong>50283</strong></div>"
+      },
+      {
+        "network": "New England DMR",
+        "slug": "new-england-dmr",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/new-england-dmr/talkgroups/",
+        "url": "http://monitor.newenglanddigitalradio.com/index.php",
+        "sponsor": "New England Digital Radio KC1VAX",
+        "servers": [
+          {
+            "server": "NEDMR",
+            "slug": "new-england-dmr-server-nedmr",
+            "dns": "nedmr.com",
+            "ipv4": "155.138.240.150",
+            "ipv6": null,
+            "port": 55555,
+            "country": "US"
+          }
+        ],
+        "description": "<p>This network has only 9 talkgroups, 10 - 18. Each talkgroup corresponds with modules A - I on the New England Digital Radio XLX097 Multimode reflector. All 9 talkgroups are static and on Timeslot 2.</p>"
+      },
+      {
+        "network": "ORLink",
+        "slug": "orlink",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/orlink/talkgroups/",
+        "url": "https://xrf256.swl.in.ua/",
+        "sponsor": "Odessa Radio Link",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "PA7LIM DMR network",
+        "slug": "pa7lim-dmr-network",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/pa7lim-dmr-network/talkgroups/",
+        "url": "http://dmr.pa7lim.nl",
+        "sponsor": "David PA7LIM",
+        "servers": [
+          {
+            "server": "http://dmr.pa7lim.nl",
+            "slug": "pa7lim-dmr-network-server-httpdmrpa7limnl",
+            "dns": "dmr.pa7lim.nl",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55555,
+            "country": "NL"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "PL-HBLink-Kutno",
+        "slug": "pl-hblink-kutno",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/pl-hblink-kutno/talkgroups/",
+        "url": "https://hblink.kutno.pl/",
+        "sponsor": "SP7LAK",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "Poland HBLink Network",
+        "slug": "poland-hblink-network",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/poland-hblink-network/talkgroups/",
+        "url": "https://poland.hblink.network/",
+        "sponsor": "SP7LAK",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "QsoBox",
+        "slug": "qsobox",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/qsobox/talkgroups/",
+        "url": "https://qsobox.com",
+        "sponsor": "microsensory",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "QuadNet DMR Network",
+        "slug": "quadnet-dmr-network",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/quadnet-dmr-network/talkgroups/",
+        "url": "http://openquad.net",
+        "sponsor": "Mike-W3XPT Will-W4WWM",
+        "servers": [
+          {
+            "server": "IPSC2-QuadNet",
+            "slug": "quadnet-dmr-network-server-ipsc2-quadnet",
+            "dns": "dmr.openquad.net",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55555,
+            "country": "US"
+          },
+          {
+            "server": "QuadNet Atlanta Georgia",
+            "slug": "quadnet-dmr-network-server-quadnet-atlanta-georgia",
+            "dns": "quadnet.ddns.net",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          },
+          {
+            "server": "QuadNet Cincinnati Ohio",
+            "slug": "quadnet-dmr-network-server-quadnet-cincinnati-ohio",
+            "dns": "quadnet2.ddns.net",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          }
+        ],
+        "description": "<p>QuadNet&nbsp; DMR Network</p>\r\n<p>Connect to our robust network of DMR servers. Find talkgroups, check server status, and get connected with the global digital mobile radio community.</p>"
+      },
+      {
+        "network": "RADIO MAKUTO ESPAÑA",
+        "slug": "radio-makuto-espana",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/radio-makuto-espana/talkgroups/",
+        "url": "https://radiomakutospain.es",
+        "sponsor": "BrandMeister",
+        "servers": [
+          {
+            "server": "master.spain-dmr.es",
+            "slug": "radio-makuto-espana-server-masterspain-dmres",
+            "dns": null,
+            "ipv4": "84.232.5.113",
+            "ipv6": null,
+            "port": 62031,
+            "country": "ES"
+          }
+        ],
+        "description": "<p>GRUPO DE AMIGOS RADIOAFICIONADOS, AMANTES DE LA RADIO ANAL&Oacute;GICA Y DIGITAL TG-21483 DMR</p>\r\n<p>Tenemos enlace a Zello canal RADIO MAKUTO ESPA&Ntilde;A</p>"
+      },
+      {
+        "network": "REDOEN DMR",
+        "slug": "redoen-dmr",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/redoen-dmr/talkgroups/",
+        "url": "http://162.35.29.92/dmr/",
+        "sponsor": "HI4R",
+        "servers": [],
+        "description": "<p>REDOEN</p>\r\n<p>DMR network open to licensed radio amateurs.<br>Bridged with YSF reflector 37000 (DO-REDOEN YSF) and AllStarLink hub 675042.</p>\r\n<p>Server: 162.35.29.92<br>Port: 62031<br>Password: 12345<br>Talkgroup: 37001 (timeslot 2, color code 1)</p>\r\n<p>Red DMR abierta para radioaficionados licenciados.<br>Conectada con el reflector YSF 37000 y el hub AllStarLink 675042.<br>Servidor: 162.35.29.92 &middot; Puerto: 62031 &middot; Contrase&ntilde;a: 12345<br>Grupo de conversaci&oacute;n: 37001 (ranura 2, c&oacute;digo de color 1)</p>"
+      },
+      {
+        "network": "REPDOM",
+        "slug": "repdom",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/repdom/talkgroups/",
+        "url": "http://192.155.88.85/configuracion.php",
+        "sponsor": "miguel jerez",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "SVXLINK-GREECE Reflector",
+        "slug": "svxlink-greece-reflector",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/svxlink-greece-reflector/talkgroups/",
+        "url": "http://xlx165.sv2snh.gr:8096/",
+        "sponsor": "SV2SNH",
+        "servers": [],
+        "description": "<p>SVXLINK GREECE.</p>\r\n<p>TG: 202 ,2021,2022,2023,2024,2025,2026,2027,2028,2029,20222.</p>"
+      },
+      {
+        "network": "Scotland",
+        "slug": "scotland",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/scotland/talkgroups/",
+        "url": "https://scotland.cq-uk.uk",
+        "sponsor": "CQ-UK WORLDWIDE",
+        "servers": [
+          {
+            "server": "Scotland",
+            "slug": "scotland-server-scotland",
+            "dns": "scotland.cq-uk.uk",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "GB"
+          }
+        ],
+        "description": "<p>System-X Dmr Server</p>"
+      },
+      {
+        "network": "SkyHubLink System",
+        "slug": "skyhublink-system",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/skyhublink-system/talkgroups/",
+        "url": "https://skyhublink.com/status",
+        "sponsor": "SkyHubLink System",
+        "servers": [],
+        "description": "<p>SkyHubLink Direct HBLink Connection</p>\r\n<p>Connect using TG 310847 to access Skyhub</p>\r\n<p><strong>TG: 310847</strong></p>\r\n<p><strong>Port: 62030</strong></p>\r\n<p><strong>IP: hub.skyhublink.com</strong></p>\r\n<p><strong>Password: passw0rd</strong></p>"
+      },
+      {
+        "network": "Southern Indiana Link",
+        "slug": "southern-indiana-link",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/southern-indiana-link/talkgroups/",
+        "url": "http://xlx.w9winxlx.us//",
+        "sponsor": "Southern Indiana Network",
+        "servers": [
+          {
+            "server": "DMR-MMDVM",
+            "slug": "southern-indiana-link-server-dmr-mmdvm",
+            "dns": null,
+            "ipv4": "64.112.234.163",
+            "ipv6": null,
+            "port": 62030,
+            "country": "US"
+          }
+        ],
+        "description": "<p>Part of the W9WIN Digital System talkgroup 31188</p>"
+      },
+      {
+        "network": "System X Guatemala",
+        "slug": "system-x-guatemala",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/system-x-guatemala/talkgroups/",
+        "url": "https://gt.freestar.network/dashboard",
+        "sponsor": "TG9AOR",
+        "servers": [],
+        "description": "<p>Red que forma parte del sistema global FREESTAR SYSTEM X DMR</p>"
+      },
+      {
+        "network": "SystemX",
+        "slug": "systemx",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/systemx/talkgroups/",
+        "url": "https://freestar.network/systemx-dmr/",
+        "sponsor": "FreeSTAR Network",
+        "servers": [
+          {
+            "server": "SystemX Apollo",
+            "slug": "systemx-server-systemx-apollo",
+            "dns": "https://apollo.dmr.uk.pe/dashboard/",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "GB"
+          },
+          {
+            "server": "SystemX Calafornia",
+            "slug": "systemx-server-systemx-calafornia",
+            "dns": "http://wx6d.mw-dmr.net/dashboard/index.php",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "US"
+          },
+          {
+            "server": "SystemX Guatemala",
+            "slug": "systemx-server-systemx-guatemala",
+            "dns": "https://gt.freestar.network/dashboard/",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "GT"
+          },
+          {
+            "server": "SystemX Mexico",
+            "slug": "systemx-server-systemx-mexico",
+            "dns": "https://mx.freestar.network/dashboard/",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "MX"
+          },
+          {
+            "server": "SystemX New Zealand",
+            "slug": "systemx-server-systemx-new-zealand",
+            "dns": "https://nzdmr.freestar.network/dashboard/",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "NZ"
+          },
+          {
+            "server": "SystemX Spain",
+            "slug": "systemx-server-systemx-spain",
+            "dns": "https://es.freestar.network/dashboard/",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "ES"
+          },
+          {
+            "server": "SystemX UK",
+            "slug": "systemx-server-systemx-uk",
+            "dns": "https://dmr.freestar.network/dashboard/",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "GB"
+          },
+          {
+            "server": "SystemX USA",
+            "slug": "systemx-server-systemx-usa",
+            "dns": "https://usa.freestar.network/dashboard/",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "US"
+          }
+        ],
+        "description": "<p>SystemX is a DMR nework for the people and our policy is \"Freedom to Connect\". No stupid rules just a simple policy of Connect and Enjoy.</p>"
+      },
+      {
+        "network": "TDN",
+        "slug": "tdn",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/tdn/talkgroups/",
+        "url": "http://192.168.9.226/",
+        "sponsor": null,
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "TG 5052779 - Ballarat Australia",
+        "slug": "tg-5052779-ballarat-australia",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/tg-5052779-ballarat-australia/talkgroups/",
+        "url": "http://ballarat-australia.net/index.php",
+        "sponsor": "VK3AGK",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "TG22267",
+        "slug": "tg22267",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/tg22267/talkgroups/",
+        "url": "http://www.lhroseto.ddns.net",
+        "sponsor": "Mimmo",
+        "servers": [
+          {
+            "server": "ADN 2224",
+            "slug": "tg22267-server-adn-2224",
+            "dns": "2224.adn.systems",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "IT"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "TGIF - 31701 - Trek Talk",
+        "slug": "tgif-31701-trek-talk",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/tgif-31701-trek-talk/talkgroups/",
+        "url": "http://45.30.129.91:8182/supermon/link.php?nodes=649920",
+        "sponsor": "Starfleet Amateur Radio Group",
+        "servers": [],
+        "description": "<p>Starfleet Amateur Radio Club - SFARG - Trek Talk on TGIF 31701</p>"
+      },
+      {
+        "network": "TGIF165",
+        "slug": "tgif165",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/tgif165/talkgroups/",
+        "url": "https://tgif.network/tgprofile.php?id=165",
+        "sponsor": "SV2SNH",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "TriStateDMR.org (IL-IN-WI Multimode)",
+        "slug": "tristatedmrorg-il-in-wi-multimode",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/tristatedmrorg-il-in-wi-multimode/talkgroups/",
+        "url": "http://TriStateDMR.org",
+        "sponsor": "TriStateDMR.org",
+        "servers": [],
+        "description": "<p><strong><span style=\"text-decoration: underline;\">TriStateDMR.org Multimode (IL, IN, WI)</span></strong></p>\r\n<p>DMR+ REF 4641</p>\r\n<p>AmComm/TGIF TG 31691</p>\r\n<p>DStar REF312B/DCS312B</p>\r\n<p>NXDN 31691</p>\r\n<p>P25 31691</p>\r\n<p>Fusion WiresX 40911 and YSF 31691</p>\r\n<p>Allstar 45417</p>\r\n<p>Echolink 7641</p>"
+      },
+      {
+        "network": "Türk Amatör Dijital Ağı",
+        "slug": "turk-amator-dijital-ag",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/turk-amator-dijital-ag/talkgroups/",
+        "url": "https://2861.adn.systems",
+        "sponsor": "TA2BBE",
+        "servers": [
+          {
+            "server": "Türk Amatör Dijital Ağı",
+            "slug": "turk-amator-dijital-ag-server-turk-amator-dijital-ag",
+            "dns": "2861.adn.systems",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "TR"
+          }
+        ],
+        "description": "<p>T&uuml;rk Amat&ouml;r Dijital Ağı ADN T&uuml;rkiye Sunucuları</p>"
+      },
+      {
+        "network": "Türkiye DMR",
+        "slug": "turkiye-dmr",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/turkiye-dmr/talkgroups/",
+        "url": "https://dvs.pistar.com.tr/",
+        "sponsor": "YM2KB / TA2BBE",
+        "servers": [
+          {
+            "server": "Turk Preppers DMR Network",
+            "slug": "turkiye-dmr-server-turk-preppers-dmr-network",
+            "dns": "tonguc.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "TR"
+          }
+        ],
+        "description": "<p data-path-to-node=\"1\">Değerli Amat&ouml;r Telsizciler,</p>\r\n<p data-path-to-node=\"2\">T&uuml;rkiye'deki amat&ouml;r telsizcilik faaliyetlerine destek olmak ve dijital haberleşmeyi daha erişilebilir kılmak amacıyla, camiamıza <strong data-path-to-node=\"2\" data-index-in-node=\"129\">tamamen &uuml;cretsiz ve kesintisiz</strong> hizmet verecek yeni nesil DMR ağımızı duyurmaktan b&uuml;y&uuml;k bir heyecan duyuyoruz!</p>\r\n<p data-path-to-node=\"3\">Hi&ccedil;bir ticari kaygı g&uuml;tmeden, dayanışma ve teknolojik gelişim odağıyla kurulan bu sistemin kalbinde <strong data-path-to-node=\"3\" data-index-in-node=\"100\">DMRHub</strong> altyapısı yatıyor.</p>\r\n<h3 data-path-to-node=\"4\">Neden Bizim Ağımızı Tercih Etmelisiniz?</h3>\r\n<p data-path-to-node=\"5\">Ağımız, amat&ouml;r telsizcilerin ihtiya&ccedil;larına y&ouml;nelik olarak &ouml;zel olarak yapılandırılmış modern bir teknik altyapıya sahiptir:</p>\r\n<ul data-path-to-node=\"6\">\r\n<li>\r\n<p data-path-to-node=\"6,0,0\"><strong data-path-to-node=\"6,0,0\" data-index-in-node=\"0\">A&ccedil;ık Kaynak G&uuml;c&uuml; (DMRHub):</strong> Sistemimiz, a&ccedil;ık kaynak kodlu (open-source) bir DMR ağ sunucusu olan DMRHub temel alınarak inşa edilmiştir. Şeffaf ve s&uuml;rekli geliştirilebilir bir yapı sunar.</p>\r\n</li>\r\n<li>\r\n<p data-path-to-node=\"6,1,0\"><strong data-path-to-node=\"6,1,0\" data-index-in-node=\"0\">MMDVM ve Homebrew Uyumluluğu:</strong> Homebrew r&ouml;le protokol&uuml;n&uuml; (repeater protocol) kullanan ağımız, sahip olduğunuz t&uuml;m MMDVM ve benzeri hotspot/r&ouml;le cihazlarıyla doğrudan ve kusursuz bir şekilde uyumlu &ccedil;alışır.</p>\r\n</li>\r\n<li>\r\n<p data-path-to-node=\"6,2,0\"><strong data-path-to-node=\"6,2,0\" data-index-in-node=\"0\">Kullanıcı Dostu, G&uuml;&ccedil;l&uuml; Bir Alternatif:</strong> BrandMeister ve TGIF gibi mevcut k&uuml;resel ağların karmaşıklığından uzak; a&ccedil;ık kaynaklı ve kullanımı &ccedil;ok daha kolay bir alternatif sunma fikriyle yola &ccedil;ıktık.</p>\r\n</li>\r\n<li>\r\n<p data-path-to-node=\"6,3,0\"><strong data-path-to-node=\"6,3,0\" data-index-in-node=\"0\">Yerel ve Bağımsız Haberleşme (AREDN Mesh):</strong> Ağımız, &ouml;zellikle <strong data-path-to-node=\"6,3,0\" data-index-in-node=\"61\">AREDN mesh</strong> gibi yerel haberleşme ağları &uuml;zerinden kesintisiz ve bağımsız bir şekilde &ccedil;alışmak &uuml;zere tasarlanmıştır. Bu sayede, hem g&uuml;nl&uuml;k yerel QSO'larınızda hem de afet/acil durum haberleşmelerinde yerel (local) iletişim ortamlarında maksimum verim alırsınız.</p>\r\n</li>\r\n</ul>\r\n<h3 data-path-to-node=\"7\">Hedefimiz Nedir?</h3>\r\n<p data-path-to-node=\"8\">Amacımız, T&uuml;rk amat&ouml;r telsiz camiasındaki her operat&ouml;r&uuml;n, y&uuml;ksek kaliteli bir dijital ses deneyimine hi&ccedil;bir &uuml;cret &ouml;demeden, kolayca ulaşabilmesidir. İster yeni bir lisanslı operat&ouml;r olun ister yıllarını bu hobiye vermiş bir usta; bu ağ hepimizin ortak buluşma noktası olmak i&ccedil;in tasarlandı.</p>\r\n<p data-path-to-node=\"9\">Cihazlarınızı ayarlayın, MMDVM sistemlerinizi y&ouml;nlendirin ve bu a&ccedil;ık kaynaklı, yerel ve g&uuml;&ccedil;l&uuml; ağın bir par&ccedil;ası olun!</p>\r\n<p data-path-to-node=\"10\">Havada g&ouml;r&uuml;şmek dileğiyle... <strong data-path-to-node=\"10\" data-index-in-node=\"29\">73!</strong></p>"
+      },
+      {
+        "network": "URFARG - Bell Ville",
+        "slug": "urfarg-bell-ville",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/urfarg-bell-ville/talkgroups/",
+        "url": "https://bellville-link.tplinkdns.com/urf/",
+        "sponsor": "LW2HAH - Bell Ville",
+        "servers": [
+          {
+            "server": "Bell Ville Node",
+            "slug": "urfarg-bell-ville-server-bell-ville-node",
+            "dns": "ysf-bellville-link.cloudns.cl",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62030,
+            "country": "AR"
+          }
+        ],
+        "description": "<p>\"Reflector experimental de Bell Ville, C&oacute;rdoba, ARGENTINA. Laboratorio abierto sin fines de lucro para pruebas de equipos, ajustes y QSOs. &iexcl;Todos los colegas son bienvenidos a utilizar y experimentar en el sistema!\"</p>"
+      },
+      {
+        "network": "URUGUAY.NET",
+        "slug": "uruguaynet",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/uruguaynet/talkgroups/",
+        "url": "https://uruguay-net.sytes.net",
+        "sponsor": "CX3DW",
+        "servers": [
+          {
+            "server": "URUGUAY.NET",
+            "slug": "uruguaynet-server-uruguaynet",
+            "dns": "uruguay-net.sytes.net",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "UY"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "US-XLX126",
+        "slug": "us-xlx126",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/us-xlx126/talkgroups/",
+        "url": "http://jrlinden.zapto.org:8080/",
+        "sponsor": "N3IIG",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "USA Southeast",
+        "slug": "usa-southeast",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/usa-southeast/talkgroups/",
+        "url": "http://usasoutheast.net/",
+        "sponsor": null,
+        "servers": [],
+        "description": "<p>FreeDmr TG-<strong>3565</strong> and <strong>356501&nbsp;</strong></p>"
+      },
+      {
+        "network": "VE2SUS DMR",
+        "slug": "ve2sus-dmr",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/ve2sus-dmr/talkgroups/",
+        "url": "https://dmr.ve2sus.com",
+        "sponsor": null,
+        "servers": [
+          {
+            "server": "VE2SUS DMR",
+            "slug": "ve2sus-dmr-server-ve2sus-dmr",
+            "dns": "ref.ve2sus.com",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62030,
+            "country": "CA"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "W0CHP.radio Network",
+        "slug": "w0chpradio-network",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/w0chpradio-network/talkgroups/",
+        "url": "https://vex.w0chp.radio",
+        "sponsor": "W0CHP",
+        "servers": [
+          {
+            "server": "VEX493",
+            "slug": "w0chpradio-network-server-vex493",
+            "dns": "vex.w0chp.radio",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62030,
+            "country": "US"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "W2DB",
+        "slug": "w2db",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/w2db/talkgroups/",
+        "url": "http://vm2.dyb.com:8080",
+        "sponsor": "W2DB",
+        "servers": [
+          {
+            "server": "vm2.dyb.com",
+            "slug": "w2db-server-vm2dybcom",
+            "dns": "vm2.dyb.com",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62030,
+            "country": "US"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "WP3D Florida",
+        "slug": "wp3d-florida",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/wp3d-florida/talkgroups/",
+        "url": "http://162.35.185.221:8081/",
+        "sponsor": "WP3D",
+        "servers": [
+          {
+            "server": "WP3D Florida",
+            "slug": "wp3d-florida-server-wp3d-florida",
+            "dns": null,
+            "ipv4": "162.35.185.221",
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          }
+        ],
+        "description": "<p>WP3D DMR 31401, Florida USA<br>Server: 162.35.185.221:62031<br>Talkgroup: 31401 (timeslot 2)<br>Linked to AllStarLink hub 566412 and YSF reflector 31400</p>"
+      },
+      {
+        "network": "WPSD-SV2SNH",
+        "slug": "wpsd-sv2snh",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/wpsd-sv2snh/talkgroups/",
+        "url": "http://live-dashboard.ddns.net:8086/",
+        "sponsor": "SV2SNH",
+        "servers": [],
+        "description": "<p>WPSD Dashboard for SV2SNH</p>"
+      },
+      {
+        "network": "West TN DMR",
+        "slug": "west-tn-dmr",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/west-tn-dmr/talkgroups/",
+        "url": "https://dash.TN10.us",
+        "sponsor": "FALCON - KG5A.us",
+        "servers": [
+          {
+            "server": "dash.tn10.us",
+            "slug": "west-tn-dmr-server-dashtn10us",
+            "dns": "dash.tn10.us",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 63032,
+            "country": "US"
+          }
+        ],
+        "description": "<p>This is the bridge for West TN DMR linked repeater system. On all repeaters we use a single, static a talkgroup (TG2)per each time slot. On TS2 we use West TN Talk (TN10) and this is externally linked as 314710 and on TS1 we use West TN Mutual Aid (WTMA). This is externally 314448. For more info on the RF repeaters check out the info page at https://dash.TN10.us or the website https://kg5a.us .</p>"
+      },
+      {
+        "network": "Wisconsin DMR",
+        "slug": "wisconsin-dmr",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/wisconsin-dmr/talkgroups/",
+        "url": "http://kr9rk.hopto.org/ipsc",
+        "sponsor": "N9OIG",
+        "servers": [
+          {
+            "server": "http://kr9rk.hopto.org/ipsc",
+            "slug": "wisconsin-dmr-server-httpkr9rkhoptoorgipsc",
+            "dns": "kr9rk.hopto.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 55555,
+            "country": "US"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "XLX004",
+        "slug": "xlx004",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx004/talkgroups/",
+        "url": "http://xlx004.kb8zgl.net",
+        "sponsor": "W8MW",
+        "servers": [
+          {
+            "server": "xlx004",
+            "slug": "xlx004-server-xlx004",
+            "dns": "xlx004.kb8zgl.net",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 10002,
+            "country": "US"
+          }
+        ],
+        "description": "<p>Multi-bridge XLX004 - see status page for more details! &nbsp;Has AMBE transcoding on most TGs.</p>"
+      },
+      {
+        "network": "XLX00B",
+        "slug": "xlx00b",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx00b/talkgroups/",
+        "url": "https://xlx00b.mydns.jp",
+        "sponsor": "JE4YRU",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "XLX034",
+        "slug": "xlx034",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx034/talkgroups/",
+        "url": "https://ag5aa.com",
+        "sponsor": "AG5AA",
+        "servers": [
+          {
+            "server": "ag5aa.com",
+            "slug": "xlx034-server-ag5aacom",
+            "dns": "45.32.198.149.vultrusercontent.com",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "US"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "XLX079-KØSPY",
+        "slug": "xlx079-kspy",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx079-kspy/talkgroups/",
+        "url": "https://xlx.k0spy.com",
+        "sponsor": null,
+        "servers": [],
+        "description": "<p>All modules open.&nbsp;</p>\r\n<p>&nbsp;</p>\r\n<p>k0spy.com</p>"
+      },
+      {
+        "network": "XLX140 EUROPE",
+        "slug": "xlx140-europe",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx140-europe/talkgroups/",
+        "url": "https://xlx140.nix.pt/index.php",
+        "sponsor": "EA4FVB",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "XLX165",
+        "slug": "xlx165",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx165/talkgroups/",
+        "url": "http://xlx165.sv2snh.gr",
+        "sponsor": "Digital Voice GREECE",
+        "servers": [],
+        "description": "<p>XLX165 Digital Voice GREECE</p>"
+      },
+      {
+        "network": "XLX193",
+        "slug": "xlx193",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx193/talkgroups/",
+        "url": "https://xlx193.my.to",
+        "sponsor": "VE3RVV",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "XLX199",
+        "slug": "xlx199",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx199/talkgroups/",
+        "url": "https://xlx.argentinanetwork.ar",
+        "sponsor": "LW6EMN",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "XLX205",
+        "slug": "xlx205",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx205/talkgroups/",
+        "url": "http://www.raw.usk4lls.com",
+        "sponsor": "BROWARD ENGINEERING Tm.",
+        "servers": [
+          {
+            "server": "QTHLatinos.Ham Club",
+            "slug": "xlx205-server-qthlatinosham-club",
+            "dns": null,
+            "ipv4": "167.71.95.160",
+            "ipv6": null,
+            "port": 62031,
+            "country": "US"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "XLX245",
+        "slug": "xlx245",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx245/talkgroups/",
+        "url": "https://xlx245.sub.h-sol.jp/",
+        "sponsor": "JS1YTG",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "XLX262",
+        "slug": "xlx262",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx262/talkgroups/",
+        "url": "https://xlx.prgm.org",
+        "sponsor": "DL5DI",
+        "servers": [],
+        "description": "<p>Modul A Multi-Betriebsart</p>\r\n<p>Modul B XLX015 B</p>\r\n<p>Modul M D-Star&lt;&gt;DMR TG110</p>\r\n<p>Modul U DMR+Ref 4021&nbsp;IPSC2-HamCloud TG2635</p>"
+      },
+      {
+        "network": "XLX270",
+        "slug": "xlx270",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx270/talkgroups/",
+        "url": "https://xlx270.epf.lu",
+        "sponsor": null,
+        "servers": [
+          {
+            "server": "XLX270",
+            "slug": "xlx270-server-xlx270",
+            "dns": "xlx270.epf.lu",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 8880,
+            "country": "LU"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "XLX279",
+        "slug": "xlx279",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx279/talkgroups/",
+        "url": "http://xlx279.linf.co.uk",
+        "sponsor": "G1INC Derek",
+        "servers": [
+          {
+            "server": "XLX279",
+            "slug": "xlx279-server-xlx279",
+            "dns": null,
+            "ipv4": "44.27.138.145",
+            "ipv6": null,
+            "port": null,
+            "country": "GB"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "XLX296",
+        "slug": "xlx296",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx296/talkgroups/",
+        "url": "https://xlx296.h-sol.jp/",
+        "sponsor": "JG1XWV",
+        "servers": [
+          {
+            "server": "XLX296",
+            "slug": "xlx296-server-xlx296",
+            "dns": "xlx296.h-sol.jp",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62030,
+            "country": "JP"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "XLX311",
+        "slug": "xlx311",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx311/talkgroups/",
+        "url": "http://ernix.de:8975",
+        "sponsor": "DL5BQ",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "XLX431",
+        "slug": "xlx431",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx431/talkgroups/",
+        "url": "http://xrf431.xreflector-jp.org/",
+        "sponsor": "JJ2YSJ",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "XLX444",
+        "slug": "xlx444",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx444/talkgroups/",
+        "url": "https://pd2vdy.ddns.net/",
+        "sponsor": "PD2VDY",
+        "servers": [
+          {
+            "server": "Dutch server XLX444",
+            "slug": "xlx444-server-dutch-server-xlx444",
+            "dns": null,
+            "ipv4": "51.83.46.75",
+            "ipv6": "::",
+            "port": 8880,
+            "country": "NL"
+          }
+        ],
+        "description": "<p>Multi-mode XLX Reflector NL (YSF DMR DSTAR C4FM)</p>"
+      },
+      {
+        "network": "XLX456-Z",
+        "slug": "xlx456-z",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx456-z/talkgroups/",
+        "url": "https://xlx456.de",
+        "sponsor": "DO5YAM",
+        "servers": [
+          {
+            "server": "XLX456-Z",
+            "slug": "xlx456-z-server-xlx456-z",
+            "dns": "54.37.205.183",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62030,
+            "country": "DE"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "XLX508 DMR Access",
+        "slug": "xlx508-dmr-access",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx508-dmr-access/talkgroups/",
+        "url": "https://xlx-owl.de/",
+        "sponsor": "HB9GFX",
+        "servers": [
+          {
+            "server": "XLX508",
+            "slug": "xlx508-dmr-access-server-xlx508",
+            "dns": "xlx-owl.de",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "DE"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "XLX555-C",
+        "slug": "xlx555-c",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx555-c/talkgroups/",
+        "url": "http://93.240.83.53:81",
+        "sponsor": "DL1JM",
+        "servers": [],
+        "description": "<p>Modul A D-Star International</p>\r\n<p>Modul B D-Star DB0NDR</p>\r\n<p>Modul C DMR</p>\r\n<p>&nbsp;</p>"
+      },
+      {
+        "network": "XLX696",
+        "slug": "xlx696",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx696/talkgroups/",
+        "url": "https://lz3sam.ddns.net/",
+        "sponsor": "LZ3SAM",
+        "servers": [
+          {
+            "server": "XLX696",
+            "slug": "xlx696-server-xlx696",
+            "dns": null,
+            "ipv4": "130.204.64.244",
+            "ipv6": null,
+            "port": 4002,
+            "country": "BG"
+          }
+        ],
+        "description": "<p>JustForFun! '73! de LZ3SAM (owner)</p>"
+      },
+      {
+        "network": "XLX776",
+        "slug": "xlx776",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx776/talkgroups/",
+        "url": "http://xrf776.mydns.jp",
+        "sponsor": "JQ1ZUY",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "XLX781",
+        "slug": "xlx781",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx781/talkgroups/",
+        "url": "http://xrf781.xreflector-jp.org",
+        "sponsor": "JA5NUU",
+        "servers": [],
+        "description": "<p>44503-TGIF</p>"
+      },
+      {
+        "network": "XLX823",
+        "slug": "xlx823",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx823/talkgroups/",
+        "url": "https://kd2qqv.ddns.net",
+        "sponsor": "KD2QQV",
+        "servers": [
+          {
+            "server": "XLX823",
+            "slug": "xlx823-server-xlx823",
+            "dns": "kd2qqv.ddns.net",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62030,
+            "country": "US"
+          }
+        ],
+        "description": "<p>TGIF 4005 ALLSTAR 680541 Bridge Connect</p>"
+      },
+      {
+        "network": "XLX888-A",
+        "slug": "xlx888-a",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx888-a/talkgroups/",
+        "url": "http://un1eak.svx03.kz:999/",
+        "sponsor": "UN1EAK",
+        "servers": [
+          {
+            "server": "un1eak.svx03.kz",
+            "slug": "xlx888-a-server-un1eaksvx03kz",
+            "dns": "un1eak.svx03.kz",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62030,
+            "country": "KZ"
+          }
+        ],
+        "description": "<p>Bridge to Brandmeister TG-401</p>"
+      },
+      {
+        "network": "XLX942",
+        "slug": "xlx942",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx942/talkgroups/",
+        "url": "http://xlx942.mb6ds.ampr.org",
+        "sponsor": "mb6ds",
+        "servers": [
+          {
+            "server": "xlx942.mb6ds.ampr.org",
+            "slug": "xlx942-server-xlx942mb6dsamprorg",
+            "dns": "xlx942.mb6ds.ampr.org",
+            "ipv4": null,
+            "ipv6": null,
+            "port": null,
+            "country": "GB"
+          }
+        ],
+        "description": "<p>XLX942 Multimode DStar/DMR/NXDN/YSF etc<br>Powered by AMBE3003</p>"
+      },
+      {
+        "network": "XLX976",
+        "slug": "xlx976",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlx976/talkgroups/",
+        "url": "https://xlx976.f8kgk.fr",
+        "sponsor": "F8KGK HamClub Station",
+        "servers": [
+          {
+            "server": "XLX976",
+            "slug": "xlx976-server-xlx976",
+            "dns": "xlx976.f8kgk.fr",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62030,
+            "country": "FR"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "XLXBAT",
+        "slug": "xlxbat",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlxbat/talkgroups/",
+        "url": "http://xlxbat.duckdns.org:8191/",
+        "sponsor": "MB-BAT",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "XLXDAM",
+        "slug": "xlxdam",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlxdam/talkgroups/",
+        "url": "https://digital-america.org/",
+        "sponsor": "KR4EMG",
+        "servers": [
+          {
+            "server": "XLXDAM",
+            "slug": "xlxdam-server-xlxdam",
+            "dns": null,
+            "ipv4": "15.204.116.55",
+            "ipv6": "2604:2dc0:202:300::310b",
+            "port": 62030,
+            "country": "US"
+          }
+        ],
+        "description": "<p>XLXDAM \"Dgital-America\" is link with XLXTEN\"Tennessee Reflector System\" https://tnrs.net/</p>"
+      },
+      {
+        "network": "XLXTHA",
+        "slug": "xlxtha",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlxtha/talkgroups/",
+        "url": "http://xlx.dprns.com",
+        "sponsor": "HS5TQA",
+        "servers": [],
+        "description": ""
+      },
+      {
+        "network": "Yorkshire Link",
+        "slug": "yorkshire-link",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/yorkshire-link/talkgroups/",
+        "url": "https://dvhub.2e0lxy.uk/",
+        "sponsor": "2E0LXY",
+        "servers": [
+          {
+            "server": "Yorkshire Link Hub",
+            "slug": "yorkshire-link-server-yorkshire-link-hub",
+            "dns": "dvhub.2e0lxy.uk",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62030,
+            "country": "GB"
+          }
+        ],
+        "description": "Yorkshire Link Hub public DMR HomeBrew master. Connect to dvhub.2e0lxy.uk on UDP 62030 and use talkgroup 23530 (Yorkshire Link). Clients must use a valid RadioID DMR ID, a unique ESSID, and the Yorkshire Link master password supplied by the operator; the BrandMeister Hotspot Security password is not used here. Dashboard and system status: https://dvhub.2e0lxy.uk/. Standard MMDVM/HomeBrew client authentication is supported, with interconnection to the hub’s supported amateur-radio digital voice modes."
+      },
+      {
+        "network": "YorkshireDMR",
+        "slug": "yorkshiredmr",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/yorkshiredmr/talkgroups/",
+        "url": "https://dmrdash.m0xyn.radio",
+        "sponsor": "Yorkshire Net UK",
+        "servers": [
+          {
+            "server": "YorkshireDMR",
+            "slug": "yorkshiredmr-server-yorkshiredmr",
+            "dns": "dmr.m0xyn.radio",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62031,
+            "country": "GB"
+          }
+        ],
+        "description": "<p>This Is The YorkshireDMR Server Part of the Yorkshire Net UK</p>"
+      },
+      {
+        "network": "Yunnan TG46087",
+        "slug": "yunnan-tg46087",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/yunnan-tg46087/talkgroups/",
+        "url": "https://8.137.160.70",
+        "sponsor": "BI8SPS, BH8UOU.",
+        "servers": [
+          {
+            "server": "Yunan MMDVM",
+            "slug": "yunnan-tg46087-server-yunan-mmdvm",
+            "dns": null,
+            "ipv4": "8.137.160.70",
+            "ipv6": null,
+            "port": 62031,
+            "country": "CN"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "cumbriaCQ.com",
+        "slug": "cumbriacqcom",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/cumbriacqcom/talkgroups/",
+        "url": "https://urf001.cumbriacq.com",
+        "sponsor": "CUMBRIA CQ",
+        "servers": [
+          {
+            "server": "URF / XLX929",
+            "slug": "cumbriacqcom-server-urf-xlx929",
+            "dns": "urf001.cumbriacq.com",
+            "ipv4": null,
+            "ipv6": null,
+            "port": 62030,
+            "country": "GB"
+          }
+        ],
+        "description": ""
+      },
+      {
+        "network": "freedmr reunion",
+        "slug": "freedmr-reunion",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/freedmr-reunion/talkgroups/",
+        "url": "http://vmi946983.contaboserver.net",
+        "sponsor": "FR1LC",
+        "servers": [
+          {
+            "server": "freedmr reunion",
+            "slug": "freedmr-reunion-server-freedmr-reunion",
+            "dns": null,
+            "ipv4": "185.205.244.154",
+            "ipv6": null,
+            "port": 62031,
+            "country": "RE"
+          }
+        ],
+        "description": "<p>FREEDMR REUNION</p>"
+      },
+      {
+        "network": "xlxagr",
+        "slug": "xlxagr",
+        "tglist": "https://dvref.com/api/v2/dmr/networks/xlxagr/talkgroups/",
+        "url": "http://xlxagr.ddns.net",
+        "sponsor": null,
+        "servers": [],
+        "description": ""
+      }
+    ]
+  }
+}

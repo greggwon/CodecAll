@@ -701,10 +701,7 @@ void voc_hr_conceal(voc_hr_state *s, voc_params *p)
 
 /* ---- 72-bit channel frame -------------------------------------------- */
 
-/* INTERP / PLACEHOLDER: scrambling sequence for c1 from the 12-bit first
- * parameter codeword (the "modulation key"). The patent claims the
- * structure but gives no generator; this LCG is ours and is not expected
- * to match deployed equipment. */
+/* c1 sequence from c0's data, as in TIA-102.BABA's IMBE modulation. */
 static uint32_t hr_scramble_seq(uint32_t key12)
 {
     uint32_t x = 16u * key12, seq = 0;
@@ -716,39 +713,48 @@ static uint32_t hr_scramble_seq(uint32_t key12)
     return seq;
 }
 
-static uint32_t bits_to_u(const uint8_t *b, int n)
+/* On-air position of bit s of c0 c1 u2 u3. */
+static int hr_ch_pos(int s)
 {
-    uint32_t v = 0;
-    while (n--)
-        v = (v << 1) | (*b++ & 1);
-    return v;
-}
-
-static void u_to_bits(uint32_t v, int n, uint8_t *b)
-{
-    int i;
-    for (i = n - 1; i >= 0; i--)
-        *b++ = (v >> i) & 1;
+    return 4 * (s % 18) + s / 18;
 }
 
 void voc_hr_fec_encode(const uint8_t voice[VOC_HR_BITS],
                        uint8_t ch[VOC_HR_CH_BITS])
 {
-    uint32_t u0 = bits_to_u(voice, 12), u1 = bits_to_u(voice + 12, 12);
-    u_to_bits(voc_golay24_encode(u0), 24, ch);
-    u_to_bits(voc_golay23_encode(u1) ^ hr_scramble_seq(u0), 23, ch + 24);
-    memcpy(ch + 47, voice + 24, 25);
+    uint32_t u0 = 0, u1 = 0, c0, c1;
+    int s;
+    for (s = 0; s < 12; s++) {
+        u0 = u0 << 1 | (voice[s] & 1);
+        u1 = u1 << 1 | (voice[12 + s] & 1);
+    }
+    c0 = voc_golay24r_encode(u0);
+    c1 = voc_golay23r_encode(u1) ^ hr_scramble_seq(u0);
+    for (s = 0; s < 24; s++)
+        ch[hr_ch_pos(s)] = c0 >> (23 - s) & 1;
+    for (s = 0; s < 23; s++)
+        ch[hr_ch_pos(24 + s)] = c1 >> (22 - s) & 1;
+    for (s = 47; s < 72; s++)
+        ch[hr_ch_pos(s)] = voice[s - 23] & 1;
 }
 
 int voc_hr_fec_decode(const uint8_t ch[VOC_HR_CH_BITS],
                       uint8_t voice[VOC_HR_BITS])
 {
-    int e0, e1;
-    uint32_t u0 = voc_golay24_decode(bits_to_u(ch, 24), &e0), u1;
-    u1 = voc_golay23_decode(bits_to_u(ch + 24, 23) ^ hr_scramble_seq(u0), &e1);
-    u_to_bits(u0, 12, voice);
-    u_to_bits(u1, 12, voice + 12);
-    memcpy(voice + 24, ch + 47, 25);
+    uint32_t c0 = 0, c1 = 0, u0, u1;
+    int s, e0, e1;
+    for (s = 0; s < 24; s++)
+        c0 = c0 << 1 | (ch[hr_ch_pos(s)] & 1);
+    for (s = 24; s < 47; s++)
+        c1 = c1 << 1 | (ch[hr_ch_pos(s)] & 1);
+    u0 = voc_golay24r_decode(c0, &e0);
+    u1 = voc_golay23r_decode(c1 ^ hr_scramble_seq(u0), &e1);
+    for (s = 0; s < 12; s++) {
+        voice[s] = u0 >> (11 - s) & 1;
+        voice[12 + s] = u1 >> (11 - s) & 1;
+    }
+    for (s = 47; s < 72; s++)
+        voice[s - 23] = ch[hr_ch_pos(s)] & 1;
     return e0 < 0 ? -1 : e0 + e1;
 }
 

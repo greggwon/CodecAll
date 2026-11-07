@@ -29,12 +29,21 @@ class Source {
 	@Relationship(deleteRule: .cascade) var codecId : CodecID
 	var host: String = ""
 	var port: Int = 0
+	var name: String = "Source"
 	init(_ Id: String, codec: Codec, host: String = "", port: Int = 0) {
 		self.timestamp = Date.now
 		self.codecId = CodecID(Id, codec: codec)
 		self.host = host
 		self.port = port
-    }
+		self.name = host
+	}
+	init(_ Id: String, codec: Codec, host: String = "", port: Int = 0, name: String) {
+		self.timestamp = Date.now
+		self.codecId = CodecID(Id, codec: codec)
+		self.host = host
+		self.port = port
+		self.name = name
+	}
 }
 
 @available( macOS 26, *)
@@ -59,8 +68,20 @@ final class YSFSource : Source {
 @available( macOS 26, *)
 @Model
 final class NXDNSource : Source {
+	/// Our NXDN radio ID (16 bit, radioid.net); 0 = receive only.
+	var radioID: Int64 = 0
 	init( _ talkgroup: Int64 ) {
 		super.init("\(talkgroup)", codec: .nxdn, host: "172.236.106.61", port: 41400)
+	}
+}
+
+@available( macOS 26, *)
+@Model
+final class DSTARSource : Source {
+	var module: String = "A"
+	init( _ reflector: String, module: String = "A" ) {
+		self.module = module
+		super.init(reflector, codec: .dstar, host: "136.35.141.187", port: 30001)
 	}
 }
 

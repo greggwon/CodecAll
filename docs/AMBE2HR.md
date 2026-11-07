@@ -95,10 +95,29 @@ decode point (item 1). They need a reference bitstream.
   4 gain MSBs); c1 = Golay(23,12) over voice bits 12–23, XORed with a
   scrambling sequence computed from c0's data ("modulation key");
   voice bits 24–48 unprotected: 24 + 23 + 25 = 72.
-  **Placeholders, not interoperable:** the scrambler generator (ours is an
-  LCG), which reciprocal Golay polynomial is used, and the on-air order /
-  interleaving of the 72 bits. Needs a published source (TIA-102.BABA-A
-  half-rate annex).
+  **Solved 2026-11-02** (the claims leave generator, sequence and order
+  open); how it was found:
+  1. Structure: 13,983 72-bit frames from a receive-only TGIF capture
+     (TG 35888, refs/dmr/tgif35888.hbc; three frames per DMR burst at bits
+     0-71, 72-107 + 156-191, 192-263) satisfy exactly 12 linear relations,
+     all on positions 0,1,4,5,...,20,21 and 24,28,...,68: an extended
+     Golay(24,12) word spread with stride 4. The rest is not linear
+     (scrambled c1) or unprotected.
+  2. Same format as NXDN EHR: both 72-bit test vectors of NXDN TS 1-A
+     7.2.1 (tone, silence; given with their 49-bit data) satisfy all 12.
+  3. c0: with generator 0xC75 (as D-STAR) the codewords of the vectors'
+     u0 match the frames' bits; 0xAE3 does not. Frame bits 0,4,...,68 are
+     codeword bits 0-17 in order and bits 1,5,...,21 are 18-23, i.e. the
+     stream c0 c1 u2 u3 written down 4 columns of 18 and sent by rows: bit
+     s at 4 (s mod 18) + s / 18.
+  4. With that order, u2 and u3 equal the vectors' bits 24-48 exactly, and
+     c1 XOR the sequence p(0) = 16 u0, p(n) = 173 p(n-1) + 13849 mod 65536,
+     bit = p >= 32768 (TIA-102.BABA's IMBE modulation, as on D-STAR c1) is
+     the 0xC75 Golay(23,12) word of u1, in both vectors.
+  5. Check on traffic: all 13,983 TGIF frames give valid c0 (with parity)
+     and c1; the decoded speech has consecutive voiced frames within 15%
+     in pitch in 3,191 of 3,194, as on YSF. tests/test_hr.c encodes and
+     decodes both NXDN vectors bit-exactly.
 - Speech vs random channel BER (`BER=x MODE=hr72 make speech`, frame repeat
   when > 5 corrections or c0 uncorrectable):
 
