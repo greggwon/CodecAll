@@ -1,25 +1,45 @@
-# CodecAll — clean-room MBE vocoder
+# vocals — clean-room MBE vocoder
 
 A from-scratch C library for the multiband-excitation (MBE) speech model,
 the family IMBE, AMBE and AMBE+2 belong to, written to interwork with
-amateur digital voice. It was built from patents and public specifications
-only; see [docs/CLEANROOM.md](docs/CLEANROOM.md) for how.
+amateur digital voice. It was built from patents, public specifications and
+our own captures of on-air traffic only, never from other vocoder
+implementations; see [docs/CLEANROOM.md](docs/CLEANROOM.md) for how.
 
-## Supported
+`CodecAll/` is a macOS SwiftUI app that uses the library on the live
+networks; it is the test platform.
 
-| Mode | Vocoder frame | Library mode | RX | TX | Network (CodecAll) |
-|------|---------------|--------------|----|----|--------------------|
-| DMR | AMBE+2 half-rate, 72-bit with FEC | `hr72` | yes | yes | Homebrew/MMDVM (BrandMeister, TGIF) |
-| YSF (DN) | AMBE+2 half-rate | `hr` | yes | yes | YSF reflectors |
-| NXDN | AMBE+2 half-rate | `hr` | yes | yes | NXDN reflectors |
-| D-STAR | AMBE 2400 bps, 72-bit with FEC | `dstar` | yes | yes | DExtra (XRF/XLX) |
-| M17 | Codec 2 3200 / 1600 (via libcodec2) | `c2-3200`, `c2-1600` | codec only | codec only | — |
+## Where it is today (November 2026)
 
-Not yet: IMBE full-rate (P25 Phase 1, YSF VW). Transcoding between MBE
-modes re-quantises parameters directly, with no decode/re-encode loss.
+| Mode | Vocoder frame | Library mode | RX | TX | Network in CodecAll | Tested on air |
+|------|---------------|--------------|----|----|---------------------|---------------|
+| DMR | AMBE+2 half-rate, 72-bit with FEC | `hr72` | yes | yes | BrandMeister (Open DMR Terminal), TGIF and XLX (Homebrew) | RX and TX on TGIF; RX on BrandMeister, BrandMeister TX first trials |
+| YSF (DN) | AMBE+2 half-rate | `hr` | yes | yes | YSF reflectors | RX and TX |
+| NXDN | AMBE+2 half-rate | `hr` | yes | yes | NXDN reflectors | RX; TX frames match captured traffic byte for byte |
+| D-STAR | AMBE 2400 bps, 72-bit with FEC | `dstar` | yes | yes | DExtra (XRF/XLX), DPlus (REF) | RX and TX, including the REF echo |
+| M17 | Codec 2 3200 / 1600 (via libcodec2) | `c2-3200`, `c2-1600` | codec only | codec only | — | — |
+
+- **AMBE+2 half-rate** (DMR, YSF, NXDN) is written from the tables and
+  equations in US 8,359,197. It passes the NXDN TS 1-A test vectors bit for
+  bit and decodes live traffic from all three networks.
+- **D-STAR AMBE** has no published tables. The frame layout and FEC are
+  solved, but the decoder's spectral tables and the encoder's choices are
+  fitted to paired captures, where the same speech arrived over D-STAR and
+  YSF. They are estimates: speech is clear and other stations hear us, but
+  it is not bit-identical to a DVSI chip. [docs/DSTAR.md](docs/DSTAR.md)
+  records every step.
+- **The encoder** handles real microphones. It has a noise gate, and a
+  level gate (added 2026-11-13) that codes quiet room noise as unvoiced, so
+  fan or appliance tones no longer come out as crackle between words.
+- **Not yet:** IMBE full-rate (P25 Phase 1, YSF VW), and an M17 network
+  link. Transcoding between the MBE modes re-quantises the model
+  parameters directly, with no decode/re-encode loss.
+
+### Patents
 
 The half-rate modes come from US 8,359,197, in force in the US until about
-2028-05-20, and are built only with `HR=1`; see
+2028-05-20. They are built only with `HR=1`; without it the library has
+D-STAR (whose AMBE patents have expired) and Codec 2. See
 [docs/PATENTS.md](docs/PATENTS.md).
 
 ## Build
@@ -28,23 +48,55 @@ The half-rate modes come from US 8,359,197, in force in the US until about
 make HR=1          # library, tools, tests
 make HR=1 test
 ./build/vocodec -m dstar in.wav out.wav    # 8 kHz mono WAV round trip
+./build/vocodec -d hr72 in.bit out.wav     # decode a captured bitstream
 make HR=1 install  # libvocals.a, headers, vocals.pc (PREFIX=/usr/local)
 ```
 
-Other options: `C2=1` (Codec 2), `FAST=1` (faster encoder), `FIXED=1`
-(integer synthesiser for CPUs without an FPU).
+Other options: `C2=1` (Codec 2, needs `brew install codec2`), `FAST=1`
+(faster encoder), `FIXED=1` (integer synthesiser for CPUs without an FPU).
 
 ## CodecAll
 
-In the directory `CodecAll/` is a macOS SwiftUI app used as the test platform. It connects
-to the networks above, plays received voice, and transmits from the
-microphone, with a limiting AGC that reports soft, limited or noisy audio.
+Open `CodecAll/CodecAll.xcodeproj` in Xcode; the build compiles the library
+with `HR=1`. Add a source from the + menu, which has presets:
+
+- **DMR:** BrandMeister TG 313136 (Kansas City Wide), TGIF, XLX458
+  TG 4001. BrandMeister needs your DMR ID and SelfCare hotspot security
+  password; TG 9990 makes a private call to BrandMeister's Parrot echo.
+- **YSF:** US-KCWide and two Parrot reflectors.
+- **D-STAR:** XRF and XLX reflectors over DExtra. A source on port 20001
+  uses DPlus for REF reflectors, which needs your callsign registered with
+  the US Trust (regist.dstargateway.org).
+- **NXDN:** NXDN reflectors.
+
+The app plays received voice, shows the talker, and transmits from the
+microphone with push to talk. Transmit audio path:
+
+- **Gain:** the AGC sets the Mac's own microphone input level, like a
+  preamp at a sound board. It finds your level in a short sound check, then
+  trims it slowly. It turns the level down at once on clipping, and reports
+  audio that is too soft, too noisy or limited. It never scales samples.
+- **Filters:** a 200 Hz high-pass and a low-mid cut, both switchable. An
+  optional 3:1 compressor sits a few dB above your normal speech, and is
+  off by default.
+- **Spectrum tab:** the microphone spectrum as the encoder gets it, from
+  0 Hz to the 4 kHz Nyquist limit, with live, speech-average and
+  noise-floor curves.
+- **Echo test:** records through the mode's own encoder and decoder and
+  plays it back. It goes nowhere on the network.
+- **Recording:** optionally saves every transmission as a WAV.
+
+Logs (MyLogger) and recordings are in the app container's Documents
+folder.
 
 ## More
 
+- [docs/ROADMAP.md](docs/ROADMAP.md): history, iteration by iteration
 - [docs/API.md](docs/API.md): C API; `examples/minimal.c` is the smallest program
-- [docs/ROADMAP.md](docs/ROADMAP.md): status and history
 - [docs/AMBE2HR.md](docs/AMBE2HR.md): AMBE+2 half-rate frame
-- [docs/DSTAR.md](docs/DSTAR.md): D-STAR AMBE, and how it was worked out
+- [docs/DSTAR.md](docs/DSTAR.md): D-STAR AMBE, and how it was worked out (D1–D38)
 - [docs/CLEANROOM.md](docs/CLEANROOM.md), [docs/PATENTS.md](docs/PATENTS.md): provenance and patents
-- `tools/`: network capture tools (`hb_cap`, `ysf_cap`, `nxdn_cap`, `dstar_cap`, `rewind_cap`) and table generators
+- `tests/`: sine, tone, FEC, half-rate vector and speech tests
+- `tools/`: network capture tools (`hb_cap`, `ysf_cap`, `nxdn_cap`,
+  `dstar_cap`, `rewind_cap`), the DMR and NXDN TX references, and the table
+  generators
