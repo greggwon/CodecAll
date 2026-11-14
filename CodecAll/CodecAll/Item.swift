@@ -106,6 +106,10 @@ final class CodecSource {
 	/// Shown in the navigation pane.
 	var name: String {
 		guard let src else { return "New source" }
+		// DMR's source ID is our own radio ID; the talkgroup names the target.
+		if let dmr = src as? DMRSource {
+			return "DMR \(dmr.talkgroup)"
+		}
 		return "\(src.codecId.codec.rawValue.uppercased()) \(src.codecId.sourceId)"
 	}
 

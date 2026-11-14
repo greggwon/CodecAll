@@ -115,10 +115,10 @@ struct Biquad {
 	private var b0: Float, b1: Float, b2: Float, a1: Float, a2: Float
 	private var x1: Float = 0, x2: Float = 0, y1: Float = 0, y2: Float = 0
 
-	/// Butterworth (Q = 1/sqrt 2) high-pass, -3 dB at f0, 12 dB/octave.
-	static func highPass(f0: Double, fs: Double) -> Biquad {
+	/// Butterworth (Q = 1/sqrt 2) high-pass, -3 dB at f0, 12 dB/octave;
+	/// two sections with Q 0.5412 and 1.3066 make a 4th-order Butterworth.
+	static func highPass(f0: Double, q: Double = 1 / 2.0.squareRoot(), fs: Double) -> Biquad {
 		let w = 2 * Double.pi * f0 / fs
-		let q = 1 / 2.0.squareRoot()
 		let c = cos(w), alpha = sin(w) / (2 * q)
 		let a0 = 1 + alpha
 		return Biquad(b0: Float((1 + c) / 2 / a0), b1: Float(-(1 + c) / a0), b2: Float((1 + c) / 2 / a0),

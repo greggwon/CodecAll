@@ -49,6 +49,17 @@ final class SourceConnection {
 	var outputLowMidCut = false {
 		didSet { audio.lowMidCut = outputLowMidCut }
 	}
+	/// Microphone 200 Hz high-pass and 350 Hz cut (AudioInput).
+	var txHighPass = true
+	var txLowMidCut = true
+	/// Apple voice processing on the microphone (AudioInput).
+	var txVoiceProcessing = false
+	/// Compressor after the input level (AudioInput); off: the target
+	/// app's own chain compresses.
+	var txCompressor = false
+	/// Save each transmission's encoder input as a WAV in
+	/// the app's Documents folder.
+	var recordTransmissions = false
 	/// 3 kHz low-pass on playback.
 	var outputLowPass = false {
 		didSet { audio.lowPass = outputLowPass }
@@ -67,11 +78,21 @@ final class SourceConnection {
 	private(set) var txError: String?
 	/// MicAGC's advice on the last transmission (too soft, noisy).
 	private(set) var txAdvice: String?
-	/// Microphone level before gain, and the AGC gain, while transmitting.
+	/// Microphone speech level, and its input level setting (dB; nil when
+	/// the device has no control), while transmitting.
 	private(set) var micLevelDBFS: Double = -90
-	private(set) var micGainDB: Double = 0
-	/// The AGC is holding the microphone down now.
+	private(set) var micInputDB: Double?
+	/// Compressor gain reduction now, dB (nil when off).
+	private(set) var micCompDB: Double?
+	/// Spectrum of the last transmission or echo test's encoder input,
+	/// refreshed every 100 ms while the microphone runs.
+	private(set) var micSpectrum: SpectrumSnapshot?
+	/// The AGC turned the microphone input down within the last second.
 	private(set) var micLimiting = false
+	/// Echo test recording (button held), and playing back.
+	private(set) var echoTesting = false
+	private(set) var echoPlaying = false
+	@ObservationIgnored private var echoPCM: [Int16] = []
 
 	@ObservationIgnored private var link: Link?
 	@ObservationIgnored private let audio = AudioOutput()
@@ -115,8 +136,13 @@ final class SourceConnection {
 				status = .failed("Enter a valid DMR ID")
 				return
 			}
-			link = DMRLink(host: src.host, port: src.port, id: id, password: item.creds,
-						   callsign: item.user, talkgroup: UInt32(clamping: dmr.talkgroup))
+			if src.port == DMRPreset.bmTerminalPort {
+				link = BMTerminalLink(host: src.host, port: src.port, id: id, password: item.creds,
+									  talkgroup: UInt32(clamping: dmr.talkgroup))
+			} else {
+				link = DMRLink(host: src.host, port: src.port, id: id, password: item.creds,
+							   callsign: item.user, talkgroup: UInt32(clamping: dmr.talkgroup))
+			}
 		} else if let ds = src as? DSTARSource {
 			guard let module = ds.module.uppercased().first, module.isLetter else {
 				status = .failed("Enter a module letter (A-Z)")
@@ -191,9 +217,9 @@ final class SourceConnection {
 	/// PTT pressed: header frames out, then microphone -> encoder -> engine
 	/// -> link until stopTransmit().
 	func startTransmit(_ item: CodecSource) {
-		guard canTransmit, !transmitting, let engine, let link,
+		guard canTransmit, !transmitting, !echoTesting, let engine, let link,
 			  let encoder = VoiceEncoder(mode: engine.vocoderMode) else { return }
-		let mic = AudioInput(frameSamples: encoder.frameSamples)
+		let mic = makeMic(item, frameSamples: encoder.frameSamples, label: "TX")
 		self.encoder = encoder
 		self.mic = mic
 		txError = nil
@@ -212,11 +238,7 @@ final class SourceConnection {
 				link.send(f)
 			}
 			self.txFrames += 1
-			if let agc = self.mic?.agc {
-				self.micLevelDBFS = agc.levelDBFS
-				self.micGainDB = agc.gainDB
-				self.micLimiting = agc.isLimiting
-			}
+			self.showMic()
 		}
 		mic.start { [weak self] problem in
 			guard let self, let problem else { return }
@@ -229,11 +251,107 @@ final class SourceConnection {
 		}
 	}
 
+	/// Microphone with this source's settings; recorded as
+	/// "<label> <time> <MODE>.wav" when recording is on.
+	private func makeMic(_ item: CodecSource, frameSamples: Int, label: String) -> AudioInput {
+		let mic = AudioInput(frameSamples: frameSamples)
+		mic.highPass = txHighPass
+		mic.lowMidCut = txLowMidCut
+		mic.voiceProcessing = txVoiceProcessing
+		mic.compress = txCompressor
+		if recordTransmissions,
+		   let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
+			let stamp = Date.now.formatted(.iso8601.year().month().day().dateSeparator(.dash)
+				.time(includingFractionalSeconds: false).timeSeparator(.omitted))
+			let mode = item.src?.codecId.codec.rawValue.uppercased() ?? "TX"
+			mic.recordURL = docs.appendingPathComponent("\(label) \(stamp) \(mode).wav")
+		}
+		return mic
+	}
+
+	/// Level, input setting and limiting from the microphone's AGC.
+	private func showMic() {
+		guard let agc = mic?.agc else { return }
+		micLevelDBFS = agc.levelDBFS
+		micInputDB = agc.range == nil ? nil : agc.inputDB
+		micLimiting = agc.isLimiting
+		micCompDB = mic?.compress == true ? mic?.comp.reductionDB : nil
+		if txFrames % 5 == 0, let s = mic?.spectrum {
+			micSpectrum = SpectrumSnapshot(live: s.live, speech: s.speech, noise: s.noise, speechHops: s.speechHops)
+		}
+	}
+
+	// MARK: Echo test
+
+	/// Hold to record: microphone -> this source's vocoder encoder ->
+	/// decoder, kept; on release it plays back through a separate output
+	/// with the playback settings. Nothing goes to the network, so it
+	/// works connected or not, and tests the microphone, the AGC and the
+	/// vocoder with no reflector in the way.
+	func startEchoTest(_ item: CodecSource) {
+		guard !transmitting, mic == nil, let src = item.src,
+			  let mode = (src as? EngineProviding)?.makeEngine().vocoderMode,
+			  let encoder = VoiceEncoder(mode: mode), let decoder = VoiceDecoder(mode: mode) else { return }
+		let mic = makeMic(item, frameSamples: encoder.frameSamples, label: "ECHO")
+		self.mic = mic
+		echoPCM = []
+		txError = nil
+		txAdvice = nil
+		txFrames = 0
+		echoTesting = true
+		connLog.info("echo test started (\(mode))")
+		mic.onFrame = { [weak self] pcm in
+			guard let self, self.echoTesting else { return }
+			self.echoPCM += decoder.decode(encoder.encode(pcm)).pcm
+			self.txFrames += 1
+			self.showMic()
+		}
+		mic.start { [weak self] problem in
+			guard let self, let problem else { return }
+			connLog.warning("microphone: \(problem)")
+			self.txError = problem
+			self.stopEchoTest()
+		}
+		txTimer = Timer.scheduledTimer(withTimeInterval: Self.txTimeout, repeats: false) { [weak self] _ in
+			MainActor.assumeIsolated { self?.stopEchoTest() }
+		}
+	}
+
+	/// Released: play back what was recorded.
+	func stopEchoTest() {
+		guard echoTesting else { return }
+		mic?.stop()
+		txAdvice = mic?.agc.advice
+		if let txAdvice {
+			connLog.info("mic: \(txAdvice)")
+		}
+		echoTesting = false
+		micLimiting = false
+		mic = nil
+		txTimer?.invalidate()
+		txTimer = nil
+		let pcm = echoPCM
+		echoPCM = []
+		connLog.info("echo test: playing back \(txFrames) frames")
+		guard !pcm.isEmpty else { return }
+		let out = AudioOutput()
+		out.gainDB = outputGainDB
+		out.highPass = outputHighPass
+		out.lowMidCut = outputLowMidCut
+		out.lowPass = outputLowPass
+		out.start()
+		echoPlaying = true
+		out.play(pcm)
+		// Keep the output alive until it has played.
+		DispatchQueue.main.asyncAfter(deadline: .now() + Double(pcm.count) / 8000 + out.prebuffer + 0.3) { [weak self] in
+			out.stop()
+			self?.echoPlaying = false
+		}
+	}
+
 	/// PTT released: flush and send the terminator.
 	func stopTransmit() {
 		guard transmitting else { return }
-		// The microphone first delivers what its AGC look-ahead still holds
-		// (260 ms), while transmitting is still on.
 		mic?.stop()
 		txAdvice = mic?.agc.advice
 		if let txAdvice {

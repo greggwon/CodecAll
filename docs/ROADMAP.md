@@ -374,6 +374,11 @@ Record: docs/AMBE2HR.md (72-bit channel frame), steps 1-5.
 - Networks: BrandMeister refuses this receive-only client's configuration;
   TGIF accepts it (account "User Security" password; talkgroup set in
   TGIF Self Care, the TS2= option is ignored).
+  Update 2026-11-14: BrandMeister does accept a non-radio client through
+  the Open DMR Terminal service (Rewind service 0x21, UDP 54006, plain DMR
+  ID + hotspot security password, self-subscription to talkgroups); the
+  refusal above was the Simple Application service (0x20, UDP 54005),
+  which needs an admin-issued application ID. See docs/CLEANROOM.md.
 
 ### 24. DMR transmit; DMR both ways on TGIF (2026-11-02)
 - Burst coding written from ETSI TS 102 361-1 V2.7.1 (refs/dmr, free from

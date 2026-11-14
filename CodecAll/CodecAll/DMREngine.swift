@@ -29,10 +29,14 @@ final class DMREngine: FrameEngine {
 	}
 
 	/// info is the DMRD flags byte: bits 5-4 frame type (0 voice, 1 voice
-	/// sync, 2 data sync).
+	/// sync, 2 data sync). BrandMeister's Open DMR Terminal sends the three
+	/// 9-byte channel frames without the burst (27 bytes, info 0).
 	func process(_ frame: [UInt8], info: UInt8) -> [[UInt8]] {
 		let frameType = (info >> 4) & 3
 		guard frameType <= 1 else { return [] }
+		if frame.count == 27 {
+			return (0..<3).map { unpackBits(frame[($0 * 9)..<($0 * 9 + 9)]) }
+		}
 		guard frame.count == 33 else {
 			rejectedFrames += 1
 			return []

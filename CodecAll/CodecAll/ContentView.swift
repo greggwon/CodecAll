@@ -14,9 +14,9 @@ struct ContentView: View {
     @Query(sort: \CodecSource.timestamp) private var items: [CodecSource]
     @State private var selection: CodecSource?
 
-    var body: some View {
-        NavigationSplitView {
-            List(selection: $selection) {
+	var body: some View {
+		NavigationSplitView {
+			List(selection: $selection) {
 				ForEach(items) { item in
 					HStack {
 						Label(item.name, systemImage: icon(for: item))
@@ -26,14 +26,18 @@ struct ContentView: View {
 						}
 					}
 					.tag(item)
-                }
-                .onDelete(perform: deleteItems)
-            }
-            .navigationSplitViewColumnWidth(min: 180, ideal: 200)
-            .toolbar {
-                ToolbarItem {
+				}
+				.onDelete(perform: deleteItems)
+			}
+			.navigationSplitViewColumnWidth(min: 180, ideal: 200)
+			.toolbar {
+				ToolbarItem {
 					Menu {
-						Button("Add DMR Source") { addItem(CodecSource(DMRSource(0))) }
+						Menu("Add DMR Source") {
+							ForEach(DMRPreset.all) { p in
+								Button(p.title) { addItem(CodecSource(p.makeSource())) }
+							}
+						}
 						Menu("Add YSF Source") {
 							ForEach(YSFPreset.all) { p in
 								Button(p.title) { addItem(CodecSource(p.makeSource())) }
@@ -48,16 +52,26 @@ struct ContentView: View {
 					} label: {
 						Label("Add Source", systemImage: "plus")
 					}
-                }
-            }
-        } detail: {
+				}
+			}
+		} detail: {
 			if let selection {
-				SourceDetailView(item: selection)
+				TabView {
+					SourceDetailView(item: selection)
+						.tabItem() {
+							Text("Connection")
+						}
+					AudioSpectrumView(item: selection)
+						.tabItem() {
+							Text("Spectrum")
+						}
+
+				}
 			} else {
 				ContentUnavailableView("Select a source", systemImage: "antenna.radiowaves.left.and.right")
 			}
-        }
-    }
+		}
+	}
 
 	private func icon(for item: CodecSource) -> String {
 		switch item.src?.codecId.codec {
@@ -136,6 +150,32 @@ struct DSTARPreset: Identifiable {
 	func makeSource() -> DSTARSource {
 		let s = DSTARSource(reflector, module: module)
 		s.host = host
+		return s
+	}
+}
+
+/// DMR networks offered in the Add menu. BrandMeister is reached through
+/// its Open DMR Terminal interface (port 54006); the others take the
+/// Homebrew hotspot login.
+struct DMRPreset: Identifiable {
+	var id: String { title }
+	let title: String
+	let host: String
+	let port: Int
+	let talkgroup: Int64
+
+	static let bmTerminalPort = 54006
+
+	static let all = [
+		DMRPreset(title: "BrandMeister TG 313136 (Kansas City Wide)", host: "3104.master.brandmeister.network", port: bmTerminalPort, talkgroup: 313136),
+		DMRPreset(title: "TGIF (talkgroup set in TGIF Self Care)", host: "tgif.network", port: 62031, talkgroup: 0),
+		DMRPreset(title: "XLX458 (Kansas City Wide, TG 4001)", host: "136.35.141.187", port: 62030, talkgroup: 4001),
+	]
+
+	func makeSource() -> DMRSource {
+		let s = DMRSource(0, talkgroup: talkgroup)
+		s.host = host
+		s.port = port
 		return s
 	}
 }

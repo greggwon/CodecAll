@@ -49,6 +49,23 @@
  * unvoiced (noise, fricatives, pauses). */
 #define AN_NOISE_FIT 5.3f
 #define AN_NOISE_UV  0.6f
+/* Level gate: tonal room noise (fans, motors) fits the harmonic model
+ * like a voice and passes the noise gate above. A laptop microphone in a
+ * room with fans (W5GGW 2026-11-13: tones at 340, 678, 848 Hz, floor
+ * -57 dBFS) had 29% of pause frames partly voiced at a 69-85 Hz pitch,
+ * switching with unvoiced frames 21 times a second: decoded, pulses
+ * every 12-14 ms that came and went, heard as crackle. Frames within
+ * AN_FLOOR_DB of the quietest frame of the last AN_FLOOR_N (2 s) are
+ * wholly unvoiced: that close to the floor they are the room. Only when
+ * the floor is room-quiet (under AN_FLOOR_MAX dBFS rms): a steady tone or
+ * sustained vowel is its own floor; and only for frames the harmonic
+ * model does not fit cleanly (error over AN_FLOOR_ERR: room tones ride
+ * on broadband noise, a clean tone or held vowel does not). etot / wnorm is half the mean square
+ * in LSB^2 (a 0 dBFS sine gives 2.7e8). */
+#define AN_FLOOR_N   100
+#define AN_FLOOR_DB  6.0f
+#define AN_FLOOR_MAX (-45.0f)
+#define AN_FLOOR_ERR 0.1f
 
 struct voc_analyzer {
     float    hist[AN_N];
@@ -58,6 +75,8 @@ struct voc_analyzer {
     float    hp_x1, hp_y1;      /* DC blocker state */
     float    prev_f0;
     float    prev_err;          /* pitch fit error of the previous frame */
+    float    ehist[AN_FLOOR_N]; /* recent frame energies, for the floor */
+    int      eh_n, eh_i;
     voc_fft *fft;
     float    re[AN_NFFT], im[AN_NFFT], pw[AN_NFFT / 2 + 1];
     double   cpw[AN_NFFT / 2 + 2];  /* cpw[k] = sum of pw[0..k-1] */
@@ -284,7 +303,7 @@ static float estimate_pitch(voc_analyzer *a, float etot, int kmax,
 void voc_analyze(voc_analyzer *a, const int16_t in[VOC_FRAME], voc_params *p)
 {
     int n, k, l, kmax = (int)(VOC_BW_MAX * AN_NFFT / VOC_FS);
-    float etot = 0, f0, err, k0, mu;
+    float etot = 0, f0, err, k0, mu, efloor;
     int noise;
 
     /* Shift history and append DC-blocked input. */
@@ -319,6 +338,15 @@ void voc_analyze(voc_analyzer *a, const int16_t in[VOC_FRAME], voc_params *p)
         return;
     }
 
+    a->ehist[a->eh_i] = etot;
+    a->eh_i = (a->eh_i + 1) % AN_FLOOR_N;
+    if (a->eh_n < AN_FLOOR_N)
+        a->eh_n++;
+    efloor = etot;
+    for (n = 0; n < a->eh_n; n++)
+        if (a->ehist[n] < efloor)
+            efloor = a->ehist[n];
+
     f0 = estimate_pitch(a, etot, kmax, &err);
     a->prev_f0 = f0;
     a->prev_err = err;
@@ -326,7 +354,9 @@ void voc_analyze(voc_analyzer *a, const int16_t in[VOC_FRAME], voc_params *p)
     p->L = voc_num_harmonics(p->w0);
     k0 = f0 * AN_NFFT / VOC_FS;
     mu = AN_NOISE_FIT / k0;
-    noise = err / (1.0f - (mu > 0.85f ? 0.85f : mu)) > AN_NOISE_UV;
+    noise = err / (1.0f - (mu > 0.85f ? 0.85f : mu)) > AN_NOISE_UV
+        || (a->eh_n >= AN_FLOOR_N / 4 && err > AN_FLOOR_ERR && etot < efloor * powf(10.0f, AN_FLOOR_DB / 10.0f)
+            && efloor < a->wnorm * 0.5f * 32768.0f * 32768.0f * powf(10.0f, AN_FLOOR_MAX / 10.0f));
 
     for (l = 1; l <= p->L; l++) {
         int klo, khi;

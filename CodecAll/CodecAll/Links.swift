@@ -20,6 +20,13 @@
 //    DMRD: "DMRD", seq(1), src(3), dst(3), repeater(4), flags(1), stream(4),
 //    33-byte DMR burst.
 //
+//  BrandMeister Open DMR Terminal (Rewind, UDP, port 54006):
+//    "REWIND01" + type(2) + flags(2) + sequence(4) + length(2), little-endian.
+//    keep-alive (our DMR ID, service 0x21) every 5 s -> challenge (salt);
+//    authentication sha256(salt|password) -> empty keep-alive;
+//    subscription (7, TG) -> subscription. Voice header (LC), audio frames
+//    (three 9-byte AMBE+2 channel frames), terminator.
+//
 
 import CryptoKit
 import Foundation
@@ -278,6 +285,25 @@ final class NXDNLink: UDPLink, Link {
 ///   + UR "CQCQCQ" + MY(8) + suffix(4) + CRC(2);
 ///   voice  "DSVT" 20 00 00 00 20 00 01 02 + stream(2) + sequence
 ///   + 9 voice + 3 slow-data bytes.
+///
+/// Or over DPlus (REF, UDP 20001), when the port is 20001:
+///   connect 05 00 18 00 01 (echoed back), then login 1C C0 04 00 +
+///   callsign(16, zero-padded) + "DV019999"; reply 08 C0 04 00 + "OKRW"
+///   (may transmit), "OKRO" (receive only: the callsign is not
+///   registered for transmit there), or a refusal ("BUSY").
+///   poll 03 60 00 every second, both ways; disconnect 05 00 18 00 00.
+///   The same DSVT packets, each after a 2-byte length (0x80 in the high
+///   bits): header 3A 80, voice 1D 80. The reflector sends every module's
+///   traffic, so headers are filtered on the module in RPT1/RPT2; the
+///   header we send carries RPT1 reflector + module, RPT2 reflector + G.
+///   Found by a receive-only probe of REF001/030/035/069 as W5GGW
+///   (REF069 answered OKRW, the others OKRO).
+///   Before linking, DPlus clients tell the trust's auth server (TCP
+///   auth.dstargateway.org:20001) the callsign they use from this
+///   address: 38 C0 01 00 + callsign(8, space-padded) + "DV019999" and
+///   client fields, 56 bytes; the reply (the reflector list) is read to
+///   the end and not used. W5GGW was unregistered (regist.dstargateway.org
+///   regcheck) until 2026-11-13; it registered with terminals ' ' and Z.
 final class DStarLink: UDPLink, Link {
 	private let call8: [UInt8]
 	private let module: UInt8
@@ -287,8 +313,15 @@ final class DStarLink: UDPLink, Link {
 	private let my8: [UInt8]
 	private let reflector8: [UInt8]
 	private var txStream: UInt16 = 0
+	/// DPlus framing (REF) instead of DExtra.
+	private let dplus: Bool
+	private let callsign: [UInt8]
+	private var pollTimer: Timer?
+	private var readOnly = false
 
 	init(host: String, port: Int, callsign: String, reflector: String, module: Character) {
+		dplus = port == 20001
+		self.callsign = Array(callsign.uppercased().utf8.prefix(8))
 		let c = Array(callsign.uppercased().utf8.prefix(7))
 		call8 = c + Array(repeating: 0x20, count: 7 - c.count) + [Self.localModule]
 		my8 = c + Array(repeating: 0x20, count: 8 - c.count)
@@ -302,7 +335,9 @@ final class DStarLink: UDPLink, Link {
 	/// CRC-CCITT reflected, poly 0x8408, preset 0xFFFF, inverted, low
 	/// byte first; the JARL header layout).
 	private func radioHeader() -> [UInt8] {
-		var h: [UInt8] = [0, 0, 0] + reflector8 + call8 + Array("CQCQCQ  ".utf8) + my8 + Array("    ".utf8)
+		let rpt2 = dplus ? Array(reflector8.prefix(7)) + [UInt8(ascii: "G")] : reflector8
+		let rpt1 = dplus ? reflector8 : call8
+		var h: [UInt8] = [0, 0, 0] + rpt2 + rpt1 + Array("CQCQCQ  ".utf8) + my8 + Array("    ".utf8)
 		var crc: UInt16 = 0xFFFF
 		for b in h {
 			crc ^= UInt16(b)
@@ -319,16 +354,19 @@ final class DStarLink: UDPLink, Link {
 	/// = sequence byte (0x40 = last). A new transmission starts with the
 	/// header, sent twice: one lost header loses the whole transmission.
 	func send(_ frame: RadioFrame) {
+		if readOnly {
+			return
+		}
 		let prefix: [UInt8] = [0x00, 0x00, 0x00, 0x20, 0x00, 0x01, 0x02]
 		if txStream == 0 {
 			txStream = UInt16.random(in: 1...UInt16.max)
-			let hdr = Array("DSVT".utf8) + [0x10] + prefix
+			let hdr = (dplus ? [0x3A, 0x80] : []) + Array("DSVT".utf8) + [0x10] + prefix
 				+ [UInt8(txStream & 0xFF), UInt8(txStream >> 8), 0x80] + radioHeader()
 			send(Data(hdr))
 			send(Data(hdr))
 			linkLog.fine("\(peer): TX header, stream \(String(txStream, radix: 16))")
 		}
-		let p = Array("DSVT".utf8) + [0x20] + prefix
+		let p = (dplus ? [0x1D, 0x80] : []) + Array("DSVT".utf8) + [0x20] + prefix
 			+ [UInt8(txStream & 0xFF), UInt8(txStream >> 8), frame.info] + frame.bytes
 		send(Data(p))
 		if frame.info & DSTAREngine.lastFrame != 0 {
@@ -340,12 +378,115 @@ final class DStarLink: UDPLink, Link {
 		send(Data(call8 + [Self.localModule, remote, 0]))
 	}
 
-	override func didStart() { sendLink(module) }
-	override func tick() { send(Data(call8 + [0])) }
-	override func willStop() { sendLink(0x20) }
+	override func didStart() {
+		if dplus {
+			authenticate { [weak self] in
+				self?.send(Data([0x05, 0x00, 0x18, 0x00, 0x01]))
+			}
+		} else {
+			sendLink(module)
+		}
+	}
 
-	override func received(_ b: [UInt8]) {
-		if b.count == 14 {
+	/// The auth server step, then next() (also when it fails: REF069
+	/// links without it).
+	private func authenticate(then next: @escaping () -> Void) {
+		var p = [UInt8](repeating: 0, count: 56)
+		p[0..<4] = [0x38, 0xC0, 0x01, 0x00]
+		p[4..<12] = ArraySlice(callsign + Array(repeating: 0x20, count: 8 - callsign.count))
+		p[12..<20] = ArraySlice(Array("DV019999".utf8))
+		p[28..<33] = ArraySlice(Array("W7IB2".utf8))
+		p[40..<47] = ArraySlice(Array("DHS0257".utf8))
+		let conn = NWConnection(host: "auth.dstargateway.org", port: 20001, using: .tcp)
+		var got = 0
+		var done = false
+		func finish(_ why: String) {
+			guard !done else { return }
+			done = true
+			linkLog.info("DPlus auth: \(why)")
+			conn.cancel()
+			next()
+		}
+		func read() {
+			conn.receive(minimumIncompleteLength: 1, maximumLength: 65536) { data, _, complete, error in
+				MainActor.assumeIsolated {
+					got += data?.count ?? 0
+					if complete || error != nil {
+						finish("\(got) bytes from auth.dstargateway.org" + (error.map { " (\($0.localizedDescription))" } ?? ""))
+					} else {
+						read()
+					}
+				}
+			}
+		}
+		conn.stateUpdateHandler = { state in
+			MainActor.assumeIsolated {
+				switch state {
+				case .ready:
+					conn.send(content: Data(p), completion: .contentProcessed { _ in })
+					read()
+				case .failed(let err):
+					finish("failed: \(err.localizedDescription)")
+				default:
+					break
+				}
+			}
+		}
+		conn.start(queue: .main)
+	}
+
+	override func tick() {
+		if !dplus {
+			send(Data(call8 + [0]))
+		}
+	}
+
+	override func willStop() {
+		pollTimer?.invalidate()
+		pollTimer = nil
+		if dplus {
+			send(Data([0x05, 0x00, 0x18, 0x00, 0x00]))
+		} else {
+			sendLink(0x20)
+		}
+	}
+
+	/// DPlus control packets; true when b was one.
+	private func dplusControl(_ b: [UInt8]) -> Bool {
+		if b == [0x05, 0x00, 0x18, 0x00, 0x01] {
+			send(Data([0x1C, 0xC0, 0x04, 0x00] + callsign + Array(repeating: 0, count: 16 - callsign.count)
+					  + Array("DV019999".utf8)))
+			return true
+		}
+		if b.count == 8, b.starts(with: [0x08, 0xC0, 0x04, 0x00]) {
+			let reply = String(decoding: b[4..<8], as: UTF8.self)
+			guard reply.hasPrefix("OK") else {
+				fail("Reflector refused the login (\(reply))")
+				return true
+			}
+			readOnly = reply == "OKRO"
+			if !linked {
+				linked = true
+				pollTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+					MainActor.assumeIsolated { self?.send(Data([0x03, 0x60, 0x00])) }
+				}
+				onEvent(.linked("Linked to module \(Character(UnicodeScalar(module)))"
+								+ (readOnly ? " (receive only: callsign not registered for transmit)" : "")))
+			}
+			return true
+		}
+		return b.count < 8
+	}
+
+	override func received(_ p: [UInt8]) {
+		var b = p
+		if dplus {
+			if dplusControl(b) {
+				return
+			}
+			guard b.count > 2 else { return }
+			b.removeFirst(2)
+		} else if b.count == 14 {
 			let reply = String(decoding: b[10..<13], as: UTF8.self)
 			if reply == "ACK" {
 				if !linked {
@@ -360,13 +501,20 @@ final class DStarLink: UDPLink, Link {
 		guard b.count >= 27, b.starts(with: Array("DSVT".utf8)) else { return }
 		let sid = UInt16(b[12]) | UInt16(b[13]) << 8
 		if b.count == 56 {
+			// DPlus carries every module: only ours (RPT1 or RPT2).
+			if dplus && b[25] != module && b[33] != module {
+				return
+			}
 			if stream != sid {
 				stream = sid
 				let my = String(decoding: b[42..<50], as: UTF8.self).trimmingCharacters(in: .whitespaces)
 				let sfx = String(decoding: b[50..<54], as: UTF8.self).trimmingCharacters(in: .whitespaces)
 				onEvent(.talker(sfx.isEmpty ? my : "\(my)/\(sfx)"))
 			}
-		} else if b.count == 27 {
+		} else if b.count >= 27 {
+			if dplus && stream != sid {
+				return
+			}
 			onEvent(.frame(Array(b[15..<24]), info: b[14]))
 			if b[14] & 0x40 != 0 {
 				stream = nil
@@ -520,5 +668,166 @@ final class DMRLink: UDPLink, Link {
 			return
 		}
 		onEvent(.frame(Array(b[20..<53]), info: flags))
+	}
+}
+
+// MARK: - BrandMeister Open DMR Terminal
+
+/// BrandMeister's Open DMR Terminal interface (wiki "Open DMR Terminal
+/// Protocol"): the Rewind transport with our own DMR ID and the SelfCare
+/// hotspot password, no hotspot emulation. Voice arrives as triples of
+/// 9-byte AMBE+2 channel frames ("mode 33"), not as DMR bursts, so the
+/// link takes the frames out of the engine's bursts for TX.
+final class BMTerminalLink: UDPLink, Link {
+	private enum State { case login, auth, subscribe, running }
+	private var state = State.login
+	private let id: UInt32
+	private let password: String
+	private let talkgroup: UInt32
+	/// Sequence counters: [routine, real time].
+	private var seq: [UInt32] = [0, 0]
+	private var challenges = 0
+	private var inCall = false
+
+	private static let keepAlive: UInt16 = 0x0000
+	private static let close: UInt16 = 0x0001
+	private static let challenge: UInt16 = 0x0002
+	private static let authentication: UInt16 = 0x0003
+	private static let report: UInt16 = 0x0100
+	private static let subscription: UInt16 = 0x0901
+	private static let cancelling: UInt16 = 0x0902
+	private static let voiceHeader: UInt16 = 0x0911
+	private static let voiceTerminator: UInt16 = 0x0912
+	private static let audioFrame: UInt16 = 0x0920
+	private static let embeddedData: UInt16 = 0x0927
+	private static let failureCode: UInt16 = 0x0929
+	private static let messageText: UInt16 = 0x0a10
+	private static let openTerminal: UInt8 = 0x21
+	private static let realTime: UInt16 = 0x0001
+	/// BrandMeister's Parrot: a private call, answered with a private call
+	/// to our ID, so there is no talkgroup to subscribe to.
+	static let parrot: UInt32 = 9990
+	private var privateCall: Bool { talkgroup == Self.parrot }
+
+	init(host: String, port: Int, id: UInt32, password: String, talkgroup: UInt32) {
+		self.id = id
+		self.password = password
+		self.talkgroup = talkgroup
+		super.init(host: host, port: port)
+	}
+
+	private static func le(_ v: UInt32, _ n: Int) -> [UInt8] { (0..<n).map { UInt8((v >> (8 * UInt32($0))) & 0xFF) } }
+
+	/// "REWIND01", type, flags, sequence, length (little-endian), data.
+	private func sendRewind(_ type: UInt16, _ data: [UInt8] = [], flags: UInt16 = 0) {
+		let counter = Int(flags & Self.realTime)
+		var p = Array("REWIND01".utf8)
+		p += Self.le(UInt32(type), 2) + Self.le(UInt32(flags), 2) + Self.le(seq[counter], 4) + Self.le(UInt32(data.count), 2)
+		p += data
+		send(Data(p))
+		seq[counter] &+= 1
+	}
+
+	/// Our DMR ID, the terminal service and the software name.
+	private func sendKeepAlive() {
+		sendRewind(Self.keepAlive, Self.le(id, 4) + [Self.openTerminal] + Array("CodecAll 1.0".utf8))
+	}
+
+	override func didStart() { sendKeepAlive() }
+	override func tick() { sendKeepAlive() }
+	override func willStop() { sendRewind(Self.close) }
+
+	override func received(_ b: [UInt8]) {
+		guard b.count >= 18, b.starts(with: Array("REWIND01".utf8)) else {
+			linkLog.fine("\(peer): unhandled \(b.count)-byte packet")
+			return
+		}
+		let type = UInt16(b[8]) | UInt16(b[9]) << 8
+		let length = Int(b[16]) | Int(b[17]) << 8
+		let data = Array(b[18..<min(b.count, 18 + length)])
+		switch type {
+		case Self.challenge:
+			challenges += 1
+			linkLog.fine("\(peer): challenge \(challenges) in \(state)")
+			// A wrong password gets no reply, just a new challenge on the
+			// next keep-alive.
+			guard challenges <= 3 else {
+				fail("BrandMeister did not accept the password (use the SelfCare hotspot security password)")
+				return
+			}
+			sendRewind(Self.authentication, Array(SHA256.hash(data: Data(data) + Data(password.utf8))))
+			state = .auth
+		case Self.keepAlive:
+			linkLog.finest("\(peer): keep-alive in \(state)")
+			if state == .auth, privateCall {
+				state = .running
+				onEvent(.linked("Logged in to BrandMeister; push to talk for a private call to Parrot (\(talkgroup))"))
+			} else if state == .auth {
+				state = .subscribe
+				sendRewind(Self.subscription, Self.le(7, 4) + Self.le(talkgroup, 4))
+			}
+		case Self.subscription:
+			if state == .subscribe {
+				state = .running
+				onEvent(.linked("Logged in to BrandMeister, listening to TG \(talkgroup)"))
+			}
+		case Self.cancelling:
+			linkLog.fine("\(peer): subscriptions cancelled")
+		case Self.report:
+			linkLog.info("\(peer): report: \(String(decoding: data, as: UTF8.self))")
+		case Self.failureCode:
+			linkLog.warning("\(peer): failure code \(data.map { String(format: "%02x", $0) }.joined())")
+		case Self.voiceHeader:
+			// LC: FLCO, FID, options, destination(3), source(3), CRC(3);
+			// repeated 2-3 times per call.
+			guard data.count >= 9, !inCall else { return }
+			inCall = true
+			let dst = UInt32(data[3]) << 16 | UInt32(data[4]) << 8 | UInt32(data[5])
+			let src = UInt32(data[6]) << 16 | UInt32(data[7]) << 8 | UInt32(data[8])
+			let group = data[0] & 0x3F == 0
+			linkLog.fine("\(peer): call from \(src) to \(dst)")
+			onEvent(.talker("ID \(src) → \(group ? "TG " : "")\(dst)"))
+		case Self.voiceTerminator:
+			if inCall {
+				inCall = false
+				onEvent(.talker(nil))
+			}
+		case Self.audioFrame:
+			if data.count == 27 {
+				onEvent(.frame(data, info: 0))
+			}
+		case Self.embeddedData:
+			break
+		case Self.messageText:
+			linkLog.fine("\(peer): text message \(data.count) bytes")
+		default:
+			linkLog.fine("\(peer): unhandled type \(String(type, radix: 16)), \(data.count) bytes")
+		}
+	}
+
+	/// The engine's DMR bursts (DMRD flags in info): the voice LC header
+	/// and terminator become the terminal's header and terminator, voice
+	/// bursts give up their three 72-bit frames.
+	func send(_ frame: RadioFrame) {
+		guard state == .running, frame.bytes.count == 33 else { return }
+		let flags = frame.info
+		if (flags >> 4) & 3 == 2 {
+			switch flags & 15 {
+			case 1:
+				var lc = DMRCodec.groupVoiceLC(talkgroup: talkgroup, source: id)
+				if privateCall {
+					lc[0] = 3                   // FLCO: unit to unit voice
+				}
+				sendRewind(Self.voiceHeader, lc + [0, 0, 0], flags: Self.realTime)
+			case 2:
+				sendRewind(Self.voiceTerminator, flags: Self.realTime)
+			default:
+				break
+			}
+			return
+		}
+		let bits = unpackBits(frame.bytes[...])
+		let voice = Array(bits[0..<108]) + Array(bits[156..<264])
+		sendRewind(Self.audioFrame, packBits(voice), flags: Self.realTime)
 	}
 }

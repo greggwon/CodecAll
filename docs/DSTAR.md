@@ -728,3 +728,68 @@ measures how much that matters).
   transmitted indices, not the decoder. The 770 voiced-on-YSF frames
   at 252.7 Hz are index 34, the encoder's "no pitch" (D19), played as
   noise.
+
+### D36. Reflector references differ; encoder tilt corrected (2026-11-12)
+
+- Reflector transcoders are not ground truth. On QuadNet URF307 (capture
+  refs/dstar/urf307a1107) our D-STAR decode is +8 to +10 dB at 100-175 Hz
+  and +5 to +10 dB at 3-3.9 kHz against URF307's YSF, and that holds both
+  for streams from D-STAR radios (slow data filled) and for streams URF307
+  converted from other modes (slow data all zero). It is URF307's
+  transcoder, not stream origin; on KCW (XLX458), which the tables were
+  fitted to, the same comparison is within 1-2 dB. D-STAR field usage on
+  URF307 matches KCW, so no unseen codewords are involved.
+- Ground truth from our own transmissions: CodecAll's Record transmissions
+  saves the encoder input; W5GGW keyed up four times on XRF458 A
+  (refs/dstar/w5ggwtx1112, refs/ysf/w5ggwtx1112). Against the original:
+  - our encoder + decoder: +4 to +6 dB at 175-325 Hz, -4 dB at 3.5 kHz,
+    within 1 dB from 400 Hz to 3 kHz. The same offline (vocodec -m dstar
+    on the WAVs) reproduces the on-air result exactly; -m model is flat
+    (within 1 dB) and -m hr within 2 dB, so the tilt is D-STAR
+    quantisation. On the ARCTIC corpus the tilt is +3 dB at 250-325 Hz
+    and -2 to -6 dB above 1.5 kHz.
+  - XLX458's YSF (DVSI D-STAR decode, AMBE+2 re-encode): -26 dB at
+    100 Hz, -12 dB at 250 Hz, -18 dB at 3.5 kHz, roughly flat between:
+    the transcoder band-limits to about 300-3300 Hz.
+- On air the D-STAR was reported "bass heavy" and "noisy"; a MacBook
+  built-in microphone 12-14 in away also hears the room (W5GGW's audio:
+  7-9 dB more at 300-500 Hz, 12-15 dB less at 1.5-2 kHz than other KCW
+  stations). CodecAll now high-passes the microphone at 200 Hz (4th
+  order) and cuts 350 Hz by 5 dB before the AGC.
+- Encoder fix (src/dstar.c enc_corr): the target spectrum, both for the
+  field model and the coordinate descent, is pre-corrected by the
+  opposite of the measured tilt, iterated (scratch corrit.py) on the
+  corpus and the four transmissions. Corpus tilt +4.0 dB (250 Hz) /
+  -2.6 dB (3.5 kHz) -> about +1.4 / -0.3; LSD 5.83 -> 5.58 dB, LTAS
+  4.97 -> 3.99 dB, level error 1.03 -> 1.83 dB (less bass, less
+  energy). The decoder is unchanged.
+
+## D37. DPlus transmit needs trust registration (2026-11-13)
+
+REF reflectors answered W5GGW's DPlus login with OKRO (receive only),
+except REF069 (OKRW). The trust's public check
+(regist.dstargateway.org/regcheck) reported "W5GGW is NOT registered for
+D-STAR"; a registration from years earlier on a local gateway had not
+survived. Registered again at regist.dstargateway.org, approved the same
+day, with two terminals: initial ' ' (primary) and 'Z' (access point).
+Straight after approval REF001 and REF030 still answered OKRO, also after
+a DPlus auth (TCP auth.dstargateway.org:20001) from the same address; the
+registration takes hours to reach the reflectors. CodecAll's DStarLink
+now makes that auth step before each DPlus link, as DPlus gateways do.
+
+## D38. Crackle in pauses from tonal room noise (2026-11-13)
+
+W5GGW's echo through REF069 crackled between words. The recording (20 s,
+MacBook microphone, fans in the room) had a -57 dBFS floor with tones at
+340, 678 and 848 Hz, 8-19 dB over the surrounding noise. Encoded, 29% of
+the pause frames were partly voiced at a 69-85 Hz pitch, and pause frames
+switched between "no pitch" (index 34, L = 14) and low-pitch frames
+(L = 43-53) 21 times a second: decoded, pulse trains that came and went.
+The analysis noise gate (fit error against white noise) let the tones
+through because they fit the harmonic model. Added a level gate in
+analysis.c: a frame within 6 dB of the quietest frame of the last 2 s,
+with that floor under -45 dBFS and a fit error over 0.1 (a clean tone or
+held vowel fits better), is wholly unvoiced. On the recording: 2% of
+pause frames partly voiced, 1.3 switches a second; speech frames with
+voicing unchanged (69%). All tests pass (steady low-level sines keep
+their level: they fit cleanly).

@@ -182,6 +182,35 @@ void voc_dstar_enc_init(voc_dstar_enc *e)
     e->lambda = 1.0f;
 }
 
+/* Encoder spectral correction, log2 amplitude at band centres (D36). The
+ * fields chosen for a spectrum decode with a tilt of their own: +3 to
+ * +6 dB at 175-400 Hz and -2 to -6 dB above 1.5 kHz against the
+ * unquantised model (CMU ARCTIC corpus and recorded W5GGW
+ * transmissions), heard on air as bass-heavy, muddy D-STAR. The target is
+ * pre-corrected by the opposite, iterated on the same material: the
+ * corpus tilt goes from +4.0 dB at 250 Hz / -2.6 dB at 3.5 kHz to about
+ * +1.4 / -0.3 (LSD 5.83 -> 5.58 dB, LTAS 4.97 -> 3.99 dB). Further
+ * iterations hardly moved 175-400 Hz (the fields cannot go lower there)
+ * and pushed 100 Hz up, so the 137 Hz point is left at 0. */
+static const float enc_corr_hz[] = {
+    137, 212, 287, 362, 450, 575, 725, 900, 1125, 1375, 1750, 2250, 2750, 3250, 3700,
+};
+static const float enc_corr[] = {
+    /*ENC_CORR*/ 0, -0.714, -0.681, -0.615, 0.033, -0.066, 0.116, 0.083, 0.017, 0.349, 0.150, 0.150, 0.183, 0.000, 0.515,
+};
+
+static float enc_corr_at(float hz)
+{
+    int n = (int)(sizeof(enc_corr) / sizeof(enc_corr[0])), i;
+    if (hz <= enc_corr_hz[0])
+        return enc_corr[0];
+    for (i = 1; i < n; i++)
+        if (hz < enc_corr_hz[i])
+            return enc_corr[i - 1] + (hz - enc_corr_hz[i - 1]) / (enc_corr_hz[i] - enc_corr_hz[i - 1])
+                * (enc_corr[i] - enc_corr[i - 1]);
+    return enc_corr[n - 1];
+}
+
 /* Field-model inputs (as in tools/dstar/fit_spec_enc.py): the frame's log2
  * harmonic amplitudes on DS_ENC_NG points from 100 to 3800 Hz (linear
  * interpolation, held at the ends) less their mean, the previous frame's
@@ -211,7 +240,7 @@ static void spec_features(const voc_dstar_enc *e, const voc_params *p, int pat,
                 fh = g / hz - l;
                 a = a0 + fh * (a1 - a0);
             }
-            shape[k] = a - mean;
+            shape[k] = a - mean + enc_corr_at(g);
         }
     } else {
         memset(shape, 0, DS_ENC_NG * sizeof(float));
@@ -294,7 +323,7 @@ static float target_at(const voc_params *p, float f)
 void voc_dstar_encode(voc_dstar_enc *e, const voc_params *p, uint8_t v[DS_VOICE_BITS])
 {
     float t[VOC_MAX_HARM + 1], h[VOC_MAX_HARM + 1], env[DS_NG], shape[DS_NG];
-    float f0, mean = 0, G, best, x[DS_ENC_IN], lp[DS_ENC_OUT], cur[DS_ENC_NG];
+    float f0, mean = 0, tmean = 0, G, best, x[DS_ENC_IN], lp[DS_ENC_OUT], cur[DS_ENC_NG];
     int pat = 0, off[DS_NFIELDS];
     int idx[DS_NFIELDS], b, L, l, j, k, n, pass, nv = 0, vi = 0, gi = 0;
     voc_params out;
@@ -320,10 +349,13 @@ void voc_dstar_encode(voc_dstar_enc *e, const voc_params *p, uint8_t v[DS_VOICE_
         }
         t[l] = target_at(p, f);
         mean += t[l];
+        t[l] += enc_corr_at(f * VOC_FS);
+        tmean += t[l];
     }
     mean /= L;
+    tmean /= L;
     for (l = 1; l <= L; l++)
-        t[l] -= mean;
+        t[l] -= tmean;
 
     /* Voicing: the analysis decisions per 500 Hz band (majority of the
      * harmonics), then the index a real encoder sends for that pattern.

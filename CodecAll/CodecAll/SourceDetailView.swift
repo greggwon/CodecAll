@@ -15,6 +15,11 @@ struct SourceDetailView: View {
 	@AppStorage("outputHighPass") private var outputHighPass = true
 	@AppStorage("outputLowPass") private var outputLowPass = false
 	@AppStorage("outputLowMidCut") private var outputLowMidCut = false
+	@AppStorage("recordTransmissions") private var recordTransmissions = false
+	@AppStorage("txHighPass") private var txHighPass = true
+	@AppStorage("txLowMidCut") private var txLowMidCut = true
+	@AppStorage("txVoiceProcessing") private var txVoiceProcessing = false
+	@AppStorage("txCompressor") private var txCompressor = false
 
 	var body: some View {
 		let conn = connections.connection(for: item)
@@ -57,19 +62,41 @@ struct SourceDetailView: View {
 							conn.stopTransmit()
 						}
 					}
+					PushToTalk(active: conn.echoTesting, enabled: !conn.transmitting && !conn.echoPlaying,
+							   title: "Hold for Echo Test", activeTitle: conn.echoPlaying ? "Playing" : "Recording",
+							   icon: "arrow.uturn.backward") { down in
+						if down {
+							conn.startEchoTest(item)
+						} else {
+							conn.stopEchoTest()
+						}
+					}
+					.help("Records the microphone through this mode's vocoder and plays it back on release; nothing is sent")
 					Spacer()
 					LabeledContent("Sent frames", value: "\(conn.txFrames)")
 				}
-				if conn.transmitting || conn.txFrames > 0 {
+				if conn.echoPlaying {
+					Text("Playing back the echo test")
+						.font(.callout)
+						.foregroundStyle(.secondary)
+				}
+				if conn.transmitting || conn.echoTesting || conn.txFrames > 0 {
 					LabeledContent("Mic level", value: String(format: "%.0f dBFS", conn.micLevelDBFS))
-					LabeledContent("AGC gain", value: String(format: "%+.0f dB → %.0f dBFS",
-																	conn.micGainDB, conn.micLevelDBFS + conn.micGainDB))
+					LabeledContent("Mic input level", value: conn.micInputDB.map { String(format: "%.0f dB", $0) } ?? "not adjustable")
+					if let gr = conn.micCompDB {
+						LabeledContent("Compressor", value: gr >= 0.5 ? String(format: "-%.0f dB", gr) : "—")
+					}
 					if conn.micLimiting {
-						Text("AGC limiting: input level is high")
+						Text("AGC turning the mic input level down: it is high")
 							.font(.callout)
 							.foregroundStyle(.orange)
 					}
 				}
+				Toggle("Mic HPF 200 Hz", isOn: $txHighPass)
+				Toggle("Mic cut 350 Hz (-5 dB)", isOn: $txLowMidCut)
+				Toggle("Mic compressor (3:1, above your normal speech)", isOn: $txCompressor)
+				Toggle("Mic noise suppression (Apple voice processing)", isOn: $txVoiceProcessing)
+				Toggle("Record transmissions", isOn: $recordTransmissions)
 				if let err = conn.txError {
 					Text(err)
 						.font(.callout)
@@ -134,11 +161,21 @@ struct SourceDetailView: View {
 			conn.outputHighPass = outputHighPass
 			conn.outputLowPass = outputLowPass
 			conn.outputLowMidCut = outputLowMidCut
+			conn.recordTransmissions = recordTransmissions
+			conn.txHighPass = txHighPass
+			conn.txLowMidCut = txLowMidCut
+			conn.txVoiceProcessing = txVoiceProcessing
+			conn.txCompressor = txCompressor
 		}
 		.onChange(of: outputGainDB) { conn.outputGainDB = outputGainDB }
 		.onChange(of: outputHighPass) { conn.outputHighPass = outputHighPass }
 		.onChange(of: outputLowPass) { conn.outputLowPass = outputLowPass }
 		.onChange(of: outputLowMidCut) { conn.outputLowMidCut = outputLowMidCut }
+		.onChange(of: recordTransmissions) { conn.recordTransmissions = recordTransmissions }
+		.onChange(of: txHighPass) { conn.txHighPass = txHighPass }
+		.onChange(of: txLowMidCut) { conn.txLowMidCut = txLowMidCut }
+		.onChange(of: txVoiceProcessing) { conn.txVoiceProcessing = txVoiceProcessing }
+		.onChange(of: txCompressor) { conn.txCompressor = txCompressor }
 		.navigationTitle(item.name)
 	}
 
@@ -161,11 +198,14 @@ struct SourceDetailView: View {
 struct PushToTalk: View {
 	let active: Bool
 	let enabled: Bool
+	var title = "Hold to Talk"
+	var activeTitle = "Transmitting"
+	var icon = "mic.fill"
 	let changed: (Bool) -> Void
 	@State private var pressed = false
 
 	var body: some View {
-		Label(active ? "Transmitting" : "Hold to Talk", systemImage: "mic.fill")
+		Label(active ? activeTitle : title, systemImage: icon)
 			.padding(.horizontal, 14)
 			.padding(.vertical, 8)
 			.foregroundStyle(enabled ? .white : .secondary)
