@@ -4,7 +4,7 @@ CFLAGS  += -Iinclude -Isrc -D_DEFAULT_SOURCE $(EXTRA)
 LDLIBS  += -lm
 
 LIB_SRC := src/fft.c src/analysis.c src/synthesis.c src/wav.c \
-           src/ambe2hr.c src/ambe2hr_tables.c src/tonedet.c src/fec.c src/fec_tables.c src/dstar.c src/dstar_tables.c src/dstar_enc_tables.c src/codec.c
+           src/ambe2hr.c src/ambe2hr_tables.c src/tonedet.c src/fec.c src/fec_tables.c src/dstar.c src/dstar_tables.c src/dstar_enc_tables.c src/imbe.c src/imbe_tables.c src/gsm610.c src/codec.c
 
 # AMBE+2-compatible half-rate frame (US 8,359,197, in force in the US until
 # ~2028-05-20; see docs/PATENTS.md). Off by default: build with `make HR=1`.
@@ -37,7 +37,7 @@ OBJDIR  ?= $(LIBDIR)/obj
 LIB_OBJ := $(patsubst src/%.c,$(OBJDIR)/%.o,$(LIB_SRC))
 LIB     := $(LIBDIR)/libvocals.a
 
-TESTS   := build/test_sine build/test_tones build/test_hr build/test_fec
+TESTS   := build/test_sine build/test_tones build/test_hr build/test_fec build/test_imbe build/test_gsm
 
 .PHONY: all lib test speech clean install uninstall build/vocals.pc
 
@@ -46,7 +46,7 @@ DESTDIR ?=
 VERSION := 0.12.0
 PC_REQ  := $(if $(filter 1,$(C2)),codec2,)
 
-all: $(LIB) build/vocodec build/vocompare build/rewind_cap build/hb_cap build/ysf_cap build/nxdn_cap build/dstar_cap build/vocals.pc build/example_minimal $(TESTS)
+all: $(LIB) build/vocodec build/vocompare build/rewind_cap build/hb_cap build/ysf_cap build/nxdn_cap build/p25_cap build/dstar_cap build/vocals.pc build/example_minimal $(TESTS)
 
 lib: $(LIB)
 
@@ -83,6 +83,9 @@ build/ysf_cap: tools/ysf_cap.c | build
 	$(CC) $(CFLAGS) -o $@ $<
 
 build/nxdn_cap: tools/nxdn_cap.c | build
+	$(CC) $(CFLAGS) -o $@ $<
+
+build/p25_cap: tools/p25_cap.c | build
 	$(CC) $(CFLAGS) -o $@ $<
 
 build/dstar_cap: tools/dstar_cap.c | build

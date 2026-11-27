@@ -5,6 +5,8 @@
 # Limits (mean over files; tightened as the codec improves):
 case "$MODE" in
 hr|hr72) LSD_DEF=4.5 LTAS_DEF=2.5 ;;   # 49-bit half-rate frame (72: +FEC)
+imbe|imbe144) LSD_DEF=6.0 LTAS_DEF=2.0 ;;   # 88-bit IMBE full-rate frame (144: +FEC)
+gsm) LSD_DEF=3.5 LTAS_DEF=3.5 DELAY=0 ;;   # GSM 06.10 (bit-exact; waveform codec, no delay)
 *)  LSD_DEF=4.0 LTAS_DEF=3.0 ;;   # unquantised model
 esac
 LSD_MAX=${LSD_MAX:-$LSD_DEF}     # dB, smoothed-envelope log-spectral distance
@@ -20,7 +22,7 @@ ls refs/speech/*.wav >/dev/null 2>&1 || { echo "no speech; run tools/fetch_speec
 for f in refs/speech/*.wav; do
     b=$(basename "$f")
     ./build/vocodec $VOPT "$f" "$OUT/$b"
-    printf '%-22s %s\n' "$b" "$(./build/vocompare "$f" "$OUT/$b" 161)"
+    printf '%-22s %s\n' "$b" "$(./build/vocompare "$f" "$OUT/$b" ${DELAY:-161})"
 done | tee "$OUT/report.txt"
 awk -v L="$LSD_MAX" -v T="$LTAS_MAX" -v V="$LEVEL_MAX" '
 { for (i = 2; i <= NF; i++) { split($i, kv, "="); v[kv[1]] += kv[2]; a[kv[1]] += (kv[2] < 0 ? -kv[2] : kv[2]) } n++ }

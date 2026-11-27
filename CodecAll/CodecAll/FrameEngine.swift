@@ -3,8 +3,8 @@
 //  CodecAll
 //
 //  A frame engine turns one codec's radio frames (as delivered by a Link)
-//  into vocoder frames for VoiceDecoder. Each Source subclass supplies its
-//  own engine through EngineProviding, in that engine's file.
+//  into vocoder frames for VoiceDecoder. Source picks its network's engine
+//  through EngineProviding.
 //
 
 import Foundation
@@ -65,7 +65,30 @@ extension FrameEngine {
 }
 
 protocol EngineProviding {
-	func makeEngine() -> FrameEngine
+	func makeEngine() -> FrameEngine?
+}
+
+/// The frame engine for a source's network; nil if there is none yet.
+extension Source: EngineProviding {
+	func makeEngine() -> FrameEngine? {
+		switch codecId.codec {
+		case .dmr:
+			return DMREngine(talkgroup: UInt32(clamping: talkgroup))
+		case .ysf:
+			return YSFEngine()
+		case .nxdn:
+			return NXDNEngine(source: UInt16(clamping: radioID),
+							  talkgroup: UInt16(codecId.sourceId.trimmingCharacters(in: .whitespaces)) ?? 0)
+		case .dstar:
+			return DSTAREngine()
+		case .p25:
+			return P25Engine()
+		case .echolink:
+			return EchoLinkEngine()
+		default:
+			return nil
+		}
+	}
 }
 
 /// Shared helper: bytes to bits, most significant bit first.

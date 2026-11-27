@@ -16,6 +16,7 @@ struct SourceDetailView: View {
 	@AppStorage("outputLowPass") private var outputLowPass = false
 	@AppStorage("outputLowMidCut") private var outputLowMidCut = false
 	@AppStorage("recordTransmissions") private var recordTransmissions = false
+	@AppStorage("recordReceived") private var recordReceived = false
 	@AppStorage("txHighPass") private var txHighPass = true
 	@AppStorage("txLowMidCut") private var txLowMidCut = true
 	@AppStorage("txVoiceProcessing") private var txVoiceProcessing = false
@@ -32,13 +33,16 @@ struct SourceDetailView: View {
 				TextField("Callsign", text: $item.user)
 				if item.src?.codecId.codec == .dmr {
 					SecureField("Hotspot password", text: $item.creds)
+				} else if item.src?.codecId.codec == .echolink {
+					SecureField("EchoLink password", text: $item.creds)
+					EchoLinkDirectoryStatus(callsign: item.user)
 				}
 			}
 			.disabled(conn.isActive)
 			Section("Connection") {
 				HStack {
 					StatusDot(status: conn.status)
-					Text(statusText(conn.status))
+					Text(statusText(conn))
 						.textSelection(.enabled)
 					Spacer()
 					Button(conn.isActive ? "Disconnect" : "Connect") {
@@ -116,6 +120,7 @@ struct SourceDetailView: View {
 				Toggle("HPF 180 Hz", isOn: $outputHighPass)
 				Toggle("Cut 250 Hz (-4 dB)", isOn: $outputLowMidCut)
 				Toggle("LPF 3 kHz", isOn: $outputLowPass)
+				Toggle("Record received (raw frames, from the next connect)", isOn: $recordReceived)
 				LabeledContent("Output gain") {
 					HStack {
 						Slider(value: $outputGainDB, in: 0...24, step: 1)
@@ -140,7 +145,10 @@ struct SourceDetailView: View {
 				}
 			}
 			Section("Activity") {
-				LabeledContent("Talking now", value: conn.talker.map { conn.talkerIgnored ? "\($0) (ignored)" : $0 } ?? "—")
+				LabeledContent("Talking now", value: conn.talkerDisplay.map { conn.talkerIgnored ? "\($0) (ignored)" : $0 } ?? "—")
+				if let user = conn.talkerUser, !user.place.isEmpty {
+					LabeledContent("Location", value: user.place)
+				}
 				LabeledContent("Packets", value: "\(conn.packets)")
 				LabeledContent("Radio frames", value: "\(conn.radioFrames)")
 				LabeledContent("Rejected frames", value: "\(conn.rejectedFrames)")
@@ -148,7 +156,7 @@ struct SourceDetailView: View {
 			Section("Last Heard") {
 				if !conn.lastHeard.isEmpty {
 					ForEach(conn.lastHeard) { h in
-						LabeledContent(h.who) {
+						LabeledContent(h.display) {
 							Text(h.at, style: .time)
 						}
 					}
@@ -162,6 +170,7 @@ struct SourceDetailView: View {
 			conn.outputLowPass = outputLowPass
 			conn.outputLowMidCut = outputLowMidCut
 			conn.recordTransmissions = recordTransmissions
+			conn.recordReceived = recordReceived
 			conn.txHighPass = txHighPass
 			conn.txLowMidCut = txLowMidCut
 			conn.txVoiceProcessing = txVoiceProcessing
@@ -172,6 +181,7 @@ struct SourceDetailView: View {
 		.onChange(of: outputLowPass) { conn.outputLowPass = outputLowPass }
 		.onChange(of: outputLowMidCut) { conn.outputLowMidCut = outputLowMidCut }
 		.onChange(of: recordTransmissions) { conn.recordTransmissions = recordTransmissions }
+		.onChange(of: recordReceived) { conn.recordReceived = recordReceived }
 		.onChange(of: txHighPass) { conn.txHighPass = txHighPass }
 		.onChange(of: txLowMidCut) { conn.txLowMidCut = txLowMidCut }
 		.onChange(of: txVoiceProcessing) { conn.txVoiceProcessing = txVoiceProcessing }
@@ -181,17 +191,21 @@ struct SourceDetailView: View {
 
 	private var canConnect: Bool {
 		guard !item.user.isEmpty else { return false }
-		return item.src?.codecId.codec != .dmr || !item.creds.isEmpty
+		switch item.src?.codecId.codec {
+		case .dmr, .echolink: return !item.creds.isEmpty
+		default: return true
+		}
 	}
 
-	private func statusText(_ s: SourceConnection.Status) -> String {
-		switch s {
+	private func statusText(_ conn: SourceConnection) -> String {
+		switch conn.status {
 		case .disconnected: return "Disconnected"
-		case .connecting: return "Connecting…"
+		case .connecting: return conn.progress ?? "Connecting…"
 		case .connected(let what): return what
 		case .failed(let why): return why
 		}
 	}
+
 }
 
 /// Hold to talk: calls changed(true) on press and changed(false) on release.
@@ -257,6 +271,8 @@ private struct SourceFields: View {
 		case .ysf: return "Reflector"
 		case .nxdn: return "Talkgroup"
 		case .dstar: return "Reflector"
+		case .p25: return "Reflector"
+		case .echolink: return "Station or node"
 		default: return "ID"
 		}
 	}
@@ -267,39 +283,62 @@ private struct SourceFields: View {
 					  text: $src.codecId.sourceId)
 			TextField("Host", text: $src.host)
 			TextField("Port", value: $src.port, format: .number.grouping(.never))
-			if let ds = src as? DSTARSource {
-				ModuleField(ds: ds)
-			}
-			if let dmr = src as? DMRSource {
-				TalkgroupField(dmr: dmr)
-			}
-			if let nxdn = src as? NXDNSource {
-				NXDNIDField(nxdn: nxdn)
+			switch src.codecId.codec {
+			case .dstar:
+				ModuleField(src: src)
+			case .dmr:
+				TalkgroupField(src: src)
+			case .nxdn:
+				NXDNIDField(src: src)
+			case .echolink:
+				TextField("Location", text: $src.location)
+			default:
+				EmptyView()
 			}
 		}
 	}
 }
 
 private struct TalkgroupField: View {
-	@Bindable var dmr: DMRSource
+	@Bindable var src: Source
 
 	var body: some View {
-		TextField("Talkgroup", value: $dmr.talkgroup, format: .number.grouping(.never))
+		TextField("Talkgroup", value: $src.talkgroup, format: .number.grouping(.never))
 	}
 }
 
 private struct NXDNIDField: View {
-	@Bindable var nxdn: NXDNSource
+	@Bindable var src: Source
 
 	var body: some View {
-		TextField("NXDN ID (for TX)", value: $nxdn.radioID, format: .number.grouping(.never))
+		TextField("NXDN ID (for TX)", value: $src.radioID, format: .number.grouping(.never))
 	}
 }
 
 private struct ModuleField: View {
-	@Bindable var ds: DSTARSource
+	@Bindable var src: Source
 
 	var body: some View {
-		TextField("Module", text: $ds.module)
+		TextField("Module", text: $src.module)
+	}
+}
+
+/// Whether EchoLinkPresence has this callsign logged in to the directory.
+private struct EchoLinkDirectoryStatus: View {
+	let callsign: String
+
+	var body: some View {
+		let st = EchoLinkPresence.shared.status[callsign.uppercased().trimmingCharacters(in: .whitespaces)]
+		if let error = st?.error {
+			Label(error, systemImage: "exclamationmark.triangle")
+				.foregroundStyle(.red)
+		} else if let at = st?.lastLogin {
+			Label("Directory: logged in \(at.formatted(date: .omitted, time: .shortened))",
+				  systemImage: "checkmark.circle")
+				.foregroundStyle(.secondary)
+		} else {
+			Text("Directory: not logged in")
+				.foregroundStyle(.secondary)
+		}
 	}
 }

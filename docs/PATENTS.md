@@ -96,6 +96,22 @@ have to wait or be dropped.
 The MBE/IMBE patents are expired. The format is fully specified in
 TIA-102.BABA (a purchasable standard, not reverse engineering).
 
+Implemented 2026-11-16 (src/imbe.c) from the user's TIA member copies of
+TIA-102.BABA (2003) and the half-rate annex TIA-102.BABA-1 (2009), kept in
+refs/tia/ and out of the repository as their notice requires ("not to be
+shared or posted to a web server accessible to others"). The standard's
+own IPR notice (page iii) says DVSI claimed rights in IMBE and offered
+licences; those claims rest on the MBE/IMBE patents listed above, all
+expired. src/imbe_tables.c holds the numeric tables of Annexes E-H and J,
+generated from the PDF by tools/imbe/gen_imbe_tables.py.
+
+## GSM 06.10 full rate (EchoLink)
+
+RPE-LTP was standardised by ETSI in 1990 (GSM 06.10); any patents on it
+filed in the 1980s have long expired. src/gsm610.c is written from the
+published standard (ETSI EN 300 961), the same way IMBE is from
+TIA-102.BABA.
+
 ## Codec 2 (M17)
 
 Developed to be patent-free; LGPL-2.1. Re-implementing from the published

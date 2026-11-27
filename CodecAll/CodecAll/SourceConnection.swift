@@ -24,10 +24,25 @@ final class SourceConnection {
 		let id = UUID()
 		let who: String
 		let at: Date
+		/// The talker's radio ID (DMR, NXDN) and, once looked up, its
+		/// registration.
+		var radioID: RadioID? = nil
+		var user: RadioUser? = nil
+
+		/// The description with the callsign and name in front, once known.
+		var display: String { SourceConnection.describe(who, user) }
 	}
 
 	private(set) var status = Status.disconnected
+	/// While connecting: the link's current step, if it reports one.
+	private(set) var progress: String?
 	private(set) var talker: String?
+	/// The current talker's radio ID (DMR, NXDN), and its radioid.net
+	/// registration once looked up.
+	private(set) var talkerID: RadioID?
+	private(set) var talkerUser: RadioUser?
+	/// talker with the callsign and name in front, once known.
+	var talkerDisplay: String? { talker.map { Self.describe($0, talkerUser) } }
 	private(set) var lastHeard: [Heard] = []
 	private(set) var packets = 0
 	private(set) var radioFrames = 0
@@ -60,6 +75,10 @@ final class SourceConnection {
 	/// Save each transmission's encoder input as a WAV in
 	/// the app's Documents folder.
 	var recordTransmissions = false
+	/// Save everything received while connected (raw frames and talker
+	/// changes) to "<name> <time> RX.rxc" in the app's Documents folder.
+	var recordReceived = false
+	@ObservationIgnored private var rxRecorder: ReceiveRecorder?
 	/// 3 kHz low-pass on playback.
 	var outputLowPass = false {
 		didSet { audio.lowPass = outputLowPass }
@@ -131,33 +150,39 @@ final class SourceConnection {
 		}
 		// The transport comes from the connection details.
 		let link: Link
-		if let dmr = src as? DMRSource {
+		switch src.codecId.codec {
+		case .dmr:
 			guard let id = UInt32(src.codecId.sourceId.trimmingCharacters(in: .whitespaces)), id > 0 else {
 				status = .failed("Enter a valid DMR ID")
 				return
 			}
 			if src.port == DMRPreset.bmTerminalPort {
 				link = BMTerminalLink(host: src.host, port: src.port, id: id, password: item.creds,
-									  talkgroup: UInt32(clamping: dmr.talkgroup))
+									  talkgroup: UInt32(clamping: src.talkgroup))
 			} else {
 				link = DMRLink(host: src.host, port: src.port, id: id, password: item.creds,
-							   callsign: item.user, talkgroup: UInt32(clamping: dmr.talkgroup))
+							   callsign: item.user, talkgroup: UInt32(clamping: src.talkgroup))
 			}
-		} else if let ds = src as? DSTARSource {
-			guard let module = ds.module.uppercased().first, module.isLetter else {
+		case .dstar:
+			guard let module = src.module.uppercased().first, module.isLetter else {
 				status = .failed("Enter a module letter (A-Z)")
 				return
 			}
 			link = DStarLink(host: src.host, port: src.port, callsign: item.user,
 							 reflector: src.codecId.sourceId.trimmingCharacters(in: .whitespaces), module: module)
-		} else if let nx = src as? NXDNSource {
+		case .nxdn:
 			guard let tg = UInt16(src.codecId.sourceId.trimmingCharacters(in: .whitespaces)) else {
 				status = .failed("Enter a valid NXDN talkgroup (1-65535)")
 				return
 			}
 			link = NXDNLink(host: src.host, port: src.port, callsign: item.user, talkgroup: tg,
-							source: UInt16(clamping: nx.radioID))
-		} else {
+							source: UInt16(clamping: src.radioID))
+		case .p25:
+			link = P25Link(host: src.host, port: src.port, callsign: item.user)
+		case .echolink:
+			link = EchoLinkLink(account: EchoLinkAccount(item)!,
+								destination: src.codecId.sourceId)
+		default:
 			link = YSFLink(host: src.host, port: src.port, callsign: item.user)
 		}
 		self.engine = engine
@@ -171,8 +196,13 @@ final class SourceConnection {
 		decodedFrames = 0
 		concealedFrames = 0
 		talker = nil
+		talkerID = nil
 		status = .connecting
+		progress = nil
 		connLog.info("\(item.name): connecting to \(src.host):\(src.port) as \(item.user)")
+		if recordReceived {
+			rxRecorder = ReceiveRecorder(name: item.name, mode: engine.vocoderMode)
+		}
 		audio.start()
 		link.start()
 	}
@@ -186,6 +216,7 @@ final class SourceConnection {
 		link = nil
 		stopAudio()
 		talker = nil
+		talkerID = nil
 		status = .disconnected
 	}
 
@@ -203,6 +234,24 @@ final class SourceConnection {
 
 	/// Talker text from the links: "CALL", "CALL via GATEWAY" (YSF) or
 	/// "ID n → TG m" (DMR).
+	/// "W5GGW Gregg · ID 3219103 → TG 313136".
+	static func describe(_ who: String, _ user: RadioUser?) -> String {
+		guard let user else { return who }
+		return "\(user.callsign)\(user.name.isEmpty ? "" : " " + user.name) · \(who)"
+	}
+
+	private func lookUp(_ rid: RadioID) {
+		RadioIDDirectory.shared.lookup(rid) { [weak self] user in
+			guard let self, let user else { return }
+			if talkerID == rid {
+				talkerUser = user
+			}
+			for i in lastHeard.indices where lastHeard[i].radioID == rid && lastHeard[i].user == nil {
+				lastHeard[i].user = user
+			}
+		}
+	}
+
 	private func isIgnoredTalker(_ who: String) -> Bool {
 		if who.hasPrefix("ID "), let id = Int64(who.dropFirst(3).prefix { $0.isNumber }) {
 			return isIgnored(dmrid: id)
@@ -290,7 +339,7 @@ final class SourceConnection {
 	/// vocoder with no reflector in the way.
 	func startEchoTest(_ item: CodecSource) {
 		guard !transmitting, mic == nil, let src = item.src,
-			  let mode = (src as? EngineProviding)?.makeEngine().vocoderMode,
+			  let mode = (src as? EngineProviding)?.makeEngine()?.vocoderMode,
 			  let encoder = VoiceEncoder(mode: mode), let decoder = VoiceDecoder(mode: mode) else { return }
 		let mic = makeMic(item, frameSamples: encoder.frameSamples, label: "ECHO")
 		self.mic = mic
@@ -373,6 +422,8 @@ final class SourceConnection {
 	}
 
 	private func stopAudio() {
+		rxRecorder?.close()
+		rxRecorder = nil
 		audio.stop()
 		engine = nil
 		decoder = nil
@@ -403,16 +454,23 @@ final class SourceConnection {
 		case .linked(let what):
 			connLog.info("linked: \(what)")
 			status = .connected(what)
+		case .progress(let what):
+			connLog.info("connecting: \(what)")
+			progress = what
 		case .failed(let why):
 			connLog.warning("connection failed: \(why)")
 			stopTransmit()
 			link = nil
 			stopAudio()
 			talker = nil
+			talkerID = nil
 			status = .failed(why)
-		case .talker(let who):
+		case .talker(let who, let radioID):
 			connLog.fine(who.map { "talker: \($0)" } ?? "talker ended")
+			rxRecorder?.talker(who)
 			talker = who
+			talkerID = who == nil ? nil : radioID
+			talkerUser = radioID.flatMap(RadioIDDirectory.shared.cached)
 			talkerIgnored = who.map(isIgnoredTalker) ?? false
 			if talkerIgnored, let until = echoUntil, Date.now < until {
 				connLog.info("playing our own transmission back (echo/parrot)")
@@ -420,15 +478,19 @@ final class SourceConnection {
 				echoUntil = nil
 			}
 			if let who {
-				lastHeard.insert(Heard(who: who, at: .now), at: 0)
+				lastHeard.insert(Heard(who: who, at: .now, radioID: radioID, user: talkerUser), at: 0)
 				if lastHeard.count > 20 {
 					lastHeard.removeLast()
+				}
+				if let radioID {
+					lookUp(radioID)
 				}
 			}
 		case .packet:
 			packets += 1
 		case .frame(let frame, let info):
 			radioFrames += 1
+			rxRecorder?.frame(frame, info: info)
 			if talkerIgnored {
 				ignoredFrames += 1
 				return
@@ -481,5 +543,49 @@ final class ConnectionStore {
 	/// Disconnects and forgets a source that is being deleted.
 	func remove(_ item: CodecSource) {
 		connections.removeValue(forKey: ObjectIdentifier(item))?.disconnect()
+	}
+}
+
+/// Receive capture for offline analysis. File: "RXC1" + mode name (NUL-terminated, e.g. "gsm", "imbe"), then
+/// records of uint64 microseconds since connect and uint16 length (both
+/// little-endian), a type byte, and the body:
+///   type 0  frame: info byte + the link's raw frame (for EchoLink the RTP
+///           payload, 4 GSM frames of 33 bytes; for P25 the whole record)
+///   type 1  talker: UTF-8 description, empty when the transmission ended
+final class ReceiveRecorder {
+	private let file: FileHandle
+	private let start = Date.now
+	let url: URL
+
+	init?(name: String, mode: String) {
+		guard let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return nil }
+		let stamp = Date.now.formatted(.iso8601.year().month().day().dateSeparator(.dash)
+			.time(includingFractionalSeconds: false).timeSeparator(.omitted))
+		url = docs.appendingPathComponent("\(name) \(stamp) RX.rxc")
+		guard FileManager.default.createFile(atPath: url.path, contents: Data(Array("RXC1".utf8) + Array(mode.utf8) + [0])),
+			  let h = try? FileHandle(forWritingTo: url) else {
+			connLog.warning("could not create \(url.lastPathComponent)")
+			return nil
+		}
+		h.seekToEndOfFile()
+		file = h
+		connLog.info("recording received traffic to \(url.lastPathComponent)")
+	}
+
+	func frame(_ bytes: [UInt8], info: UInt8) { write(0, [info] + bytes) }
+	func talker(_ who: String?) { write(1, Array((who ?? "").utf8)) }
+
+	func close() {
+		try? file.close()
+		connLog.info("recorded \(url.lastPathComponent)")
+	}
+
+	private func write(_ type: UInt8, _ body: [UInt8]) {
+		let us = UInt64(max(0, Date.now.timeIntervalSince(start)) * 1e6)
+		let n = UInt16(min(body.count + 1, Int(UInt16.max)))
+		var rec = (0..<8).map { UInt8(truncatingIfNeeded: us >> (8 * $0)) }
+		rec += [UInt8(n & 0xFF), UInt8(n >> 8), type]
+		rec += body.prefix(Int(n) - 1)
+		file.write(Data(rec))
 	}
 }

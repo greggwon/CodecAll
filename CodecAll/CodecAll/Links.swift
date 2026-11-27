@@ -38,8 +38,12 @@ enum LinkEvent {
 	/// Session is up (the far end answered).
 	case linked(String)
 	case failed(String)
-	/// A transmission started (talker description) or ended (nil).
-	case talker(String?)
+	/// Still connecting: what the link is doing or waiting for.
+	case progress(String)
+	/// A transmission started (talker description) or ended (nil); the
+	/// talker's numeric radio ID when the network uses them, for the
+	/// callsign lookup.
+	case talker(String?, radioID: RadioID? = nil)
 	/// One packet received (any kind).
 	case packet
 	/// One raw radio frame for the codec's FrameEngine; info carries
@@ -258,13 +262,75 @@ final class NXDNLink: UDPLink, Link {
 			let src = Int(b[5]) << 8 | Int(b[6])
 			if source != src {
 				source = src
-				onEvent(.talker("NXDN ID \(src)"))
+				onEvent(.talker("NXDN ID \(src)", radioID: RadioID(network: .nxdn, id: src)))
 			}
 			onEvent(.frame(Array(b[10..<43]), info: b[9]))
 			if b[9] & 0x08 != 0 {
 				source = nil
 				onEvent(.talker(nil))
 			}
+		}
+	}
+}
+
+// MARK: - P25
+
+/// P25 reflector (MMDVM P25Reflector, UDP 41000):
+///   client -> reflector  0xF0 + callsign(10)  poll, every 5 s
+///                        0xF1 + callsign(10)  unlink
+///   reflector -> client  the poll echoed; voice records, one IMBE frame
+///   each: LDU1 0x62 (22 bytes), 0x63 (14), 0x64-0x69 (17), 0x6A (16);
+///   LDU2 0x6B-0x73 the same sizes; terminator 0x80 (17). 0x65 carries
+///   the talkgroup and 0x66 the source ID (3 bytes from offset 1).
+///   Found by a receive-only probe of KCW reflector 31313 as W5GGW.
+final class P25Link: UDPLink, Link {
+	private let call: [UInt8]
+	private var linked = false
+	private var source: Int?
+	private var talkgroup = 0
+
+	init(host: String, port: Int, callsign: String) {
+		let c = Array(callsign.uppercased().utf8.prefix(10))
+		call = c + Array(repeating: 0x20, count: 10 - c.count)
+		super.init(host: host, port: port)
+	}
+
+	override func didStart() { send(Data([0xF0] + call)) }
+	override func tick() { send(Data([0xF0] + call)) }
+	override func willStop() { send(Data([0xF1] + call)) }
+
+	private static func id24(_ b: [UInt8]) -> Int {
+		Int(b[1]) << 16 | Int(b[2]) << 8 | Int(b[3])
+	}
+
+	override func received(_ b: [UInt8]) {
+		guard let type = b.first else { return }
+		switch type {
+		case 0xF0:
+			if !linked {
+				linked = true
+				onEvent(.linked("Linked to reflector"))
+			}
+		case 0x80:
+			if source != nil {
+				source = nil
+				onEvent(.talker(nil))
+			}
+		case 0x62...0x73:
+			if type == 0x65, b.count >= 4 {
+				talkgroup = Self.id24(b)
+			} else if type == 0x66, b.count >= 4 {
+				let src = Self.id24(b)
+				if source != src {
+					source = src
+					// P25 radio IDs are DMR IDs (one radioid.net registration
+					// covers both).
+					onEvent(.talker("P25 ID \(src) → TG \(talkgroup)", radioID: RadioID(network: .dmr, id: Int(src))))
+				}
+			}
+			onEvent(.frame(b, info: type))
+		default:
+			break
 		}
 	}
 }
@@ -660,7 +726,7 @@ final class DMRLink: UDPLink, Link {
 			if dataType == 1, stream != self.stream {           // voice LC header
 				self.stream = stream
 				linkLog.fine("\(peer): call from \(src) to \(dst), stream \(String(stream, radix: 16))")
-				onEvent(.talker("ID \(src) → \(flags & 0x40 != 0 ? "" : "TG ")\(dst)"))
+				onEvent(.talker("ID \(src) → \(flags & 0x40 != 0 ? "" : "TG ")\(dst)", radioID: RadioID(network: .dmr, id: Int(src))))
 			} else if dataType == 2 {                           // terminator
 				self.stream = 0
 				onEvent(.talker(nil))
@@ -786,7 +852,7 @@ final class BMTerminalLink: UDPLink, Link {
 			let src = UInt32(data[6]) << 16 | UInt32(data[7]) << 8 | UInt32(data[8])
 			let group = data[0] & 0x3F == 0
 			linkLog.fine("\(peer): call from \(src) to \(dst)")
-			onEvent(.talker("ID \(src) → \(group ? "TG " : "")\(dst)"))
+			onEvent(.talker("ID \(src) → \(group ? "TG " : "")\(dst)", radioID: RadioID(network: .dmr, id: Int(src))))
 		case Self.voiceTerminator:
 			if inCall {
 				inCall = false

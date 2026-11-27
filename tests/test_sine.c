@@ -2,13 +2,15 @@
  * test_sine.c - core spectral test: pure tones 100..3000 Hz must survive
  * analysis + synthesis with the same frequency, level and spectral purity.
  *
- * Usage: test_sine [-v] [-m hr]
+ * Usage: test_sine [-v] [-m hr|imbe]
  *   -m hr   route parameters through the 49-bit half-rate frame
+ *   -m imbe route parameters through the 88-bit IMBE full-rate frame
  *           (needs a build with HR=1)
  */
 #include "voc.h"
 #include "fft.h"
 #include "ambe2hr.h"
+#include "imbe.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -31,7 +33,8 @@ typedef struct {
     double peak_hz, level_db, purity_db;
 } tone_result;
 
-static int g_hr;
+static int g_hr, g_imbe;
+static voc_imbe_state g_im[2];
 
 /* Optional quantisation stage: params -> bits -> params. */
 static void quantise(void *st, voc_params *p)
@@ -44,6 +47,11 @@ static void quantise(void *st, voc_params *p)
         voc_hr_decode(&s[1], bits, p);
     }
 #endif
+    if (g_imbe) {
+        uint8_t bits[VOC_IMBE_BITS];
+        voc_imbe_encode(&g_im[0], p, bits);
+        voc_imbe_decode(&g_im[1], bits, p);
+    }
     (void)st;
     (void)p;
 }
@@ -102,6 +110,8 @@ static int run_tone(double f, voc_fft *fft, int verbose)
     voc_hr_init(&hr[0]);
     voc_hr_init(&hr[1]);
 #endif
+    voc_imbe_init(&g_im[0]);
+    voc_imbe_init(&g_im[1]);
     for (n = 0; n < nsamp; n++)
         in[n] = (int16_t)lrint(AMP * sin(2 * M_PI * f * n / VOC_FS));
     for (i = 0; i < nfr; i++) {
@@ -148,6 +158,8 @@ int main(int argc, char **argv)
             verbose++;
         if (!strcmp(argv[i], "-m") && i + 1 < argc && !strcmp(argv[i + 1], "hr"))
             g_hr = 1;
+        if (!strcmp(argv[i], "-m") && i + 1 < argc && !strcmp(argv[i + 1], "imbe"))
+            g_imbe = 1;
     }
 #ifndef VOC_ENABLE_AMBE2_HR
     if (g_hr) {
@@ -157,7 +169,7 @@ int main(int argc, char **argv)
 #endif
 
     printf("test_sine: pure tones through analysis+%ssynthesis\n",
-           g_hr ? "49-bit half-rate frame+" : "");
+           g_hr ? "49-bit half-rate frame+" : g_imbe ? "88-bit IMBE frame+" : "");
     for (f = 100; f <= 3000; f += 50) {
         pass += run_tone(f, fft, verbose);
         total++;

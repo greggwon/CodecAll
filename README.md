@@ -17,6 +17,8 @@ networks; it is the test platform.
 | YSF (DN) | AMBE+2 half-rate | `hr` | yes | yes | YSF reflectors | RX and TX |
 | NXDN | AMBE+2 half-rate | `hr` | yes | yes | NXDN reflectors | RX; TX frames match captured traffic byte for byte |
 | D-STAR | AMBE 2400 bps, 72-bit with FEC | `dstar` | yes | yes | DExtra (XRF/XLX), DPlus (REF) | RX and TX, including the REF echo |
+| P25 Phase 1 | IMBE full-rate, 88-bit (144-bit with FEC) | `imbe`, `imbe144` | yes | yes | P25 reflectors | RX (Kansas City Wide 31313) |
+| EchoLink | GSM 06.10 full rate, 33-byte RTP frame | `gsm` | yes | yes | EchoLink directory + station RTP/RTCP | codec bit-exact with the ETSI test sequences; CodecAll link built, first live test pending |
 | M17 | Codec 2 3200 / 1600 (via libcodec2) | `c2-3200`, `c2-1600` | codec only | codec only | — | — |
 
 - **AMBE+2 half-rate** (DMR, YSF, NXDN) is written from the tables and
@@ -31,8 +33,9 @@ networks; it is the test platform.
 - **The encoder** handles real microphones. It has a noise gate, and a
   level gate (added 2026-11-13) that codes quiet room noise as unvoiced, so
   fan or appliance tones no longer come out as crackle between words.
-- **Not yet:** IMBE full-rate (P25 Phase 1, YSF VW), and an M17 network
-  link. Transcoding between the MBE modes re-quantises the model
+- **IMBE full-rate** (P25 Phase 1) is written from TIA-102.BABA and
+  decodes live P25 reflector traffic clearly. P25 TX and YSF VW are next.
+- **Not yet:** an M17 network link. Transcoding between the MBE modes re-quantises the model
   parameters directly, with no decode/re-encode loss.
 
 ### Patents
@@ -58,7 +61,8 @@ Other options: `C2=1` (Codec 2, needs `brew install codec2`), `FAST=1`
 ## CodecAll
 
 Open `CodecAll/CodecAll.xcodeproj` in Xcode; the build compiles the library
-with `HR=1`. Add a source from the + menu, which has presets:
+with `HR=1`. It runs on macOS 15 or later, and Release builds are universal
+(Apple silicon and Intel). Add a source from the + menu, which has presets:
 
 - **DMR:** BrandMeister TG 313136 (Kansas City Wide), TGIF, XLX458
   TG 4001. BrandMeister needs your DMR ID and SelfCare hotspot security

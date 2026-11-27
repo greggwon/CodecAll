@@ -26,10 +26,6 @@
 
 import Foundation
 
-extension YSFSource: EngineProviding {
-	func makeEngine() -> FrameEngine { YSFEngine() }
-}
-
 final class YSFEngine: FrameEngine {
 	let vocoderMode = "hr"
 	private(set) var rejectedFrames = 0

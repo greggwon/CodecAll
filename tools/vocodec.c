@@ -258,7 +258,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "usage: %s [-m mode] in.wav out.wav | -t in.wav\n"
                 "       %s -e mode in.wav out.bit | -d mode in.bit out.wav\n"
                 "       %s -x inmode outmode in.bit out.bit\n"
-                "modes: model hr hr72 c2-3200 c2-1600\n", argv[0], argv[0], argv[0]);
+                "modes: model hr hr72 c2-3200 c2-1600 dstar imbe imbe144 gsm\n", argv[0], argv[0], argv[0]);
         return 2;
     }
     enc = voc_enc_new(mode);

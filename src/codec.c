@@ -6,6 +6,8 @@
 #include "ambe2hr.h"
 #include "tonedet.h"
 #include "dstar.h"
+#include "imbe.h"
+#include "gsm610.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -19,8 +21,14 @@
  * total. */
 #define HR72_MAX_CORRECTED 5
 
+/* IMBE frame repeat (TIA-102.BABA Section 7.7, with the error rate
+ * estimate taken as zero): c0 had 2 or more errors and 10 or more bits
+ * were corrected in all. */
+#define IMBE_REPEAT_E0 2
+#define IMBE_REPEAT_ET 10
+
 static const char *const mode_names[VOC_MODE_COUNT] = {
-    "model", "hr", "hr72", "c2-3200", "c2-1600", "dstar",
+    "model", "hr", "hr72", "c2-3200", "c2-1600", "dstar", "imbe", "imbe144", "gsm",
 };
 
 struct voc_enc {
@@ -28,6 +36,8 @@ struct voc_enc {
     voc_analyzer *an;
     voc_params    last;         /* VOC_MODE_MODEL pass-through */
     voc_dstar_enc ds;
+    voc_imbe_state imbe;
+    voc_gsm_enc   gsm;
 #ifdef VOC_ENABLE_AMBE2_HR
     voc_hr_state  hr;
     voc_tonedet   td;
@@ -42,6 +52,8 @@ struct voc_dec {
     voc_synth    *sy;
     voc_enc      *link;
     voc_dstar_state ds;
+    voc_imbe_state imbe;
+    voc_gsm_dec   gsm;
 #ifdef VOC_ENABLE_AMBE2_HR
     voc_hr_state  hr;
 #endif
@@ -69,6 +81,9 @@ static int mode_built(voc_mode m)
     switch (m) {
     case VOC_MODE_MODEL:
     case VOC_MODE_DSTAR:
+    case VOC_MODE_IMBE:
+    case VOC_MODE_IMBE144:
+    case VOC_MODE_GSM:
         return 1;
     case VOC_MODE_HR49:
     case VOC_MODE_HR72:
@@ -136,6 +151,14 @@ voc_enc *voc_enc_new(voc_mode m)
         e->an = voc_analyzer_new();
         voc_dstar_enc_init(&e->ds);
         break;
+    case VOC_MODE_IMBE:
+    case VOC_MODE_IMBE144:
+        e->an = voc_analyzer_new();
+        voc_imbe_init(&e->imbe);
+        break;
+    case VOC_MODE_GSM:
+        voc_gsm_enc_init(&e->gsm);
+        break;
     default:
 #ifdef VOC_ENABLE_CODEC2
         e->c2 = c2_open(m);
@@ -166,6 +189,14 @@ voc_dec *voc_dec_new(voc_mode m)
     case VOC_MODE_DSTAR:
         d->sy = voc_synth_new(1);
         voc_dstar_init(&d->ds);
+        break;
+    case VOC_MODE_IMBE:
+    case VOC_MODE_IMBE144:
+        d->sy = voc_synth_new(1);
+        voc_imbe_init(&d->imbe);
+        break;
+    case VOC_MODE_GSM:
+        voc_gsm_dec_init(&d->gsm);
         break;
     default:
 #ifdef VOC_ENABLE_CODEC2
@@ -213,6 +244,9 @@ static int frame_bits(voc_mode m)
     case VOC_MODE_C2_3200:
     case VOC_MODE_C2_1600: return 64;
     case VOC_MODE_DSTAR: return DS_FRAME_BITS;
+    case VOC_MODE_IMBE: return VOC_IMBE_BITS;
+    case VOC_MODE_IMBE144: return VOC_IMBE_CH_BITS;
+    case VOC_MODE_GSM: return VOC_GSM_BITS;
     default: return 0;
     }
 }
@@ -256,6 +290,17 @@ void voc_encode(voc_enc *e, const int16_t *pcm, uint8_t *bits)
         voc_analyze(e->an, pcm, &p);
         voc_dstar_encode(&e->ds, &p, v);
         voc_dstar_pack(v, bits);
+        break;
+    }
+    case VOC_MODE_IMBE:
+    case VOC_MODE_IMBE144:
+        voc_analyze(e->an, pcm, &p);
+        voc_encode_params(e, &p, bits);
+        break;
+    case VOC_MODE_GSM: {
+        int16_t par[VOC_GSM_PARAMS];
+        voc_gsm_encode(&e->gsm, pcm, par);
+        voc_gsm_pack(par, bits);
         break;
     }
 #ifdef VOC_ENABLE_CODEC2
@@ -324,6 +369,20 @@ int voc_decode(voc_dec *d, const uint8_t *bits, int16_t *pcm)
         voc_synthesize(d->sy, &p, pcm);
         break;
     }
+    case VOC_MODE_IMBE:
+    case VOC_MODE_IMBE144:
+        ret = voc_decode_params(d, bits, &p);
+        voc_synthesize(d->sy, &p, pcm);
+        break;
+    case VOC_MODE_GSM: {
+        int16_t par[VOC_GSM_PARAMS];
+        if (voc_gsm_unpack(bits, par) < 0) {
+            voc_gsm_conceal(&d->gsm, pcm);
+            ret = -1;
+        } else
+            voc_gsm_decode(&d->gsm, par, pcm);
+        break;
+    }
 #ifdef VOC_ENABLE_CODEC2
     case VOC_MODE_C2_3200:
     case VOC_MODE_C2_1600: {
@@ -355,6 +414,14 @@ void voc_decode_erasure(voc_dec *d, int16_t *pcm)
         voc_dstar_conceal(&d->ds, &p);
         voc_synthesize(d->sy, &p, pcm);
         return;
+    case VOC_MODE_IMBE:
+    case VOC_MODE_IMBE144:
+        voc_imbe_conceal(&d->imbe, &p);
+        voc_synthesize(d->sy, &p, pcm);
+        return;
+    case VOC_MODE_GSM:
+        voc_gsm_conceal(&d->gsm, pcm);
+        return;
     default:
         /* Modes without concealment of their own: silence. */
         memset(pcm, 0, sizeof(int16_t) * frame_samples(d->mode));
@@ -367,6 +434,17 @@ int voc_decode_params(voc_dec *d, const uint8_t *bits, void *params)
 {
     voc_params *p = params;
     switch (d->mode) {
+    case VOC_MODE_IMBE:
+        return voc_imbe_decode(&d->imbe, bits, p);
+    case VOC_MODE_IMBE144: {
+        uint8_t u[VOC_IMBE_BITS];
+        int e0, et = voc_imbe_fec_decode(bits, u, &e0);
+        if (e0 >= IMBE_REPEAT_E0 && et >= IMBE_REPEAT_ET) {
+            voc_imbe_conceal(&d->imbe, p);
+            return -1;
+        }
+        return voc_imbe_decode(&d->imbe, u, p) < 0 ? -1 : 0;
+    }
 #ifdef VOC_ENABLE_AMBE2_HR
     case VOC_MODE_HR49: {
         int r = voc_hr_decode(&d->hr, bits, p);
@@ -394,6 +472,15 @@ int voc_encode_params(voc_enc *e, const void *params, uint8_t *bits)
 {
     const voc_params *p = params;
     switch (e->mode) {
+    case VOC_MODE_IMBE:
+        voc_imbe_encode(&e->imbe, p, bits);
+        return 0;
+    case VOC_MODE_IMBE144: {
+        uint8_t u[VOC_IMBE_BITS];
+        voc_imbe_encode(&e->imbe, p, u);
+        voc_imbe_fec_encode(u, bits);
+        return 0;
+    }
 #ifdef VOC_ENABLE_AMBE2_HR
     case VOC_MODE_HR49:
         voc_hr_encode(&e->hr, p, bits);

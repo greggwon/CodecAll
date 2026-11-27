@@ -4,7 +4,7 @@
  * packet it receives, for checking the 72-bit channel frame against real
  * traffic (docs/ROADMAP.md). It never transmits voice.
  *
- *   rewind_cap [-c conf] [-t seconds] [-o out.rwd] [-l] TALKGROUP
+ *   rewind_cap [-c conf] [-t seconds] [-o out.rwd] [-l] [-T] TALKGROUP
  *
  * conf (default ~/.config/vocals/brandmeister.conf), outside the repo:
  *   id=<your DMR ID>
@@ -12,6 +12,10 @@
  *   host=3104.master.brandmeister.network
  * -l asks for "linear" frames (49-bit AMBE without FEC) instead of the
  * channel frames.
+ * -T uses the Open DMR Terminal service (0x21, UDP 54006), which BrandMeister
+ * still serves (the Simple External Application port is refused): no
+ * configuration step, keep-alives every 5 s, voice header (LC) 0x0911,
+ * audio 0x0920 (three 9-byte channel frames), terminator 0x0912.
  *
  * Protocol per BrandMeister's go-brandmeister/rewind package: UDP, 18-byte
  * little-endian header (sign "REWIND01", type, flags, sequence, length);
@@ -51,6 +55,9 @@
 #define T_FAILURE      0x0929
 
 #define SVC_SIMPLE_APP 0x20
+#define SVC_TERMINAL   0x21
+#define T_VOICEHDR     0x0911
+#define T_VOICEEND     0x0912
 #define OPT_SUPERHDR   1
 #define OPT_LINEAR     2
 #define GROUP_VOICE    7
@@ -61,6 +68,7 @@
 
 static int g_sock;
 static uint32_t g_seq;
+static int g_terminal;     /* -T: Open DMR Terminal */
 static volatile sig_atomic_t g_stop;
 
 static void put16(uint8_t *p, uint16_t v) { p[0] = v; p[1] = v >> 8; }
@@ -93,7 +101,7 @@ static void send_keepalive(uint32_t id)
     uint8_t v[4 + 1 + 96];
     memset(v, 0, sizeof(v));
     put32(v, id);
-    v[4] = SVC_SIMPLE_APP;
+    v[4] = g_terminal ? SVC_TERMINAL : SVC_SIMPLE_APP;
     snprintf((char *)v + 5, 96, "vocals rewind_cap (receive only)");
     send_pkt(T_KEEPALIVE, v, sizeof(v));
 }
@@ -168,11 +176,13 @@ int main(int argc, char **argv)
             snprintf(outpath, sizeof(outpath), "%s", argv[++i]);
         else if (!strcmp(argv[i], "-l"))
             opts |= OPT_LINEAR;
+        else if (!strcmp(argv[i], "-T"))
+            g_terminal = 1;
         else
             break;
     }
     if (i != argc - 1) {
-        fprintf(stderr, "usage: rewind_cap [-c conf] [-t sec] [-o out.rwd] [-l] TALKGROUP\n");
+        fprintf(stderr, "usage: rewind_cap [-c conf] [-t sec] [-o out.rwd] [-l] [-T] TALKGROUP\n");
         return 2;
     }
     tg = (uint32_t)strtoul(argv[i], NULL, 10);
@@ -200,7 +210,7 @@ int main(int argc, char **argv)
     memset(&hints, 0, sizeof(hints));
     hints.ai_family = AF_INET;
     hints.ai_socktype = SOCK_DGRAM;
-    if (getaddrinfo(host, RW_PORT, &hints, &ai)) {
+    if (getaddrinfo(host, g_terminal ? "54006" : RW_PORT, &hints, &ai)) {
         fprintf(stderr, "cannot resolve %s\n", host);
         return 1;
     }
@@ -229,7 +239,7 @@ int main(int argc, char **argv)
         double t = now_s();
 
         if (t - last_ka >= 5.0) {
-            if (authed)
+            if (authed && !g_terminal)
                 send_config(opts);
             else
                 send_keepalive(id);
@@ -272,8 +282,30 @@ int main(int argc, char **argv)
             break;
         }
         case T_KEEPALIVE:
-            if (!authed)
+            if (!authed && g_terminal) {
+                authed = 1;
+                send_subscribe(tg);
+            } else if (!authed)
                 send_config(opts);
+            break;
+        case T_SUBSCRIBE:
+            if (g_terminal && counts[6]++ == 0)
+                fprintf(stderr, "rewind_cap: authenticated, subscribed to TG %u\n", tg);
+            break;
+        case T_VOICEHDR:
+            /* LC: FLCO, FID, options, destination(3), source(3), CRC(3);
+             * repeated 2-3 times per call. */
+            if (n >= RW_HDR + 9 && !counts[7]) {
+                const uint8_t *s = b + RW_HDR;
+                counts[1]++;
+                counts[7] = 1;
+                fprintf(stderr, "  [%7.1f s] call from %u to %u\n", t - t0,
+                        (unsigned)s[6] << 16 | s[7] << 8 | s[8],
+                        (unsigned)s[3] << 16 | s[4] << 8 | s[5]);
+            }
+            break;
+        case T_VOICEEND:
+            counts[7] = 0;
             break;
         case T_CONFIG:
             if (!authed) {

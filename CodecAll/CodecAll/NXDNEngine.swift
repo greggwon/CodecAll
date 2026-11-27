@@ -18,13 +18,6 @@
 //
 import Foundation
 
-extension NXDNSource: EngineProviding {
-	func makeEngine() -> FrameEngine {
-		NXDNEngine(source: UInt16(clamping: radioID),
-				   talkgroup: UInt16(codecId.sourceId.trimmingCharacters(in: .whitespaces)) ?? 0)
-	}
-}
-
 final class NXDNEngine: FrameEngine {
 	let vocoderMode = "hr"
 	private(set) var rejectedFrames = 0

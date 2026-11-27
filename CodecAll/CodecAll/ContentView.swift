@@ -13,6 +13,8 @@ struct ContentView: View {
 	@Environment(ConnectionStore.self) private var connections
     @Query(sort: \CodecSource.timestamp) private var items: [CodecSource]
     @State private var selection: CodecSource?
+	/// EchoLink shortcuts registered with EchoLinkPresence.
+	@State private var echoLinkRegistered: Set<ObjectIdentifier> = []
 
 	var body: some View {
 		NavigationSplitView {
@@ -43,7 +45,17 @@ struct ContentView: View {
 								Button(p.title) { addItem(CodecSource(p.makeSource())) }
 							}
 						}
-						Button("Add NXDN Source") { addItem(CodecSource(NXDNSource(31313))) }
+						Button("Add NXDN Source") { addItem(CodecSource(Source.nxdn(31313))) }
+						Button("Add P25 Source (Kansas City Wide)") { addItem(CodecSource(Source.p25(31313))) }
+						Menu("Add EchoLink Source") {
+							Button("*ECHOTEST* (node 9999, test server: echoes you back)") {
+								addItem(CodecSource(Source.echolink("*ECHOTEST*")))
+							}
+							Button("W0FH-L") { addItem(CodecSource(Source.echolink("W0FH-L"))) }
+						}
+						Button("Add Broadcastify (web player)") {
+							addItem(CodecSource(Source.broadcastify()))
+						}
 						Menu("Add D-STAR Source") {
 							ForEach(DSTARPreset.all) { p in
 								Button(p.title) { addItem(CodecSource(p.makeSource())) }
@@ -54,8 +66,19 @@ struct ContentView: View {
 					}
 				}
 			}
+			.task(id: echoLinkShortcuts) {
+				// Settle first, so editing a password does not log in on
+				// every keystroke.
+				try? await Task.sleep(for: .seconds(2))
+				guard !Task.isCancelled else { return }
+				syncEchoLink()
+			}
 		} detail: {
-			if let selection {
+			if let selection, selection.src?.codecId.codec == .bcastify {
+				// A fresh page per source, so leaving one stops its player.
+				BroadcastifyView(item: selection)
+					.id(ObjectIdentifier(selection))
+			} else if let selection {
 				TabView {
 					SourceDetailView(item: selection)
 						.tabItem() {
@@ -79,8 +102,35 @@ struct ContentView: View {
 		case .ysf: return "dot.radiowaves.up.forward"
 		case .nxdn: return "dot.radiowaves.forward"
 		case .dstar: return "star.circle"
+		case .p25: return "antenna.radiowaves.left.and.right"
+		case .echolink: return "globe"
+		case .bcastify: return "speaker.wave.2"
 		default: return "questionmark.circle"
 		}
+	}
+
+	private struct EchoLinkShortcut: Equatable {
+		let id: ObjectIdentifier
+		let account: EchoLinkAccount
+	}
+
+	private var echoLinkShortcuts: [EchoLinkShortcut] {
+		items.compactMap { item in
+			EchoLinkAccount(item).map { EchoLinkShortcut(id: ObjectIdentifier(item), account: $0) }
+		}
+	}
+
+	/// While any EchoLink shortcut exists, its account stays logged in to
+	/// the directory, so stations accept connections from it.
+	private func syncEchoLink() {
+		let now = echoLinkShortcuts
+		for s in now {
+			EchoLinkPresence.shared.register(s.id, s.account)
+		}
+		for gone in echoLinkRegistered.subtracting(now.map(\.id)) {
+			EchoLinkPresence.shared.unregister(gone)
+		}
+		echoLinkRegistered = Set(now.map(\.id))
 	}
 
     private func addItem(_ newItem: CodecSource) {
@@ -106,7 +156,7 @@ struct ContentView: View {
 #Preview {
     ContentView()
 		.environment(ConnectionStore())
-		.modelContainer(for: [CodecID.self, Source.self, DMRSource.self, YSFSource.self, NXDNSource.self, DSTARSource.self, CodecSource.self], inMemory: true)
+		.modelContainer(for: [CodecID.self, Source.self, CodecSource.self], inMemory: true)
 }
 
 /// YSF reflectors offered in the Add menu (host list: pistar.uk YSF_Hosts).
@@ -122,8 +172,8 @@ struct YSFPreset: Identifiable {
 		YSFPreset(id: 22022, title: "US-PA Parrot (echo test)", host: "24.229.253.31", port: 42101),
 	]
 
-	func makeSource() -> YSFSource {
-		let s = YSFSource(id)
+	func makeSource() -> Source {
+		let s = Source.ysf(id)
 		s.host = host
 		s.port = port
 		return s
@@ -147,8 +197,8 @@ struct DSTARPreset: Identifiable {
 		DSTARPreset(reflector: "XLX033", module: "E", title: "XLX033 E (France, linked to XLX933)", host: "164.132.230.151"),
 	]
 
-	func makeSource() -> DSTARSource {
-		let s = DSTARSource(reflector, module: module)
+	func makeSource() -> Source {
+		let s = Source.dstar(reflector, module: module)
 		s.host = host
 		return s
 	}
@@ -172,8 +222,8 @@ struct DMRPreset: Identifiable {
 		DMRPreset(title: "XLX458 (Kansas City Wide, TG 4001)", host: "136.35.141.187", port: 62030, talkgroup: 4001),
 	]
 
-	func makeSource() -> DMRSource {
-		let s = DMRSource(0, talkgroup: talkgroup)
+	func makeSource() -> Source {
+		let s = Source.dmr(0, talkgroup: talkgroup)
 		s.host = host
 		s.port = port
 		return s

@@ -12,9 +12,11 @@ import SwiftData
 struct CodecAllApp: App {
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
-			CodecID.self, DMRSource.self, YSFSource.self, NXDNSource.self, DSTARSource.self, CodecSource.self, Source.self
+			CodecID.self, CodecSource.self, Source.self
         ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+        // Sources without model subclasses (macOS 15): a store of their own,
+        // leaving the earlier default.store as it was.
+        let modelConfiguration = ModelConfiguration("Sources", schema: schema, isStoredInMemoryOnly: false)
 
         do {
             return try ModelContainer(for: schema, configurations: [modelConfiguration])

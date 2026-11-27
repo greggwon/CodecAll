@@ -793,3 +793,64 @@ held vowel fits better), is wholly unvoiced. On the recording: 2% of
 pause frames partly voiced, 1.3 switches a second; speech frames with
 voicing unchanged (69%). All tests pass (steady low-level sines keep
 their level: they fit cleanly).
+
+## D39. Exact references: P25 (IMBE) and EchoLink (GSM) copies (2026-11-26)
+
+KCW carries every over on D-STAR, YSF, DMR (BM TG 313136), NXDN, P25 and
+EchoLink (W0FH-L, on the XLX458 host). Two of those decoders are exact:
+IMBE from TIA-102.BABA and GSM 06.10 (bit-exact against the ETSI
+sequences), so their copies are references with no table uncertainty.
+Captured receive-only 2026-11-26 (refs/*/kcw1126.*; EchoLink with
+CodecAll's new "Record received", .rxc). Copies aligned by envelope
+cross-correlation; long-term spectrum minus the reference in 1/3-octave
+bands, level-matched over 400-2500 Hz (scratch kcw/extract.py, compare.py).
+The user's caution applies: compare only against the original, or against
+a copy no further from it than the one under test.
+
+- EC0LINK (EchoLink origin, 76 s; reference GSM, the original). All three
+  transcoded copies drop -11 dB at 250 Hz and -7 to -11 dB at 3150-3550 Hz:
+  the gateway's band limit, as measured through the exact IMBE decoder.
+  Against the IMBE copy (same transcoder output, exact decoder) our D-STAR
+  decode is within 2 dB from 250 to 3150 Hz, but +7 dB at 3550 Hz; DMR
+  (AMBE+2, patent tables) within 1 dB, +3 dB at 3550 Hz.
+- KD9LDE (D-STAR origin, own gateway, 75 s; the D-STAR frames are his
+  radio's encoder output; reference the IMBE copy, DVSI decode and IMBE
+  re-encode). Our D-STAR decode is within 2.5 dB of it from 250 to 3550 Hz
+  (+1.4 dB at 250 Hz, -2.5 dB at 630 Hz, +2.4 dB at 2500 Hz); no band
+  limit appears on this path. The EchoLink copy is -3.5 dB below 400 Hz.
+- So the D-STAR decoder tables do not add the bass that a "tinny" TX
+  report would point to; the excess is above 3.3 kHz only. Next: ground
+  truth for our encoder. When W5GGW transmits on D-STAR (or DMR) with
+  "Record transmissions" on, the P25 copy is a DVSI decode of our frames,
+  decoded exactly: encoder input against what real decoders make of it.
+
+## D40. D-STAR and DMR decodes against the P25 copy, all day (2026-11-27)
+
+The 2026-11-26 09:41-19:00 receive-only set (refs/*/kcw1126-0941.*) holds
+555 D-STAR overs with matching P25 and DMR copies. Every over of 3 s or
+more was decoded three ways and compared with the IMBE copy as in D39
+(copies kept only when the envelopes correlate at r >= 0.8; scratch
+kcw/batch.py). Median dB minus the IMBE copy, level-matched 400-2500 Hz:
+
+| origin (RPT1) | ours | n | 250 | 315 | 400 | 630 | 1000 | 2500 | 3150 | 3550 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| D-STAR | D-STAR | 296 | +2.7 | +2.3 | +1.0 | -1.8 | +1.4 | +0.9 | +2.1 | +2.9 |
+| D-STAR | DMR | 293 | +0.6 | 0.0 | -0.4 | -1.8 | +1.6 | +0.8 | +1.0 | +1.5 |
+| DMR (BM3104) | D-STAR | 43 | +2.6 | +2.3 | +0.9 | -2.6 | +1.9 | +1.6 | +2.6 | +2.8 |
+| DMR (BM3104) | DMR | 42 | +0.4 | 0.0 | -0.6 | -2.0 | +2.4 | +1.3 | +1.8 | +2.4 |
+| EchoLink | D-STAR | 8 | +3.3 | +2.0 | +0.6 | -1.4 | +1.4 | +0.9 | +1.9 | +3.6 |
+| EchoLink | DMR | 9 | +0.4 | -0.1 | -0.4 | -1.8 | +1.6 | +0.4 | +0.6 | +2.9 |
+
+- Neither decoder is short of bass: D-STAR is 2-3 dB above the reference
+  at 250-315 Hz, DMR within 0.6 dB. This confirms D39 over many talkers.
+  "Tinny" TX reports point at the transmit chain, not at receive tables.
+- The interquartile spread is 1-2 dB in most bands. It is wider for D-STAR
+  at 250 Hz (4.6 dB) and above 3 kHz (3-4 dB), where its error varies most
+  from talker to talker.
+- The -2 dB at 630 Hz / +1.5 dB at 1000 Hz ripple is the same for both
+  decoders and every origin. It is common to our two decoders or to the
+  reference path (transcoder IMBE encode, our IMBE synthesis), not to one
+  table set.
+- The EchoLink session recorded alongside got no UDP 5198 audio from 09:37
+  until 02:45 on 11-27 (cause outside CodecAll). Its 47 min of GSM have no
+  matching captures; none of the 10 daytime EC0LINK announcements recur in it.

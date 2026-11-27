@@ -14,10 +14,6 @@
 
 import Foundation
 
-extension DMRSource: EngineProviding {
-	func makeEngine() -> FrameEngine { DMREngine(talkgroup: UInt32(clamping: talkgroup)) }
-}
-
 final class DMREngine: FrameEngine {
 	let vocoderMode = "hr72"
 	private(set) var rejectedFrames = 0

@@ -20,13 +20,17 @@ typedef enum {
     VOC_MODE_C2_3200,   /* Codec 2 3200 (M17 voice), via libcodec2 (C2=1) */
     VOC_MODE_C2_1600,   /* Codec 2 1600 (M17 voice+data), via libcodec2 (C2=1) */
     VOC_MODE_DSTAR,     /* D-STAR AMBE 72-bit frame, 3600 bps (tables estimated) */
+    VOC_MODE_IMBE,      /* IMBE full-rate 88-bit voice frame, 4400 bps (P25) */
+    VOC_MODE_IMBE144,   /* IMBE full-rate 144-bit channel frame, 7200 bps */
+    VOC_MODE_GSM,       /* GSM 06.10 full rate, 264-bit RTP frame (EchoLink) */
     VOC_MODE_COUNT
 } voc_mode;
 
 typedef struct voc_enc voc_enc;
 typedef struct voc_dec voc_dec;
 
-/* Mode lookup by name ("model", "hr", "hr72", "c2-3200", "c2-1600", "dstar").
+/* Mode lookup by name ("model", "hr", "hr72", "c2-3200", "c2-1600", "dstar",
+ * "imbe", "imbe144", "gsm").
  * Returns -1 if unknown. */
 int         voc_mode_by_name(const char *name);
 const char *voc_mode_name(voc_mode m);

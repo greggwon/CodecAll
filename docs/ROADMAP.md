@@ -12,10 +12,10 @@ decode/re-encode loss).
 
 | Target | Over-the-air vocoder | Status |
 |--------|---------------------|--------|
-| DMR, YSF (DN), NXDN, P25 Phase 2, dPMR | AMBE+2 half-rate, 2450 bps voice / 3600 bps with FEC | planned |
-| P25 Phase 1, YSF VW | IMBE full-rate, 4400 bps voice / 7200 bps with FEC | planned |
-| D-STAR | AMBE 2400 bps voice / 3600 bps with FEC | planned (needs a published source for the format — see PATENTS.md) |
-| M17 | Codec 2 3200 (voice) / 1600 (voice+data) | planned |
+| DMR, YSF (DN), NXDN | AMBE+2 half-rate, 2450 bps voice / 3600 bps with FEC | done (RX and TX on air); P25 Phase 2 and dPMR use the same frame |
+| P25 Phase 1, YSF VW | IMBE full-rate, 4400 bps voice / 7200 bps with FEC | library done from TIA-102.BABA (2026-11-16); network link next |
+| D-STAR | AMBE 2400 bps voice / 3600 bps with FEC | done (RX and TX on air; tables fitted from captures, docs/DSTAR.md) |
+| M17 | Codec 2 3200 (voice) / 1600 (voice+data) | codec only, via libcodec2 |
 
 ## Iterations
 
@@ -402,3 +402,81 @@ Record: docs/AMBE2HR.md (72-bit channel frame), steps 1-5.
   simulator (needs an arm-none-eabi toolchain; none installed here).
 - Integer analyser (encoder) if an MCU encoder is wanted.
 - Shared-library build (libvocals.so/.dylib) with symbol visibility.
+
+## 26. IMBE full-rate from TIA-102.BABA (2026-11-16)
+- The user supplied TIA member copies of TIA-102.BABA (2003) and
+  TIA-102.BABA-1 (2009, half-rate annex), kept in refs/tia/ (not in git).
+  The PDFs' text layer drops digits 1-9 and ligatures; tools/imbe/pdftok.py
+  restores them from `mutool trace` glyph ids and reads tables by position.
+- src/imbe.c: Section 6 quantisers (pitch, V/UV, gain vector DCT, higher
+  order DCT coefficients, prediction with rho of Equation (55)), Section 7
+  bit prioritisation, Golay (23,12) (the 0xC75 code, matrix checked),
+  Hamming (15,11) of g_H, u0-keyed modulation and the Annex H interleave.
+  Modes "imbe" (88-bit voice frame) and "imbe144" (144-bit channel frame).
+- tests/test_imbe.c: bit map equals the standard's Section 10 example
+  (Tables 8-10) apart from two misprints there that contradict Figure 22;
+  channel coding with 3+3+3+3+1+1+1 errors; encoder/decoder lock-step.
+  The example's own w0 = 2pi/35.125 gives L = 15 by Equation (47), not
+  the 16 it states; its tables are for L = 16.
+- Speech (30 ARCTIC files): LSD 5.51 dB, worst 1/3-octave 1.60 dB, level
+  0.29 dB (half-rate: 5.42 / 1.93 / 0.15). Pure tones are only as exact
+  as the harmonic grid of the quantised pitch (no tone frames in IMBE).
+- P25 reflector traffic (KCW reflector 31313, 172.238.171.106:41000,
+  captured receive-only as W5GGW): every voice record carries u0..u7,
+  FEC removed, MSB first, in 11 bytes at offset 10 (0x62/0x6B), 1
+  (0x63/0x6C), 5 (0x64-0x69, 0x6D-0x72) and 4 (0x6A/0x73). 0x65 bytes 1-3
+  are the talkgroup (31313), 0x66 bytes 1-3 the source radio ID; 0x80
+  ends a call. 56 s of two stations decoded through `vocodec -d imbe` to
+  clear speech (the user listened). The transcoding gateway does not
+  toggle the sync bit b(L+2), so it cannot be used to check alignment.
+  An earlier TG 69 burst decoded to nonsense (b0 207, zero frames): a
+  key-up without speech, not a layout problem.
+- CodecAll: P25Link (poll 0xF0 + callsign every 5 s, unlink 0xF1) and
+  P25Engine ("imbe"); Add menu "P25 Source (Kansas City Wide)". RX only;
+  TX next, rebuilt byte for byte from the captured records.
+
+## 27. GSM 06.10 full rate for EchoLink (2026-11-16)
+- The user chose a codec of our own over bundling libgsm, to keep CodecAll
+  clean-room. src/gsm610.c transcribes ETSI EN 300 961 clause 5 (16/32-bit
+  saturating arithmetic, procedures 5.2.0-5.3.7, Tables 5.1-5.6) with the
+  standard's variable names. Mode "gsm": the 33-byte RTP frame of RFC 3551
+  (0xD signature + 76 parameters MSB first, 264 bits), always built.
+- tests/test_gsm.c: bit-exact on the first run against all five digital
+  test sequences without homing (SEQ01-05: 2788 frames, encoder and
+  decoder, every word). Homing frames (clause 4) are optional and not
+  implemented. Lost or unsigned frames repeat the last parameters twice,
+  then fade 6 dB per frame.
+- Speech (30 ARCTIC files, delay 0): LSD 3.26 dB, worst 1/3-octave 2.98 dB,
+  level 0.30 dB. PASS with gsm limits 3.5 / 3.5.
+- Next: the EchoLink link in CodecAll. Directory login over TCP 5200 before
+  every station contact (port triggering), refreshed every 360 s while any
+  EchoLink shortcut exists (Javecho's LogonUpdateTask), logoff "OFF-V" when
+  the last one goes; RTCP SDES/BYE on 5199, RTP payload type 3 on 5198
+  (four GSM frames per packet). Shortcut = destination + user + password.
+  Protocol facts from the user's Javecho and theBridge.
+- CodecAll EchoLink (same day): EchoLink.swift. EchoLinkDirectory (login
+  "l" + call + AC AC + password + CR + ONLINE/BUSY/OFF-V + version
+  "(HH:mm)" + CR + location + CR -> "OK"; station list "S" -> 4-byte
+  little-endian length + zlib: "@@@", count, call/info/node/IP lines,
+  "+++"; a logged-out address gets a "NOT LOGGED IN" message list).
+  EchoLinkPresence keeps each account logged in while any EchoLink
+  shortcut exists (360 s, BUSY while connected, OFF on the last removal);
+  register/unregister by shortcut ID for the target app too. EchoLinkLink:
+  login, look up the destination (callsign or node number), then UDP from
+  local 5199/5198 to the station's 5199/5198: RR+SDES every 8 s (Javecho's
+  layout and padding), audio C0 03 seq + 8 zero bytes + 4 x 33 GSM, BYE
+  on Disconnect; a received transmission ends after a 1.2 s audio gap.
+  Shortcut = destination + user + password (+ location). Sandbox: incoming
+  network connections enabled. Add menu: "EchoLink Source (W0FH-L)".
+  Directory host servers.echolink.org (recommended: A/AAAA rotation);
+  every request resolves it again, but a Connect reads the station list
+  from the same address that answered its login.
+  Connection status shows each step (LinkEvent.progress): directory login
+  (and the server that took it), lookup, "sent station info to UDP
+  5199", resent every 8 s; from the second try "Port check failing: …
+  UDP 5198/5199 is not getting through" (the user's rule: no station-info
+  reply is the sign of no port traversal), then "UDP 5199 replies arriving; UDP 5198 audio
+  arriving / no audio yet". A local 5198/5199 already in use (Javecho
+  running) is reported. Add menu: *ECHOTEST* (node 9999) as the port check.
+  Not yet: SDES name (callsign only), inbound connections, chat/info text
+  display (logged only).
