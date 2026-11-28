@@ -9,7 +9,10 @@
 //  Network voice arrives with jitter (TGIF DMR: 1 % of packet gaps exceed
 //  256 ms against a 60 ms frame time), so whenever the queue has run dry
 //  playback restarts only after `prebuffer` of silence, giving later
-//  frames that much lead.
+//  frames that much lead. A queue that runs dry mid-transmission (new
+//  audio within half a second) grows the lead by 0.2 s, up to 1 s:
+//  BrandMeister passes bridged calls' bursts on as they come (2026-11-26:
+//  15 % of TG 313136 calls broke up with a 0.3 s lead, under 3 % with 1 s).
 //
 
 import AVFoundation
@@ -40,6 +43,9 @@ final class AudioOutput {
 					   Biquad.lowPass(f0: 3000, q: 1.3066, fs: 8000)]
 	/// Lead given to a talk spurt (or after an underrun), seconds.
 	var prebuffer = 0.3
+	var maxPrebuffer = 1.0
+	/// When the queue last ran dry (render thread, under lock).
+	private var dryAt: Date?
 	/// Samples scheduled but not yet played; updated from the render thread.
 	private var queued = 0
 	private let lock = NSLock()
@@ -60,7 +66,7 @@ final class AudioOutput {
 	func stop() {
 		guard running else { return }
 		player.stop()
-		lock.withLock { queued = 0 }
+		lock.withLock { queued = 0; dryAt = nil }
 		engine.stop()
 		engine.detach(player)
 		running = false
@@ -86,7 +92,12 @@ final class AudioOutput {
 			}
 			out[i] = max(-1, min(1, x * g))
 		}
-		if lock.withLock({ queued }) == 0 {
+		let (empty, dry) = lock.withLock { (queued == 0, dryAt) }
+		if empty {
+			if let dry, Date.now.timeIntervalSince(dry) < 0.5, prebuffer < maxPrebuffer {
+				prebuffer = min(maxPrebuffer, prebuffer + 0.2)
+				audioLog.info("playback ran dry mid-transmission; lead now \(prebuffer) s")
+			}
 			schedule(silence: Int(prebuffer * format.sampleRate))
 		}
 		schedule(buf)
@@ -105,7 +116,10 @@ final class AudioOutput {
 		lock.withLock { queued += n }
 		player.scheduleBuffer(buf) { [weak self] in
 			guard let self else { return }
-			self.lock.withLock { self.queued = max(0, self.queued - n) }   // stop() also completes buffers
+			self.lock.withLock {
+				self.queued = max(0, self.queued - n)   // stop() also completes buffers
+				if self.queued == 0 { self.dryAt = .now }
+			}
 		}
 	}
 }

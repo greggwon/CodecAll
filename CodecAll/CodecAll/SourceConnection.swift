@@ -140,7 +140,7 @@ final class SourceConnection {
 
 	func connect(_ item: CodecSource) {
 		guard !isActive, let src = item.src else { return }
-		guard let engine = (src as? EngineProviding)?.makeEngine() else {
+		guard let engine = src.makeEngine() else {
 			status = .failed("No frame engine for \(src.codecId.codec.rawValue.uppercased()) yet")
 			return
 		}
@@ -335,11 +335,11 @@ final class SourceConnection {
 	/// Hold to record: microphone -> this source's vocoder encoder ->
 	/// decoder, kept; on release it plays back through a separate output
 	/// with the playback settings. Nothing goes to the network, so it
-	/// works connected or not, and tests the microphone, the AGC and the
+	/// works connected or not, and tests the microphone, the AGC and the2Q123WS
 	/// vocoder with no reflector in the way.
 	func startEchoTest(_ item: CodecSource) {
 		guard !transmitting, mic == nil, let src = item.src,
-			  let mode = (src as? EngineProviding)?.makeEngine()?.vocoderMode,
+			  let mode = src.makeEngine()?.vocoderMode,
 			  let encoder = VoiceEncoder(mode: mode), let decoder = VoiceDecoder(mode: mode) else { return }
 		let mic = makeMic(item, frameSamples: encoder.frameSamples, label: "ECHO")
 		self.mic = mic
