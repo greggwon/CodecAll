@@ -62,7 +62,23 @@ Other options: `C2=1` (Codec 2, needs `brew install codec2`), `FAST=1`
 
 Open `CodecAll/CodecAll.xcodeproj` in Xcode; the build compiles the library
 with `HR=1`. It runs on macOS 15 or later, and Release builds are universal
-(Apple silicon and Intel). Add a source from the + menu, which has presets:
+(Apple silicon and Intel).
+
+To build it yourself you need only a Mac with macOS 15 or later and a
+current Xcode (Xcode 26 or later). There are no packages to install:
+
+1. Clone the whole repository. The app builds the C library from `src/`
+   and `include/` with the top-level Makefile, so `CodecAll/` alone is not
+   enough.
+2. Open `CodecAll/CodecAll.xcodeproj`.
+3. Select the CodecAll target, open Signing & Capabilities, and set Team
+   to your own Apple ID (a free account works), or set Signing Certificate
+   to "Sign to Run Locally".
+4. Choose My Mac and press Run. The first launch asks for the microphone
+   (for transmit) and macOS may ask to allow incoming connections
+   (EchoLink needs UDP 5198-5199).
+
+Add a source from the + menu, which has presets:
 
 - **DMR:** BrandMeister TG 313136 (Kansas City Wide), TGIF, XLX458
   TG 4001. BrandMeister needs your DMR ID and SelfCare hotspot security
