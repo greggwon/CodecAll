@@ -46,3 +46,9 @@ pub const HR_LMIN: i32 = 9;
 pub const HR_LMAX: i32 = 56;
 /// Channel bits per half-rate frame.
 pub const HR_CH_BITS: usize = 72;
+
+// ---- src/gsm610.h ----
+/// Coded parameters per GSM 06.10 frame.
+pub const GSM_PARAMS: usize = 76;
+/// Bits per RFC 3551 GSM 06.10 RTP frame.
+pub const GSM_BITS: usize = 264;

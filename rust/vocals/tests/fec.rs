@@ -65,3 +65,58 @@ fn hamming15_all_data_single_errors() {
         }
     }
 }
+
+fn c0pos(i: usize) -> usize {
+    if i < 12 {
+        6 * i
+    } else {
+        6 * (i - 12) + 1
+    }
+}
+
+fn c1pos(i: usize) -> usize {
+    if i < 12 {
+        6 * i + 2
+    } else {
+        6 * (i - 12) + 3
+    }
+}
+
+#[test]
+fn dstar_c0_c1_fec_and_pack() {
+    use vocals::consts::{DS_FRAME_BITS, DS_VOICE_BITS};
+    use vocals::dstar;
+
+    // One voice frame from refs/dstar/pair30.dsc.
+    const FRAME: [u8; 9] = [0xb0, 0x9f, 0xf0, 0x03, 0x95, 0x68, 0x50, 0x88, 0xdd];
+    let mut ch = [0u8; DS_FRAME_BITS];
+    for (i, b) in ch.iter_mut().enumerate() {
+        *b = (FRAME[i >> 3] >> (7 - (i & 7))) & 1;
+    }
+    let mut v0 = [0u8; DS_VOICE_BITS];
+    assert_eq!(dstar::unpack(&ch, &mut v0), 0);
+
+    for k in 1..=3 {
+        for i in 0..23 {
+            for j in 1..8 {
+                let mut e = ch;
+                for m in 0..k {
+                    e[c0pos((i + m * j) % 23)] ^= 1;
+                    e[c1pos((i + 5 + m * j) % 23)] ^= 1;
+                }
+                let mut v = [0u8; DS_VOICE_BITS];
+                assert_eq!(dstar::unpack(&e, &mut v), (2 * k) as i32);
+                assert_eq!(v, v0);
+            }
+        }
+    }
+    for i in 0..23 {
+        let mut e = ch;
+        for j in 0..4 {
+            e[c0pos((i + 5 * j) % 23)] ^= 1;
+        }
+        let mut v = [0u8; DS_VOICE_BITS];
+        assert_eq!(dstar::unpack(&e, &mut v), -1);
+    }
+    assert_eq!(dstar::pack(&v0), ch);
+}

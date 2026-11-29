@@ -6,7 +6,9 @@
 //!
 //! Flags follow the Makefile's float build with `HR=1`, plus
 //! `-ffp-contract=off` so the C compiler does not fuse multiply-adds (Rust
-//! never does), keeping float results bit-comparable.
+//! never does), keeping float results bit-comparable. Optimization level is
+//! inherited from Cargo so both C and Rust lower paired `sinf`/`cosf` calls
+//! the same way in both debug and release profiles.
 
 use std::path::PathBuf;
 
@@ -31,7 +33,6 @@ fn main() {
     let mut b = cc::Build::new();
     b.include(root.join("include"))
         .include(&src)
-        .opt_level(2)
         .flag("-std=c99")
         .flag("-ffp-contract=off")
         .define("_DEFAULT_SOURCE", None)

@@ -36,10 +36,20 @@
 //!   in the US until about 2028-05-20; see `docs/PATENTS.md`). Off by
 //!   default, mirroring `make HR=1`.
 
+#[cfg(feature = "hr")]
+pub mod ambe2hr;
+pub mod analysis;
+pub mod codec;
 pub mod consts;
+pub mod dstar;
 pub mod fec;
 pub mod fft;
+pub mod gsm610;
+pub mod imbe;
+pub mod synthesis;
+pub mod synthesis_fx;
 pub mod tables;
+pub mod tonedet;
 
 /// Sample rate, Hz.
 pub const FS: i32 = 8000;
