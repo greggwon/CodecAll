@@ -110,7 +110,7 @@ struct SourceDetailView: View {
 						.font(.callout)
 						.foregroundStyle(.orange)
 				} else if conn.isActive && !conn.canTransmit {
-					Text("Transmit is not available for this  codec yet.")
+					Text(conn.txNeeds ?? "Transmit is not available for this codec yet.")
 						.font(.callout)
 						.foregroundStyle(.secondary)
 				}
@@ -289,10 +289,12 @@ private struct SourceFields: View {
 			case .dmr:
 				TalkgroupField(src: src)
 			case .nxdn:
-				NXDNIDField(src: src)
+				RadioIDField(src: src, label: "NXDN ID (for TX)")
 			case .echolink:
 				TextField("Location", text: $src.location)
 			case .p25:
+				// P25 radio IDs are DMR IDs.
+				RadioIDField(src: src, label: "DMR ID (for TX)")
 				if let p25Note {
 					Text(p25Note).font(.caption).foregroundStyle(.secondary)
 				}
@@ -335,11 +337,12 @@ private struct TalkgroupField: View {
 	}
 }
 
-private struct NXDNIDField: View {
+private struct RadioIDField: View {
 	@Bindable var src: Source
+	let label: String
 
 	var body: some View {
-		TextField("NXDN ID (for TX)", value: $src.radioID, format: .number.grouping(.never))
+		TextField(label, value: $src.radioID, format: .number.grouping(.never))
 	}
 }
 

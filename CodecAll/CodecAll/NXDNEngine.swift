@@ -63,6 +63,10 @@ final class NXDNEngine: FrameEngine {
 
 	/// RadioFrame.info is the reflector flags byte.
 	var canTransmit: Bool { source != 0 && talkgroup != 0 }
+	var txNeeds: String? {
+		source == 0 ? "Enter your NXDN ID (for TX), then reconnect."
+			: talkgroup == 0 ? "Enter the talkgroup, then reconnect." : nil
+	}
 	private var txPending: [[UInt8]] = []
 	private var txFN = 0
 

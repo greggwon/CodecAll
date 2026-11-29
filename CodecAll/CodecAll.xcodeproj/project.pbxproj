@@ -403,6 +403,9 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/../include";
+				INFOPLIST_KEY_CFBundleDisplayName = CodecAllProto;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "CodecAll sends your voice to the connected network while you hold Transmit.";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -444,6 +447,9 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/../include";
+				INFOPLIST_KEY_CFBundleDisplayName = CodecAllProto;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "CodecAll sends your voice to the connected network while you hold Transmit.";
 				LD_RUNPATH_SEARCH_PATHS = (

@@ -854,3 +854,28 @@ kcw/batch.py). Median dB minus the IMBE copy, level-matched 400-2500 Hz:
 - The EchoLink session recorded alongside got no UDP 5198 audio from 09:37
   until 02:45 on 11-27 (cause outside CodecAll). Its 47 min of GSM have no
   matching captures; none of the 10 daytime EC0LINK announcements recur in it.
+
+## D41. First P25 transmissions from CodecAll (2026-11-28)
+
+- TX framing (P25Engine.swift): one reflector record per IMBE frame, the
+  layout and constant bytes of the received KCW records; LC and encryption
+  sync carry RS(24,12,13) / RS(24,16,9) parity over GF(64), x^6+x+1, roots
+  alpha^1.. (found by search against captured parity; the LDU2 constant
+  AC B8 A4 9B DC 75 is the parity of clear algorithm 0x80, MI and key 0).
+- Offline: 200 VCTK utterances through P25Engine TX -> records -> P25Engine
+  RX -> IMBE decode are sample-identical to the plain IMBE loop; records
+  match KCW's in length and every constant byte.
+- On air (refs/p25/tx1128-2122.p25c, a separate receive-only client):
+  10 overs from 3219103 to TG 31313, 8988 records, all in LDU order with
+  correct parity; 12 single records lost (0.13%) between the station and
+  the reflector (other stations: 0). Arrival p99 gap ~150 ms.
+- KCW stations' gear computes the LC parity for talkgroup 9; the bridge
+  rewrites the talkgroup to 31313 and leaves the parity, so nothing on KCW
+  checks it. An over from the same ID through the bridge (21:48) carries
+  that TG-9 parity and algorithm 0x00.
+- Decoded level matches the other stations (median within 3 dB). Spectrum
+  against the median station: +5..+9 dB at 0.8-1 kHz, -5..-12 dB at
+  1.6-2.5 kHz in most overs, the same as the bridged over from another
+  mode; the encode path is flat on studio speech, so this is the
+  microphone chain. The AGC turned the input down twice while speech was
+  -41..-48 dBFS (target -35..-25).

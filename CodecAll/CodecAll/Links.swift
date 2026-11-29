@@ -283,6 +283,7 @@ final class NXDNLink: UDPLink, Link {
 ///   LDU2 0x6B-0x73 the same sizes; terminator 0x80 (17). 0x65 carries
 ///   the talkgroup and 0x66 the source ID (3 bytes from offset 1).
 ///   Found by a receive-only probe of KCW reflector 31313 as W5GGW.
+///   TX sends the same records (P25Engine builds them).
 final class P25Link: UDPLink, Link {
 	private let call: [UInt8]
 	private var linked = false
@@ -298,6 +299,11 @@ final class P25Link: UDPLink, Link {
 	override func didStart() { send(Data([0xF0] + call)) }
 	override func tick() { send(Data([0xF0] + call)) }
 	override func willStop() { send(Data([0xF1] + call)) }
+
+	/// TX: each record is its own datagram, as received.
+	func send(_ frame: RadioFrame) {
+		send(Data(frame.bytes))
+	}
 
 	private static func id24(_ b: [UInt8]) -> Int {
 		Int(b[1]) << 16 | Int(b[2]) << 8 | Int(b[3])

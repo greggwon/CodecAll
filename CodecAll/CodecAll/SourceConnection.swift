@@ -131,6 +131,9 @@ final class SourceConnection {
 		return false
 	}
 
+	/// What the engine still needs before it can transmit.
+	var txNeeds: String? { engine?.canTransmit == true ? nil : engine?.txNeeds }
+
 	var isActive: Bool {
 		switch status {
 		case .connecting, .connected: return true

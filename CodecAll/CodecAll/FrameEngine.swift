@@ -45,6 +45,10 @@ protocol FrameEngine: AnyObject {
 
 	var canTransmit: Bool { get }
 
+	/// Why canTransmit is false when the codec can transmit (a missing
+	/// setting); nil if it cannot.
+	var txNeeds: String? { get }
+
 	/// Frames to send when PTT is pressed (e.g. a header).
 	func beginTransmission(_ id: TxIdentity) -> [RadioFrame]
 
@@ -59,6 +63,7 @@ protocol FrameEngine: AnyObject {
 /// Receive-only engines need not implement TX.
 extension FrameEngine {
 	var canTransmit: Bool { false }
+	var txNeeds: String? { nil }
 	func beginTransmission(_ id: TxIdentity) -> [RadioFrame] { [] }
 	func encode(_ vocoderFrame: [UInt8]) -> [RadioFrame] { [] }
 	func endTransmission() -> [RadioFrame] { [] }
@@ -82,7 +87,9 @@ extension Source: EngineProviding {
 		case .dstar:
 			return DSTAREngine()
 		case .p25:
-			return P25Engine()
+			// A P25 reflector carries one talkgroup, its number.
+			return P25Engine(talkgroup: UInt32(codecId.sourceId.trimmingCharacters(in: .whitespaces)) ?? 0,
+							 source: UInt32(clamping: radioID))
 		case .echolink:
 			return EchoLinkEngine()
 		default:
