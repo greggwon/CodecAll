@@ -130,6 +130,32 @@ microphone with push to talk. Transmit audio path:
 Logs (MyLogger) and recordings are in the app container's Documents
 folder.
 
+## A Java app for MacOS, Windows and Linux
+
++ The app is in build/codecall.jar (2.0 MB). It includes the **Packer** classes and the native libraries for *macOS*, *Linux arm64* and *x86_64*, and *Windows x86_64*, so you can copy it anywhere and run:
+
+		java -jar build/codecall.jar
+
++ On JDK 24 or newer, add --enable-native-access=ALL-UNNAMED (as make run-app does) so Java doesn't print a warning about the native library. It needs Java 11 or newer.                                                                                
+
++ The codec test program is /Users/gregg/Documents/vocals/build/vocals.jar, which runs on Java 8 or newer:
+
+		java -jar build/vocals.jar list
+		java -jar build/vocals.jar echo imbe 5
+
++ Neither jar needs any addional arguments such as ***-Djava.library.path***.  The build of all the details can be performed as shown below.
+
++ Use one of these make command lines to build the jars.
+
+		make app 
+
+or 
+
+		make jni-all HR=1
+		
+to rebuild every platform's library too and also rebuilds codecall.jar.
+
+
 ## More
 
 - [docs/ROADMAP.md](docs/ROADMAP.md): history, iteration by iteration
