@@ -67,6 +67,7 @@ final class SourceConnection {
 	/// Microphone 200 Hz high-pass and 350 Hz cut (AudioInput).
 	var txHighPass = true
 	var txLowMidCut = true
+	var txVoiceEQ = true
 	/// Apple voice processing on the microphone (AudioInput).
 	var txVoiceProcessing = false
 	/// Compressor after the input level (AudioInput); off: the target
@@ -309,6 +310,7 @@ final class SourceConnection {
 		let mic = AudioInput(frameSamples: frameSamples)
 		mic.highPass = txHighPass
 		mic.lowMidCut = txLowMidCut
+		mic.voiceEQ = txVoiceEQ
 		mic.voiceProcessing = txVoiceProcessing
 		mic.compress = txCompressor
 		if recordTransmissions,

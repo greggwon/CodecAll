@@ -879,3 +879,50 @@ kcw/batch.py). Median dB minus the IMBE copy, level-matched 400-2500 Hz:
   mode; the encode path is flat on studio speech, so this is the
   microphone chain. The AGC turned the input down twice while speech was
   -41..-48 dBFS (target -35..-25).
+
+## D42. Voice EQ that learns the microphone (2026-11-29)
+
+- Network voicing: 11 KCW P25 stations (decoded, 11-28/29; per-station
+  median, 7 bands 250-3150 Hz) sit 4 dB under VCTK studio speech at
+  250 Hz and 3 dB over at 2.5 kHz; their spread is 5-10 dB per band.
+  All of them are also ~5 dB low at 1 kHz, which looks like a bridge or
+  transcoder in common, not microphones, so the target leaves it out.
+- VCTK speakers (19, 95 utterances) differ by only 2-3 dB per band, so a
+  5-10 dB deviation is the microphone and room, not the voice.
+- W5GGW's MacBook overs (11-27/29, after the 200 Hz high-pass and 350 Hz
+  cut) are 2.1 dB RMS from studio-plus-on-air: +2.7 dB at 630 Hz, -3.9 dB
+  at 2.5 kHz. That is the "extra bass" reported on P25.
+- MicEQ.swift: seven peaking filters steered by target minus measured
+  (measured before the EQ, so it cannot chase itself), +-8 dB, 1 dB per
+  second at most, remembered per input device. The real code run over
+  those overs as consecutive transmissions converges within the first over
+  and holds within +-1 dB after; the output is 0.6 dB RMS from the target.
+  VCTK through laptop, headset and proximity colourings: 3.5, 1.8 and
+  4.2 dB before, 0.6, 0.5 and 0.8 dB after; the first 10 s of a new
+  microphone is 2-3 dB, while it learns.
+
+## D43. Java desktop app on P25 (2026-11-29)
+
+- java/app: the CodecAll layout in Swing (org.wonderly.awt.Packer), on the
+  JNI binding through the generic Vocoder / VoiceEncoder / VoiceDecoder
+  interfaces (Vocals.NATIVE). P25Engine, its RS(24,12,13) / RS(24,16,9)
+  encoder and P25Link are ports of the Swift.
+- Offline: the RS encoder gives the LDU2 constant AC B8 A4 9B DC 75; the
+  20:32 KCW session (.rxc, 7092 records) decodes to 7092 IMBE frames, none
+  concealed, at -38 dBFS.
+- On air, KCW reflector 31313: RX of other stations and TX from the app
+  both worked (W5GGW). Our own ID from another radio was silent at first:
+  it was ignored as in CodecAll. A P25 reflector never returns a client's
+  own records, so "Play my own ID from other sources" is now on by default.
+
+- All six networks ported (2026-11-29), each an engine + link pair as in
+  CodecAll, checked offline against the captures through the links'
+  receive paths (no live connection in the checks):
+  YSF (refs/ysf) 668782/668782 voice frames and 6385/6385 header/terminator
+  frames regenerated exactly; NXDN (refs/nxdn) 405887/405947 voice frames;
+  DMR LC bursts 12/12 bit-exact and embedded LC 1049/1201 on
+  tgif35888.hbc (as tools/dmr/dmr_tx.py), Rewind captures 731667 frames
+  through BMTerminalLink; D-STAR kcw1126.dsc 31887 frames, TX header,
+  sequence and slow data as captured; EchoLink W0FH-L 11-26 141148 GSM
+  frames, 0 concealed, SDES/BYE byte-identical to the Swift.
+- DMR and EchoLink passwords are typed per run and never saved.

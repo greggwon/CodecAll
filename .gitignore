@@ -2,3 +2,12 @@ brandmeister/
 build/
 refs/
 *.o
+
+# CMake and Android (Gradle) build output
+build-*/
+examples/windows/build*/
+examples/android/.gradle/
+examples/android/build/
+examples/android/app/build/
+examples/android/app/.cxx/
+examples/android/local.properties

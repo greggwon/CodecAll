@@ -162,6 +162,21 @@ struct Biquad {
 		self.b0 = b0; self.b1 = b1; self.b2 = b2; self.a1 = a1; self.a2 = a2
 	}
 
+	/// Response in dB at f.
+	func gainDB(at f: Double, fs: Double) -> Double {
+		let w = 2 * Double.pi * f / fs
+		let c1 = cos(w), s1 = sin(w), c2 = cos(2 * w), s2 = sin(2 * w)
+		let nr = Double(b0) + Double(b1) * c1 + Double(b2) * c2, ni = -Double(b1) * s1 - Double(b2) * s2
+		let dr = 1 + Double(a1) * c1 + Double(a2) * c2, di = -Double(a1) * s1 - Double(a2) * s2
+		return 10 * log10((nr * nr + ni * ni) / (dr * dr + di * di))
+	}
+
+	/// Takes other's coefficients and keeps this filter's state, so a
+	/// small change does not click.
+	mutating func retune(to other: Biquad) {
+		b0 = other.b0; b1 = other.b1; b2 = other.b2; a1 = other.a1; a2 = other.a2
+	}
+
 	mutating func process(_ x: Float) -> Float {
 		let y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2
 		x2 = x1; x1 = x

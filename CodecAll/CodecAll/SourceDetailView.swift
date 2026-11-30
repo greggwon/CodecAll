@@ -19,6 +19,7 @@ struct SourceDetailView: View {
 	@AppStorage("recordReceived") private var recordReceived = false
 	@AppStorage("txHighPass") private var txHighPass = true
 	@AppStorage("txLowMidCut") private var txLowMidCut = true
+	@AppStorage("txVoiceEQ") private var txVoiceEQ = true
 	@AppStorage("txVoiceProcessing") private var txVoiceProcessing = false
 	@AppStorage("txCompressor") private var txCompressor = false
 
@@ -97,7 +98,9 @@ struct SourceDetailView: View {
 					}
 				}
 				Toggle("Mic HPF 200 Hz", isOn: $txHighPass)
+				Toggle("Voice EQ (learns each microphone)", isOn: $txVoiceEQ)
 				Toggle("Mic cut 350 Hz (-5 dB)", isOn: $txLowMidCut)
+					.disabled(txVoiceEQ)
 				Toggle("Mic compressor (3:1, above your normal speech)", isOn: $txCompressor)
 				Toggle("Mic noise suppression (Apple voice processing)", isOn: $txVoiceProcessing)
 				Toggle("Record transmissions", isOn: $recordTransmissions)
@@ -173,6 +176,7 @@ struct SourceDetailView: View {
 			conn.recordReceived = recordReceived
 			conn.txHighPass = txHighPass
 			conn.txLowMidCut = txLowMidCut
+			conn.txVoiceEQ = txVoiceEQ
 			conn.txVoiceProcessing = txVoiceProcessing
 			conn.txCompressor = txCompressor
 		}
@@ -184,6 +188,7 @@ struct SourceDetailView: View {
 		.onChange(of: recordReceived) { conn.recordReceived = recordReceived }
 		.onChange(of: txHighPass) { conn.txHighPass = txHighPass }
 		.onChange(of: txLowMidCut) { conn.txLowMidCut = txLowMidCut }
+		.onChange(of: txVoiceEQ) { conn.txVoiceEQ = txVoiceEQ }
 		.onChange(of: txVoiceProcessing) { conn.txVoiceProcessing = txVoiceProcessing }
 		.onChange(of: txCompressor) { conn.txCompressor = txCompressor }
 		.navigationTitle(item.name)

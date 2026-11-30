@@ -36,12 +36,17 @@ final class AudioInput {
 	/// (MacBook, 12-14 in) came out 7-9 dB heavier than other KCW stations
 	/// at 300-500 Hz and 12-15 dB weaker at 1.5-2 kHz, relative to
 	/// 650-1250 Hz, and room rumble is mostly below 200 Hz: a 4th-order
-	/// 200 Hz high-pass, and -5 dB at 350 Hz.
+	/// 200 Hz high-pass, and -5 dB at 350 Hz. MicEQ learns each
+	/// microphone instead of the fixed cut; the high-pass stays for rumble.
 	/// Apple's voice processing (noise suppression and echo cancelling, as
 	/// FaceTime uses; its own gain control is left off for MicAGC).
 	var voiceProcessing = false
 	var highPass = true
+	/// The fixed 350 Hz cut, when the voice EQ is off.
 	var lowMidCut = true
+	/// MicEQ, learning this microphone; replaces the 350 Hz cut.
+	var voiceEQ = true
+	private(set) var eq = MicEQ()
 	private var hpf = [Biquad.highPass(f0: 200, q: 0.5412, fs: 8000),
 					   Biquad.highPass(f0: 200, q: 1.3066, fs: 8000)]
 	private var cut = Biquad.peaking(f0: 350, gainDB: -5, q: 1.0, fs: 8000)
@@ -50,13 +55,20 @@ final class AudioInput {
 	var recordURL: URL?
 	private var recorded: [Int16] = []
 
-	/// Where this microphone's noise floor is kept between transmissions.
-	private let noiseKey = "MicNoiseFloor." + (AVCaptureDevice.default(for: .audio)?.uniqueID ?? "default")
+	/// Where this microphone's noise floor and spectrum are kept between
+	/// transmissions.
+	private static let deviceID = AVCaptureDevice.default(for: .audio)?.uniqueID ?? "default"
+	private let noiseKey = "MicNoiseFloor." + deviceID
+	private let eqKey = "MicEQ." + deviceID
 
 	init(frameSamples: Int) {
 		self.frameSamples = frameSamples
 		if UserDefaults.standard.object(forKey: noiseKey) != nil {
 			agc.priorNoiseDBFS = UserDefaults.standard.double(forKey: noiseKey)
+		}
+		// Seven band levels, then the speech hops they were measured over.
+		if let kept = UserDefaults.standard.array(forKey: eqKey) as? [Double], kept.count == MicEQ.centres.count + 1 {
+			eq.prior = (Array(kept.dropLast()), Int(kept.last!))
 		}
 	}
 
@@ -89,6 +101,7 @@ final class AudioInput {
 			agc.begin(range: nil, db: 0)
 			micLog.info("input level cannot be set on this device; AGC only reports")
 		}
+		eq.begin()
 		let input = engine.inputNode
 		do {
 			try input.setVoiceProcessingEnabled(voiceProcessing)
@@ -153,6 +166,11 @@ final class AudioInput {
 		if let floor = agc.measuredNoiseDBFS {
 			UserDefaults.standard.set(floor, forKey: noiseKey)
 		}
+		if voiceEQ, let m = eq.memory {
+			UserDefaults.standard.set(m.bands + [Double(m.hops)], forKey: eqKey)
+			micLog.info("voice eq: \(eq.hops) speech hops; bands " + m.bands.map { String(format: "%.1f", $0) }.joined(separator: " ")
+						+ " over \(m.hops); gains " + eq.gains.map { String(format: "%.1f", $0) }.joined(separator: " ") + " dB")
+		}
 		let st = agc.stats, n = max(st.frames, 1)
 		micLog.info(String(format: "agc: %d frames; voiced %.0f%%, clipped %d; noise %.1f dBFS; prior %@; speech %.1f dBFS; "
 						   + "input level %.1f -> %.1f dB (%d down, %d up)",
@@ -188,14 +206,19 @@ final class AudioInput {
 
 	private func deliver(_ samples: [Int16]) {
 		guard running else { return }
-		if highPass || lowMidCut {
+		let cutting = lowMidCut && !voiceEQ
+		if highPass || cutting || voiceEQ {
+			eq.noiseDBFS = agc.noiseDBFS
 			for s in samples {
 				var x = Float(s)
 				if highPass {
 					x = hpf[1].process(hpf[0].process(x))
 				}
-				if lowMidCut {
+				if cutting {
 					x = cut.process(x)
+				}
+				if voiceEQ {
+					x = eq.process(x)
 				}
 				pending.append(Int16(max(-32768, min(32767, x.rounded()))))
 			}

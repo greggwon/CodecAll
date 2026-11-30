@@ -58,6 +58,23 @@ make HR=1 install  # libvocals.a, headers, vocals.pc (PREFIX=/usr/local)
 Other options: `C2=1` (Codec 2, needs `brew install codec2`), `FAST=1`
 (faster encoder), `FIXED=1` (integer synthesiser for CPUs without an FPU).
 
+The library is plain C99. `CMakeLists.txt` builds it with the same options
+(`-DVOCALS_HR=ON`, `VOCALS_FIXED`, `VOCALS_FAST`) on Windows, Android and
+anywhere else CMake runs. Examples for other platforms:
+
+- `examples/windows`: a console echo test and WAV coder (MSVC or MinGW,
+  Win32 audio).
+- `java/`: a Java binding through JNI for Linux, Windows and macOS
+  (`make jni`, or CMake with `-DVOCALS_JNI=ON`), with the `EchoTest`
+  example.
+- `examples/android`: an echo test app with a bit-error slider, using the
+  same Java binding (`./gradlew assembleDebug`).
+- `java/app`: a desktop app with CodecAll's layout (Swing, laid out with
+  org.wonderly.awt.Packer): a channel list, each channel's protocol and
+  configuration, the echo test and spectrum, and receive and transmit on
+  P25, YSF, NXDN, DMR (BrandMeister Rewind or Homebrew), D-STAR (DExtra or
+  DPlus) and EchoLink. Run it with `make run-app HR=1`.
+
 ## CodecAll
 
 Open `CodecAll/CodecAll.xcodeproj` in Xcode; the build compiles the library
@@ -96,9 +113,13 @@ microphone with push to talk. Transmit audio path:
   preamp at a sound board. It finds your level in a short sound check, then
   trims it slowly. It turns the level down at once on clipping, and reports
   audio that is too soft, too noisy or limited. It never scales samples.
-- **Filters:** a 200 Hz high-pass and a low-mid cut, both switchable. An
-  optional 3:1 compressor sits a few dB above your normal speech, and is
-  off by default.
+- **Filters:** a 200 Hz high-pass for rumble, and a voice EQ that learns
+  each microphone. It measures the long-term speech spectrum in seven bands
+  (250 Hz-3.15 kHz) and steers it toward studio speech with the network's
+  on-air voicing, so a laptop mic, a headset or a close dynamic mic sound
+  about the same. It remembers each mic between transmissions. With the EQ
+  off, a fixed 350 Hz cut is available. An optional 3:1 compressor sits a
+  few dB above your normal speech, and is off by default.
 - **Spectrum tab:** the microphone spectrum as the encoder gets it, from
   0 Hz to the 4 kHz Nyquist limit, with live, speech-average and
   noise-floor curves.

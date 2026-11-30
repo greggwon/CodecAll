@@ -39,7 +39,7 @@ LIB     := $(LIBDIR)/libvocals.a
 
 TESTS   := build/test_sine build/test_tones build/test_hr build/test_fec build/test_imbe build/test_gsm
 
-.PHONY: all lib test speech clean install uninstall build/vocals.pc
+.PHONY: all lib test speech clean install uninstall jni jni-all app run-app build/vocals.pc
 
 PREFIX  ?= /usr/local
 DESTDIR ?=
@@ -117,6 +117,75 @@ uninstall:
 	rm -f $(DESTDIR)$(PREFIX)/lib/libvocals.a $(DESTDIR)$(PREFIX)/lib/pkgconfig/vocals.pc \
 	  $(DESTDIR)$(PREFIX)/bin/vocodec
 	rm -rf $(DESTDIR)$(PREFIX)/include/vocals
+
+# Java binding (java/): the JNI library and build/vocals.jar (the binding and
+# the EchoTest example), for Linux and macOS; Windows and Android build the
+# JNI library through CMake (-DVOCALS_JNI=ON). The library sources go into
+# the shared object directly, compiled position-independent. The jars carry
+# the library at org/wonderly/vocals/native/PLATFORM/ (NativeLibrary.java
+# unpacks it to a private temp directory when it is not on
+# java.library.path), so `java -jar` needs nothing else. On macOS it is
+# one universal (arm64 + x86_64) library under native/macos.
+UNAME   := $(shell uname -s)
+ifeq ($(UNAME),Darwin)
+JAVA_HOME ?= $(shell /usr/libexec/java_home)
+JNI_OS  := darwin
+JNI_LIB := build/libvocals_jni.dylib
+JNI_ARCH := -arch arm64 -arch x86_64
+JNI_PLATFORM := macos
+else
+JAVA_HOME ?= $(shell dirname $$(dirname $$(readlink -f $$(command -v javac))))
+JNI_OS  := linux
+JNI_LIB := build/libvocals_jni.so
+JNI_ARCH :=
+JNI_PLATFORM := linux-$(shell uname -m | sed 's/amd64/x86_64/; s/arm64/aarch64/')
+endif
+JNI_RES := org/wonderly/vocals/native
+# Every platform's library is collected here; the jars carry all of them.
+NATIVE  := build/native/$(JNI_PLATFORM)/$(notdir $(JNI_LIB))
+JAVA_SRC := $(wildcard java/src/org/wonderly/vocals/*.java) java/examples/EchoTest.java
+
+jni: $(JNI_LIB) build/vocals.jar
+
+# Linux (x86_64, aarch64) and Windows (x86_64) libraries too, built in a
+# Debian container (tools/jni_cross.sh; needs Docker running), then the
+# jars again with every platform in them.
+jni-all: $(NATIVE)
+	docker run --rm -v "$(CURDIR)":/src -w /src debian:bookworm sh tools/jni_cross.sh $(if $(filter 1,$(HR)),1,0)
+	rm -f build/vocals.jar build/codecall.jar
+	$(MAKE) build/vocals.jar build/codecall.jar
+
+$(NATIVE): $(JNI_LIB)
+	mkdir -p $(dir $@) && cp $< $@
+
+$(JNI_LIB): java/jni/vocals_jni.c $(LIB_SRC) $(OBJDIR)/.flags | build
+	$(CC) $(CFLAGS) $(JNI_ARCH) -fPIC -shared -I"$(JAVA_HOME)/include" -I"$(JAVA_HOME)/include/$(JNI_OS)" \
+	  -o $@ java/jni/vocals_jni.c $(LIB_SRC) $(LDLIBS)
+
+# The binding runs on Java 8 and newer.
+build/vocals.jar: $(JAVA_SRC) $(NATIVE) | build
+	rm -rf build/java && "$(JAVA_HOME)/bin/javac" --release 8 -nowarn -d build/java $(JAVA_SRC)
+	mkdir -p build/java/$(JNI_RES) && cp -R build/native/ build/java/$(JNI_RES)/
+	"$(JAVA_HOME)/bin/jar" cfe $@ EchoTest -C build/java .
+
+# Desktop app (java/app, the CodecAll layout in Swing): build/codecall.jar,
+# one jar with the app, the binding, the JNI library and
+# org.wonderly.awt.Packer (from PACKER_JAR) merged in: `java -jar
+# build/codecall.jar`. `make app HR=1` for the DMR, YSF and NXDN vocoders.
+PACKER_JAR ?= $(HOME)/.m2/repository/Packer/Packer/2.0.1/Packer-2.0.1.jar
+APP_SRC := $(wildcard java/src/org/wonderly/vocals/*.java) $(wildcard java/app/org/wonderly/vocals/app/*.java)
+
+app: build/codecall.jar
+
+build/codecall.jar: $(APP_SRC) $(NATIVE) $(PACKER_JAR) | build
+	rm -rf build/app && mkdir -p build/app && cd build/app && "$(JAVA_HOME)/bin/jar" xf "$(PACKER_JAR)" org
+	"$(JAVA_HOME)/bin/javac" --release 11 -cp build/app -d build/app $(APP_SRC)
+	mkdir -p build/app/$(JNI_RES) && cp -R build/native/ build/app/$(JNI_RES)/
+	printf 'Main-Class: org.wonderly.vocals.app.CodecAll\n' > build/app.mf
+	"$(JAVA_HOME)/bin/jar" cfm $@ build/app.mf -C build/app .
+
+run-app: app
+	"$(JAVA_HOME)/bin/java" --enable-native-access=ALL-UNNAMED -jar build/codecall.jar
 
 build/test_%: tests/test_%.c $(LIB) | build
 	$(CC) $(CFLAGS) -o $@ $< $(LIB) $(LDLIBS)

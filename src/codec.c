@@ -54,6 +54,7 @@ struct voc_dec {
     voc_dstar_state ds;
     voc_imbe_state imbe;
     voc_gsm_dec   gsm;
+    int           fec_errors;   /* corrected in the last imbe144 frame */
 #ifdef VOC_ENABLE_AMBE2_HR
     voc_hr_state  hr;
 #endif
@@ -373,6 +374,8 @@ int voc_decode(voc_dec *d, const uint8_t *bits, int16_t *pcm)
     case VOC_MODE_IMBE144:
         ret = voc_decode_params(d, bits, &p);
         voc_synthesize(d->sy, &p, pcm);
+        if (ret >= 0)
+            ret = d->mode == VOC_MODE_IMBE144 ? d->fec_errors : 0;
         break;
     case VOC_MODE_GSM: {
         int16_t par[VOC_GSM_PARAMS];
@@ -439,6 +442,7 @@ int voc_decode_params(voc_dec *d, const uint8_t *bits, void *params)
     case VOC_MODE_IMBE144: {
         uint8_t u[VOC_IMBE_BITS];
         int e0, et = voc_imbe_fec_decode(bits, u, &e0);
+        d->fec_errors = et;
         if (e0 >= IMBE_REPEAT_E0 && et >= IMBE_REPEAT_ET) {
             voc_imbe_conceal(&d->imbe, p);
             return -1;
