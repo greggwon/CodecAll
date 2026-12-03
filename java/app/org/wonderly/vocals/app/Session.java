@@ -37,6 +37,10 @@ final class Session {
     volatile boolean echoTesting, echoPlaying, transmitting;
     volatile int txFrames, decodedFrames, concealedFrames;
     int packets, radioFrames, rejectedFrames, ignoredFrames;
+    /** The counters when the current talker started, so each over is logged on its own. */
+    private int overDecoded, overConcealed, overIgnored, overRejected;
+    /** Always HH:mm:ss; LocalTime.toString drops ":00" seconds. */
+    private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss");
     String talker;
     boolean talkerIgnored;
     RadioIDs.User talkerUser;
@@ -198,6 +202,7 @@ final class Session {
         };
         packets = radioFrames = rejectedFrames = ignoredFrames = 0;
         decodedFrames = concealedFrames = 0;
+        overDecoded = overConcealed = overIgnored = overRejected = 0;
         talker = null;
         talkerUser = null;
         setStatus(Status.CONNECTING, "Connecting to " + channel.host + ":" + channel.port + "…");
@@ -257,18 +262,23 @@ final class Session {
     private void heard(String who, int dmrID) {
         if (talker != null) {
             System.err.printf("%s %s ended: %d decoded, %d concealed, %d ignored, %d rejected%n",
-                    LocalTime.now().withNano(0), talker, decodedFrames, concealedFrames, ignoredFrames, rejectedFrames);
+                    LocalTime.now().format(CLOCK), describe(talker, talkerUser), decodedFrames - overDecoded,
+                    concealedFrames - overConcealed, ignoredFrames - overIgnored, rejectedFrames - overRejected);
         }
         if (who != null) {
-            System.err.printf("%s talker: %s%n", LocalTime.now().withNano(0), who);
+            System.err.printf("%s talker: %s%n", LocalTime.now().format(CLOCK), who);
         }
+        overDecoded = decodedFrames;
+        overConcealed = concealedFrames;
+        overIgnored = ignoredFrames;
+        overRejected = rejectedFrames;
         talker = who;
         talkerIgnored = who != null && (isOwn(dmrID) || isOwnCall(who)) && !Settings.flag(Settings.PLAY_OWN, true);
         talkerUser = who == null ? null : RadioIDs.cached(dmrID);
         if (who == null) {
             return;
         }
-        String at = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+        String at = LocalTime.now().format(CLOCK);
         int index = 0;
         lastHeard.add(index, at + "  " + describe(who, talkerUser));
         if (lastHeard.size() > 20) {

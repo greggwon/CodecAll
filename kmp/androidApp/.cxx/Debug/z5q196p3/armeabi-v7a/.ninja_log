@@ -1,0 +1,20 @@
+# ninja log v5
+1	37	1796253970001440077	vocals/CMakeFiles/vocals.dir/src/ambe2hr.c.o	2dd5077145333d60
+1	40	1796253970008147848	vocals/CMakeFiles/vocals.dir/src/fec_tables.c.o	578792aa5640369c
+3	43	1796253970008842225	vocals/CMakeFiles/vocals.dir/src/codec.c.o	bfc6aaaf6d56a0e5
+0	46	1796253970012001110	vocals/CMakeFiles/vocals.dir/src/fft.c.o	2ac57f318c00e1c6
+1	46	1796253970010500188	vocals/CMakeFiles/vocals.dir/src/fec.c.o	22d52e7980427c8c
+4	48	1796253970014692785	vocals/CMakeFiles/vocals_jni.dir/java/jni/vocals_jni.c.o	2cd145e29e10a01c
+1	49	1796253970017358334	vocals/CMakeFiles/vocals.dir/src/ambe2hr_tables.c.o	4b65ac0c8a88f386
+0	51	1796253970018867631	vocals/CMakeFiles/vocals.dir/src/analysis.c.o	fcfd74264d694c7
+2	51	1796253970020254885	vocals/CMakeFiles/vocals.dir/src/imbe_tables.c.o	68f4925e96f00fb9
+2	55	1796253970023958688	vocals/CMakeFiles/vocals.dir/src/imbe.c.o	ae08a45fc692f18c
+1	56	1796253970024264356	vocals/CMakeFiles/vocals.dir/src/dstar.c.o	326d6c5f56a99161
+1	57	1796253970025881944	vocals/CMakeFiles/vocals.dir/src/dstar_tables.c.o	46c31be5a0ad5650
+1	58	1796253970027292948	vocals/CMakeFiles/vocals.dir/src/tonedet.c.o	7afef8196354155
+0	61	1796253970029652872	vocals/CMakeFiles/vocals.dir/src/wav.c.o	8d82bc00f2a2d535
+3	67	1796253970035324431	vocals/CMakeFiles/vocals.dir/src/synthesis.c.o	4054de484d80b826
+3	74	1796253970043124580	vocals/CMakeFiles/vocals.dir/src/gsm610.c.o	20c8931e4e780aa5
+2	137	1796253970104997228	vocals/CMakeFiles/vocals.dir/src/dstar_enc_tables.c.o	b0e16d242dc3eeab
+137	174	1796253970143312000	vocals/libvocals.a	d02ce6a423f1605d
+174	218	1796253970185417391	/Users/gregg/Documents/vocals/kmp/androidApp/build/intermediates/cxx/Debug/z5q196p3/obj/armeabi-v7a/libvocals_jni.so	34ed42e0346e84b1

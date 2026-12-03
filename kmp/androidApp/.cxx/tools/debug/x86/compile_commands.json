@@ -1,0 +1,87 @@
+[
+{
+  "directory": "/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86",
+  "command": "/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang --target=i686-none-linux-android24 --sysroot=/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -D_DEFAULT_SOURCE -I/Users/gregg/Documents/vocals/include -I/Users/gregg/Documents/vocals/src -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC -Wall -Wextra -Wno-unused-parameter -std=gnu99 -o vocals/CMakeFiles/vocals.dir/src/fft.c.o -c /Users/gregg/Documents/vocals/src/fft.c",
+  "file": "/Users/gregg/Documents/vocals/src/fft.c"
+},
+{
+  "directory": "/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86",
+  "command": "/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang --target=i686-none-linux-android24 --sysroot=/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -D_DEFAULT_SOURCE -I/Users/gregg/Documents/vocals/include -I/Users/gregg/Documents/vocals/src -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC -Wall -Wextra -Wno-unused-parameter -std=gnu99 -o vocals/CMakeFiles/vocals.dir/src/analysis.c.o -c /Users/gregg/Documents/vocals/src/analysis.c",
+  "file": "/Users/gregg/Documents/vocals/src/analysis.c"
+},
+{
+  "directory": "/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86",
+  "command": "/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang --target=i686-none-linux-android24 --sysroot=/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -D_DEFAULT_SOURCE -I/Users/gregg/Documents/vocals/include -I/Users/gregg/Documents/vocals/src -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC -Wall -Wextra -Wno-unused-parameter -std=gnu99 -o vocals/CMakeFiles/vocals.dir/src/wav.c.o -c /Users/gregg/Documents/vocals/src/wav.c",
+  "file": "/Users/gregg/Documents/vocals/src/wav.c"
+},
+{
+  "directory": "/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86",
+  "command": "/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang --target=i686-none-linux-android24 --sysroot=/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -D_DEFAULT_SOURCE -I/Users/gregg/Documents/vocals/include -I/Users/gregg/Documents/vocals/src -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC -Wall -Wextra -Wno-unused-parameter -std=gnu99 -o vocals/CMakeFiles/vocals.dir/src/ambe2hr.c.o -c /Users/gregg/Documents/vocals/src/ambe2hr.c",
+  "file": "/Users/gregg/Documents/vocals/src/ambe2hr.c"
+},
+{
+  "directory": "/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86",
+  "command": "/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang --target=i686-none-linux-android24 --sysroot=/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -D_DEFAULT_SOURCE -I/Users/gregg/Documents/vocals/include -I/Users/gregg/Documents/vocals/src -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC -Wall -Wextra -Wno-unused-parameter -std=gnu99 -o vocals/CMakeFiles/vocals.dir/src/ambe2hr_tables.c.o -c /Users/gregg/Documents/vocals/src/ambe2hr_tables.c",
+  "file": "/Users/gregg/Documents/vocals/src/ambe2hr_tables.c"
+},
+{
+  "directory": "/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86",
+  "command": "/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang --target=i686-none-linux-android24 --sysroot=/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -D_DEFAULT_SOURCE -I/Users/gregg/Documents/vocals/include -I/Users/gregg/Documents/vocals/src -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC -Wall -Wextra -Wno-unused-parameter -std=gnu99 -o vocals/CMakeFiles/vocals.dir/src/tonedet.c.o -c /Users/gregg/Documents/vocals/src/tonedet.c",
+  "file": "/Users/gregg/Documents/vocals/src/tonedet.c"
+},
+{
+  "directory": "/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86",
+  "command": "/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang --target=i686-none-linux-android24 --sysroot=/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -D_DEFAULT_SOURCE -I/Users/gregg/Documents/vocals/include -I/Users/gregg/Documents/vocals/src -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC -Wall -Wextra -Wno-unused-parameter -std=gnu99 -o vocals/CMakeFiles/vocals.dir/src/fec.c.o -c /Users/gregg/Documents/vocals/src/fec.c",
+  "file": "/Users/gregg/Documents/vocals/src/fec.c"
+},
+{
+  "directory": "/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86",
+  "command": "/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang --target=i686-none-linux-android24 --sysroot=/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -D_DEFAULT_SOURCE -I/Users/gregg/Documents/vocals/include -I/Users/gregg/Documents/vocals/src -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC -Wall -Wextra -Wno-unused-parameter -std=gnu99 -o vocals/CMakeFiles/vocals.dir/src/fec_tables.c.o -c /Users/gregg/Documents/vocals/src/fec_tables.c",
+  "file": "/Users/gregg/Documents/vocals/src/fec_tables.c"
+},
+{
+  "directory": "/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86",
+  "command": "/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang --target=i686-none-linux-android24 --sysroot=/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -D_DEFAULT_SOURCE -I/Users/gregg/Documents/vocals/include -I/Users/gregg/Documents/vocals/src -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC -Wall -Wextra -Wno-unused-parameter -std=gnu99 -o vocals/CMakeFiles/vocals.dir/src/dstar.c.o -c /Users/gregg/Documents/vocals/src/dstar.c",
+  "file": "/Users/gregg/Documents/vocals/src/dstar.c"
+},
+{
+  "directory": "/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86",
+  "command": "/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang --target=i686-none-linux-android24 --sysroot=/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -D_DEFAULT_SOURCE -I/Users/gregg/Documents/vocals/include -I/Users/gregg/Documents/vocals/src -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC -Wall -Wextra -Wno-unused-parameter -std=gnu99 -o vocals/CMakeFiles/vocals.dir/src/dstar_tables.c.o -c /Users/gregg/Documents/vocals/src/dstar_tables.c",
+  "file": "/Users/gregg/Documents/vocals/src/dstar_tables.c"
+},
+{
+  "directory": "/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86",
+  "command": "/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang --target=i686-none-linux-android24 --sysroot=/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -D_DEFAULT_SOURCE -I/Users/gregg/Documents/vocals/include -I/Users/gregg/Documents/vocals/src -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC -Wall -Wextra -Wno-unused-parameter -std=gnu99 -o vocals/CMakeFiles/vocals.dir/src/dstar_enc_tables.c.o -c /Users/gregg/Documents/vocals/src/dstar_enc_tables.c",
+  "file": "/Users/gregg/Documents/vocals/src/dstar_enc_tables.c"
+},
+{
+  "directory": "/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86",
+  "command": "/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang --target=i686-none-linux-android24 --sysroot=/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -D_DEFAULT_SOURCE -I/Users/gregg/Documents/vocals/include -I/Users/gregg/Documents/vocals/src -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC -Wall -Wextra -Wno-unused-parameter -std=gnu99 -o vocals/CMakeFiles/vocals.dir/src/imbe.c.o -c /Users/gregg/Documents/vocals/src/imbe.c",
+  "file": "/Users/gregg/Documents/vocals/src/imbe.c"
+},
+{
+  "directory": "/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86",
+  "command": "/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang --target=i686-none-linux-android24 --sysroot=/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -D_DEFAULT_SOURCE -I/Users/gregg/Documents/vocals/include -I/Users/gregg/Documents/vocals/src -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC -Wall -Wextra -Wno-unused-parameter -std=gnu99 -o vocals/CMakeFiles/vocals.dir/src/imbe_tables.c.o -c /Users/gregg/Documents/vocals/src/imbe_tables.c",
+  "file": "/Users/gregg/Documents/vocals/src/imbe_tables.c"
+},
+{
+  "directory": "/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86",
+  "command": "/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang --target=i686-none-linux-android24 --sysroot=/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -D_DEFAULT_SOURCE -I/Users/gregg/Documents/vocals/include -I/Users/gregg/Documents/vocals/src -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC -Wall -Wextra -Wno-unused-parameter -std=gnu99 -o vocals/CMakeFiles/vocals.dir/src/gsm610.c.o -c /Users/gregg/Documents/vocals/src/gsm610.c",
+  "file": "/Users/gregg/Documents/vocals/src/gsm610.c"
+},
+{
+  "directory": "/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86",
+  "command": "/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang --target=i686-none-linux-android24 --sysroot=/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -D_DEFAULT_SOURCE -I/Users/gregg/Documents/vocals/include -I/Users/gregg/Documents/vocals/src -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC -Wall -Wextra -Wno-unused-parameter -std=gnu99 -o vocals/CMakeFiles/vocals.dir/src/codec.c.o -c /Users/gregg/Documents/vocals/src/codec.c",
+  "file": "/Users/gregg/Documents/vocals/src/codec.c"
+},
+{
+  "directory": "/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86",
+  "command": "/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang --target=i686-none-linux-android24 --sysroot=/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -D_DEFAULT_SOURCE -I/Users/gregg/Documents/vocals/include -I/Users/gregg/Documents/vocals/src -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC -Wall -Wextra -Wno-unused-parameter -std=gnu99 -o vocals/CMakeFiles/vocals.dir/src/synthesis.c.o -c /Users/gregg/Documents/vocals/src/synthesis.c",
+  "file": "/Users/gregg/Documents/vocals/src/synthesis.c"
+},
+{
+  "directory": "/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86",
+  "command": "/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang --target=i686-none-linux-android24 --sysroot=/Users/gregg/Library/Android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/sysroot -Dvocals_jni_EXPORTS -I/Users/gregg/Documents/vocals/include -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -fno-limit-debug-info  -fPIC -o vocals/CMakeFiles/vocals_jni.dir/java/jni/vocals_jni.c.o -c /Users/gregg/Documents/vocals/java/jni/vocals_jni.c",
+  "file": "/Users/gregg/Documents/vocals/java/jni/vocals_jni.c"
+}
+]

@@ -1,0 +1,3 @@
+headers = voc_codec.h
+package = org.wonderly.vocals.c
+staticLibraries = libvocals.a

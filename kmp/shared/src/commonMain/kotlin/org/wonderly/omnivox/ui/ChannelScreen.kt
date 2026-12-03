@@ -1,0 +1,371 @@
+package org.wonderly.omnivox.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlin.time.TimeSource
+import kotlinx.coroutines.delay
+import org.wonderly.omnivox.AppState
+import org.wonderly.omnivox.Channel
+import org.wonderly.omnivox.Session
+import org.wonderly.omnivox.Talker
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ChannelScreen(
+    state: AppState,
+    c: Channel,
+    modifier: Modifier,
+    onBack: (() -> Unit)?,
+    onEdit: () -> Unit,
+    onSettings: () -> Unit,
+) {
+    val session = state.sessionFor(c)
+    Scaffold(
+        modifier,
+        topBar = {
+            TopAppBar(
+                navigationIcon = {
+                    if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Channels") }
+                },
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ProtocolBadge(c.protocol)
+                        Spacer(Modifier.width(10.dp))
+                        Column {
+                            Text(c.title.ifBlank { c.name }, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (c.title.isNotBlank()) {
+                                Text(c.name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                },
+                actions = {
+                    MuteButton()
+                    IconButton(onClick = onEdit) { Icon(Icons.Filled.Edit, "Edit channel") }
+                    if (onBack != null) IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, "Settings") }
+                },
+            )
+        },
+    ) { padding ->
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = 16.dp, end = 16.dp,
+                top = padding.calculateTopPadding() + 4.dp, bottom = padding.calculateBottomPadding() + 16.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            item { ConnectionBar(state, c, session) }
+            item { NowTalking(session) }
+            session?.voiceNote?.let { note ->
+                item {
+                    Text(note, Wide, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            item { PushToTalk(session) }
+            if (session != null && session.lastHeard.isNotEmpty()) {
+                item { SectionTitle("Last heard") }
+                items(session.lastHeard, key = { it.hashCode() }) { HeardRow(it, session) }
+            }
+            item { Details(c, session) }
+        }
+    }
+}
+
+private val Wide = Modifier.fillMaxWidth().widthIn(max = 640.dp)
+
+@Composable
+private fun Card(content: @Composable () -> Unit) {
+    Box(Wide.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(16.dp)) {
+        content()
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text, Wide.padding(top = 8.dp), style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun ConnectionBar(state: AppState, c: Channel, session: Session?) {
+    Card {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (session != null) StatusDot(session) else Box(Modifier.size(10.dp).clip(CircleShape).background(Color.Gray))
+            Spacer(Modifier.width(10.dp))
+            val blocked = state.cannotConnect(c)
+            Text(
+                session?.statusText ?: blocked ?: "Not connected",
+                Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
+                color = if (session?.status == Session.Status.FAILED) Failed else MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(Modifier.width(8.dp))
+            if (session?.isActive == true) {
+                OutlinedButton(onClick = { state.disconnect() }) { Text("Disconnect") }
+            } else {
+                Button(onClick = { state.connect(c) }, enabled = blocked == null) { Text("Connect") }
+            }
+        }
+    }
+}
+
+/** Seconds since t started, ticking. */
+@Composable
+private fun elapsed(t: Talker): Int = elapsedSince(t.started)
+
+@Composable
+private fun elapsedSince(mark: TimeSource.Monotonic.ValueTimeMark): Int {
+    var s by remember(mark) { mutableStateOf(mark.elapsedNow().inWholeSeconds.toInt()) }
+    LaunchedEffect(mark) {
+        while (true) {
+            delay(250)
+            s = mark.elapsedNow().inWholeSeconds.toInt()
+        }
+    }
+    return s
+}
+
+private fun mmss(s: Int) = "${s / 60}:${(s % 60).toString().padStart(2, '0')}"
+
+@Composable
+private fun NowTalking(session: Session?) {
+    val t = session?.talker
+    val txAt = session?.txStarted
+    Box(
+        Wide.height(150.dp).clip(RoundedCornerShape(20.dp))
+            .background(
+                when {
+                    txAt != null -> Failed.copy(alpha = 0.16f)
+                    t != null -> Talking.copy(alpha = 0.16f)
+                    else -> MaterialTheme.colorScheme.surfaceContainer
+                }
+            )
+            .padding(18.dp),
+    ) {
+        if (txAt != null) {
+            Column(Modifier.align(Alignment.CenterStart)) {
+                Text("ON AIR", color = Failed, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                Text(session!!.station.callsign, fontSize = 40.sp, fontWeight = FontWeight.Bold)
+            }
+            Text(
+                mmss(elapsedSince(txAt)), Modifier.align(Alignment.TopEnd), fontFamily = FontFamily.Monospace,
+                color = Failed, fontWeight = FontWeight.SemiBold,
+            )
+        } else if (t == null) {
+            Text(
+                when (session?.status) {
+                    Session.Status.CONNECTED -> "Listening"
+                    Session.Status.CONNECTING -> "Connecting…"
+                    else -> "Not connected"
+                },
+                Modifier.align(Alignment.Center),
+                style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            val u = t.user
+            Column(Modifier.align(Alignment.CenterStart)) {
+                Text(
+                    u?.callsign ?: t.who, fontSize = if (u != null) 40.sp else 24.sp, fontWeight = FontWeight.Bold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                if (u != null) {
+                    Text(listOf(u.name, u.place).filter { it.isNotEmpty() }.joinToString(" · "), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(t.who, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Text(
+                mmss(elapsed(t)), Modifier.align(Alignment.TopEnd), fontFamily = FontFamily.Monospace,
+                color = Talking, fontWeight = FontWeight.SemiBold,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PushToTalk(session: Session?) {
+    val can = session?.canTransmit == true
+    val tx = session?.transmitting == true
+    val bg = when {
+        tx -> Failed
+        can -> MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val fg = when {
+        tx -> Color.White
+        can -> MaterialTheme.colorScheme.onPrimary
+        else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier.size(132.dp).clip(CircleShape).background(bg)
+                .then(
+                    if (can && session != null) Modifier.pointerInput(session) {
+                        detectTapGestures(onPress = {
+                            session.startTransmit()
+                            tryAwaitRelease()
+                            session.stopTransmit()
+                        })
+                    } else Modifier
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Filled.Mic, "Push to talk", Modifier.size(52.dp), tint = fg)
+        }
+        Spacer(Modifier.height(6.dp))
+        val mic = session?.mic
+        if (tx && mic != null) {
+            LevelMeter(mic.levelDBFS)
+        }
+        Text(
+            when {
+                tx -> "Transmitting · release to stop"
+                session?.txError != null -> session.txError!!
+                session?.txNeeds != null -> session.txNeeds!!
+                can -> "Hold to talk" + if (desktopKeys) " (or hold the space bar)" else ""
+                else -> "Push to talk"
+            },
+            style = MaterialTheme.typography.labelMedium,
+            color = if (session?.txError != null && !tx) Failed else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** Microphone level, -60..0 dBFS; green to -12, amber to -3, red over. */
+@Composable
+private fun LevelMeter(dbfs: Double) {
+    val f = ((dbfs + 60) / 60).coerceIn(0.0, 1.0).toFloat()
+    val color = when {
+        dbfs > -3 -> Failed
+        dbfs > -12 -> Talking
+        else -> Live
+    }
+    Box(Modifier.width(180.dp).height(6.dp).clip(RoundedCornerShape(3.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
+        Box(Modifier.fillMaxWidth(f).height(6.dp).background(color))
+    }
+    Spacer(Modifier.height(6.dp))
+}
+
+@Composable
+private fun HeardRow(t: Talker, session: Session) {
+    val live = session.talker === t
+    Row(Wide.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(t.at, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            val u = t.user
+            Text(
+                if (u != null) "${u.callsign}  ${u.name}" else t.who,
+                style = MaterialTheme.typography.bodyMedium, fontWeight = if (live) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (live) Talking else MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            if (u != null && u.place.isNotEmpty()) {
+                Text(u.place, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Text(
+            if (live) mmss(elapsed(t)) else mmss(t.seconds),
+            fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun Details(c: Channel, session: Session?) {
+    var open by remember { mutableStateOf(false) }
+    Column(Wide) {
+        TextButton(onClick = { open = !open }) {
+            Text("Protocol and channel details")
+            Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null)
+        }
+        if (open) {
+            Card {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Detail("Host", if (c.host.isBlank()) "Looked up when connecting" else "${c.host}:${c.port}")
+                    Detail("Air interface", c.protocol.air)
+                    Detail("Network", c.protocol.transport)
+                    Detail("Framing", c.protocol.framing)
+                    Detail("Voice", c.protocol.voice)
+                    if (session != null) {
+                        HorizontalDivider()
+                        Detail("Packets", session.packets.toString())
+                        Detail("Voice frames", "${session.decodedFrames} decoded, ${session.concealedFrames} concealed")
+                        session.audioError?.let { Detail("Audio", it) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Detail(label: String, value: String) {
+    Column {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+        Text(value, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
+fun EmptyChannel(modifier: Modifier, onAdd: () -> Unit) {
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("No channel selected", style = MaterialTheme.typography.titleMedium)
+            TextButton(onClick = onAdd) { Text("Add a channel") }
+        }
+    }
+}

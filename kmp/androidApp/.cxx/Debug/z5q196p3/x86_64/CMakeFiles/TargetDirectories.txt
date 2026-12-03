@@ -1,0 +1,6 @@
+/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86_64/CMakeFiles/edit_cache.dir
+/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86_64/CMakeFiles/rebuild_cache.dir
+/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86_64/vocals/CMakeFiles/vocals.dir
+/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86_64/vocals/CMakeFiles/vocals_jni.dir
+/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86_64/vocals/CMakeFiles/edit_cache.dir
+/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86_64/vocals/CMakeFiles/rebuild_cache.dir

@@ -1,0 +1,96 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1
+					],
+					"jsonFile" : "directory-.-Debug-f5ebdc15457944623624.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.10.0"
+					},
+					"projectIndex" : 0,
+					"source" : "."
+				},
+				{
+					"build" : "vocals",
+					"jsonFile" : "directory-vocals-Debug-91fb57708d0ec91ea137.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.16"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 1,
+					"source" : "/Users/gregg/Documents/vocals",
+					"targetIndexes" : 
+					[
+						0,
+						1
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"childIndexes" : 
+					[
+						1
+					],
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "codecall_android"
+				},
+				{
+					"directoryIndexes" : 
+					[
+						1
+					],
+					"name" : "vocals",
+					"parentIndex" : 0,
+					"targetIndexes" : 
+					[
+						0,
+						1
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 1,
+					"id" : "vocals::@344689107ccf9e27f606",
+					"jsonFile" : "target-vocals-Debug-b9fdfe384db351b98653.json",
+					"name" : "vocals",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "vocals_jni::@344689107ccf9e27f606",
+					"jsonFile" : "target-vocals_jni-Debug-cf2c8f0a0d96f5685ab5.json",
+					"name" : "vocals_jni",
+					"projectIndex" : 1
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/Users/gregg/Documents/vocals/kmp/androidApp/.cxx/Debug/z5q196p3/x86",
+		"source" : "/Users/gregg/Documents/vocals/kmp/androidApp/src/main/cpp"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}
