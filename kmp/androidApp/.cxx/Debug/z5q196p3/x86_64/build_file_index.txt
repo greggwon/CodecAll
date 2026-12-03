@@ -1,2 +1,0 @@
-/Users/gregg/Documents/vocals/CMakeLists.txt
-/Users/gregg/Documents/vocals/kmp/androidApp/src/main/cpp/CMakeLists.txt

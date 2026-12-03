@@ -1,5 +1,7 @@
 package org.wonderly.omnivox
 
+import androidx.compose.ui.graphics.toComposeImageBitmap
+
 import java.util.prefs.Preferences
 import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.AudioSystem
@@ -115,4 +117,13 @@ actual object Secrets {
             if (secret != null) println("password not saved: ${e.message}")
         }
     }
+}
+
+actual fun decodeImage(data: ByteArray): androidx.compose.ui.graphics.ImageBitmap? = try {
+    run {
+        val img = org.jetbrains.skia.Image.makeFromEncoded(data)
+        img.toComposeImageBitmap()
+    }
+} catch (e: Exception) {
+    null
 }

@@ -111,3 +111,27 @@ expect object Secrets {
 
 /** The local time, "HH:mm:ss". */
 expect fun clockTime(): String
+
+/** An HTTP answer: the status code and the body, whatever the status. */
+class HttpReply(val status: Int, val body: ByteArray) {
+    val text: String get() = body.decodeToString()
+}
+
+/**
+ * GET [url], or POST [form] (application/x-www-form-urlencoded) when it is
+ * given, so secrets travel in the body rather than in the URL. Null if the
+ * server could not be reached. Blocking: call on Dispatchers.IO.
+ */
+expect fun httpRequest(url: String, form: String? = null): HttpReply?
+
+/** Files in the app's cache folder (the OS may clear it). Blocking. */
+expect object CacheFiles {
+    fun read(name: String): ByteArray?
+    fun write(name: String, data: ByteArray)
+}
+
+/** The time now in UTC, for logbook records. */
+expect fun utcNow(): LocalNow
+
+/** A PNG/JPEG/GIF/WebP image, or null if it cannot be decoded. */
+expect fun decodeImage(data: ByteArray): androidx.compose.ui.graphics.ImageBitmap?

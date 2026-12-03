@@ -122,3 +122,62 @@ actual fun localNow(): LocalNow {
 private val CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss")
 
 actual fun clockTime(): String = LocalTime.now().format(CLOCK)
+
+actual fun httpRequest(url: String, form: String?): HttpReply? = try {
+    val c = URL(url).openConnection() as HttpURLConnection
+    c.connectTimeout = 10_000
+    c.readTimeout = 20_000
+    c.instanceFollowRedirects = true
+    c.setRequestProperty("User-Agent", "Omnivox")
+    if (form != null) {
+        c.requestMethod = "POST"
+        c.doOutput = true
+        c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
+        c.outputStream.use { it.write(form.encodeToByteArray()) }
+    }
+    val code = c.responseCode
+    val body = (if (code >= 400) c.errorStream else c.inputStream)?.use { it.readBytes() } ?: ByteArray(0)
+    HttpReply(code, body)
+} catch (e: Exception) {
+    null
+}
+
+actual object CacheFiles {
+    /** Set by Android at start (Context.cacheDir); desktop uses the OS's per-user cache folder. */
+    var root: java.io.File? = null
+
+    private fun dir(): java.io.File {
+        root?.let { return it }
+        val home = System.getProperty("user.home") ?: "."
+        val os = (System.getProperty("os.name") ?: "").lowercase()
+        val d = when {
+            os.contains("mac") -> java.io.File(home, "Library/Caches/Omnivox")
+            os.contains("win") -> java.io.File(System.getenv("LOCALAPPDATA") ?: home, "Omnivox/Cache")
+            else -> java.io.File(System.getenv("XDG_CACHE_HOME") ?: "$home/.cache", "omnivox")
+        }
+        root = d
+        return d
+    }
+
+    actual fun read(name: String): ByteArray? = try {
+        java.io.File(dir(), name).takeIf { it.isFile }?.readBytes()
+    } catch (e: Exception) {
+        null
+    }
+
+    actual fun write(name: String, data: ByteArray) {
+        try {
+            val f = java.io.File(dir(), name)
+            f.parentFile?.mkdirs()
+            val tmp = java.io.File(f.parentFile, f.name + ".part")
+            tmp.writeBytes(data)
+            if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
+        } catch (e: Exception) {
+        }
+    }
+}
+
+actual fun utcNow(): LocalNow {
+    val t = java.time.ZonedDateTime.now(java.time.ZoneOffset.UTC)
+    return LocalNow(t.year, t.monthValue, t.dayOfMonth, t.hour, t.minute, t.second)
+}

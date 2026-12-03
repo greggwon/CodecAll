@@ -38,6 +38,7 @@ import kotlin.math.roundToInt
 import org.wonderly.omnivox.AppState
 import org.wonderly.omnivox.Channel
 import org.wonderly.omnivox.Protocol
+import org.wonderly.omnivox.qrz.Qrz
 import org.wonderly.omnivox.Secrets
 import org.wonderly.omnivox.Settings
 import org.wonderly.omnivox.lookup.P25Hosts
@@ -50,6 +51,11 @@ fun SettingsDialog(state: AppState, onDismiss: () -> Unit) {
     var dmr by remember { mutableStateOf(if (s.dmrID == 0L) "" else s.dmrID.toString()) }
     var nxdn by remember { mutableStateOf(if (s.nxdnID == 0L) "" else s.nxdnID.toString()) }
     var location by remember { mutableStateOf(s.location) }
+    var qrzUser by remember { mutableStateOf(Qrz.username) }
+    var qrzPassword by remember { mutableStateOf("") }
+    var qrzKey by remember { mutableStateOf("") }
+    val hadPassword = remember { Qrz.hasSavedPassword() }
+    val hadKey = remember { Qrz.hasSavedApiKey() }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Settings") },
@@ -64,6 +70,48 @@ fun SettingsDialog(state: AppState, onDismiss: () -> Unit) {
                 NumberField(dmr, { dmr = it }, "DMR ID", "DMR login; P25 transmits it as your source ID")
                 NumberField(nxdn, { nxdn = it }, "NXDN ID", null)
                 OutlinedTextField(location, { location = it }, Modifier.fillMaxWidth(), label = { Text("EchoLink location") }, singleLine = true)
+                HorizontalDivider()
+                Text("QRZ.com", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    "Transmitting needs a QRZ.com account for your callsign: your QRZ login or your Logbook API key. " +
+                        "The login also shows heard stations' QRZ details and photos; the API key logs contacts.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedTextField(
+                    qrzUser, { qrzUser = it.trim() }, Modifier.fillMaxWidth(), label = { Text("QRZ username") }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
+                )
+                OutlinedTextField(
+                    qrzPassword, { qrzPassword = it }, Modifier.fillMaxWidth(), label = { Text("QRZ password") }, singleLine = true,
+                    placeholder = { if (hadPassword) Text("Saved — type to change") },
+                    visualTransformation = PasswordVisualTransformation(),
+                )
+                OutlinedTextField(
+                    qrzKey, { qrzKey = it.trim() }, Modifier.fillMaxWidth(), label = { Text("QRZ Logbook API key") }, singleLine = true,
+                    placeholder = { if (hadKey) Text("Saved — type to change") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    supportingText = { Text("From your QRZ logbook's Settings page. Saved in the system password store.") },
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(
+                        enabled = !Qrz.checking,
+                        onClick = {
+                            Qrz.signIn(
+                                qrzUser,
+                                qrzPassword.ifEmpty { if (hadPassword && qrzUser == Qrz.username) Qrz.savedPassword() ?: "" else "" },
+                                qrzKey.ifEmpty { if (hadKey) Qrz.savedApiKey() ?: "" else "" },
+                            ) {}
+                        },
+                    ) { Text(if (Qrz.checking) "Checking…" else "Sign in") }
+                    if (Qrz.loginCall != null || Qrz.logbookCall != null) TextButton(onClick = { Qrz.signOut() }) { Text("Sign out") }
+                }
+                val qrzState = when {
+                    Qrz.message.isNotEmpty() -> Qrz.message
+                    Qrz.loginCall != null || Qrz.logbookCall != null ->
+                        listOfNotNull(Qrz.loginCall?.let { "Signed in as $it." }, Qrz.logbookCall?.let { "Logbook: $it." }).joinToString(" ")
+                    else -> "Not signed in."
+                }
+                Text(qrzState, style = MaterialTheme.typography.bodySmall)
                 HorizontalDivider()
                 Text("Received audio", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                 Text("Volume boost: ${Settings.outGainDB.roundToInt()} dB", style = MaterialTheme.typography.bodyMedium)

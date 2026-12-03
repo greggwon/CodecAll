@@ -1,5 +1,7 @@
 package org.wonderly.omnivox
 
+import androidx.compose.ui.graphics.asImageBitmap
+
 import android.content.Context
 import android.content.SharedPreferences
 import android.media.AudioAttributes
@@ -92,6 +94,7 @@ actual object Store {
     fun init(context: Context) {
         prefs = context.applicationContext.getSharedPreferences("omnivox", Context.MODE_PRIVATE)
         Secrets.prefs = context.applicationContext.getSharedPreferences("omnivox.secrets", Context.MODE_PRIVATE)
+        CacheFiles.root = java.io.File(context.applicationContext.cacheDir, "omnivox")
     }
 
     actual fun get(key: String): String? = prefs?.getString(key, null)
@@ -156,3 +159,6 @@ actual object Secrets {
         }
     }
 }
+
+actual fun decodeImage(data: ByteArray): androidx.compose.ui.graphics.ImageBitmap? =
+    android.graphics.BitmapFactory.decodeByteArray(data, 0, data.size)?.asImageBitmap()

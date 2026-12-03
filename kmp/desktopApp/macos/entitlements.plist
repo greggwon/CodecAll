@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Omnivox (Mac App Store): the sandbox, with what the app does. -->
+<plist version="1.0">
+<dict>
+    <key>com.apple.security.app-sandbox</key>
+    <true/>
+    <!-- Reflectors, QRZ.com, radioid.net, the EchoLink directory. -->
+    <key>com.apple.security.network.client</key>
+    <true/>
+    <!-- EchoLink stations reach us on UDP 5198/5199. -->
+    <key>com.apple.security.network.server</key>
+    <true/>
+    <!-- Push to Talk. -->
+    <key>com.apple.security.device.audio-input</key>
+    <true/>
+    <!-- The bundled Java runtime compiles code as it runs. -->
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+    <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+    <true/>
+    <key>com.apple.security.cs.disable-library-validation</key>
+    <true/>
+    <key>com.apple.application-identifier</key>
+    <string>9S2QFHB63Q.org.wonderly.Omnivox</string>
+    <key>com.apple.developer.team-identifier</key>
+    <string>9S2QFHB63Q</string>
+    <!-- Keychain items (saved passwords) in the app's own group. -->
+    <key>keychain-access-groups</key>
+    <array>
+        <string>9S2QFHB63Q.org.wonderly.Omnivox</string>
+    </array>
+</dict>
+</plist>

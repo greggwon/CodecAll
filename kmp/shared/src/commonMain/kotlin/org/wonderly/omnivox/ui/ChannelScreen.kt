@@ -1,5 +1,7 @@
 package org.wonderly.omnivox.ui
 
+import androidx.compose.foundation.clickable
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -71,6 +73,8 @@ fun ChannelScreen(
     onSettings: () -> Unit,
 ) {
     val session = state.sessionFor(c)
+    var card by remember { mutableStateOf<Talker?>(null) }
+    card?.let { t -> if (session != null) StationCard(t, session) { card = null } }
     Scaffold(
         modifier,
         topBar = {
@@ -108,7 +112,7 @@ fun ChannelScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             item { ConnectionBar(state, c, session) }
-            item { NowTalking(session) }
+            item { NowTalking(session) { card = it } }
             session?.voiceNote?.let { note ->
                 item {
                     Text(note, Wide, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -117,7 +121,7 @@ fun ChannelScreen(
             item { PushToTalk(session) }
             if (session != null && session.lastHeard.isNotEmpty()) {
                 item { SectionTitle("Last heard") }
-                items(session.lastHeard, key = { it.hashCode() }) { HeardRow(it, session) }
+                items(session.lastHeard, key = { it.hashCode() }) { HeardRow(it, session) { card = it } }
             }
             item { Details(c, session) }
         }
@@ -182,11 +186,12 @@ private fun elapsedSince(mark: TimeSource.Monotonic.ValueTimeMark): Int {
 private fun mmss(s: Int) = "${s / 60}:${(s % 60).toString().padStart(2, '0')}"
 
 @Composable
-private fun NowTalking(session: Session?) {
+private fun NowTalking(session: Session?, onOpen: (Talker) -> Unit) {
     val t = session?.talker
     val txAt = session?.txStarted
     Box(
         Wide.height(150.dp).clip(RoundedCornerShape(20.dp))
+            .clickable(enabled = t != null && txAt == null) { t?.let(onOpen) }
             .background(
                 when {
                     txAt != null -> Failed.copy(alpha = 0.16f)
@@ -217,15 +222,25 @@ private fun NowTalking(session: Session?) {
             )
         } else {
             val u = t.user
-            Column(Modifier.align(Alignment.CenterStart)) {
+            val q = t.qrz
+            val call = u?.callsign ?: q?.call ?: t.callsign
+            val photo = q?.image
+            Column(Modifier.align(Alignment.CenterStart).padding(end = if (photo != null) 100.dp else 0.dp)) {
                 Text(
-                    u?.callsign ?: t.who, fontSize = if (u != null) 40.sp else 24.sp, fontWeight = FontWeight.Bold,
+                    call ?: t.who, fontSize = if (call != null) 40.sp else 24.sp, fontWeight = FontWeight.Bold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
-                if (u != null) {
-                    Text(listOf(u.name, u.place).filter { it.isNotEmpty() }.joinToString(" · "), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(t.who, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val about = listOf(u?.name?.ifEmpty { null } ?: q?.name ?: "", u?.place?.ifEmpty { null } ?: q?.qth ?: "")
+                    .filter { it.isNotEmpty() }.joinToString(" · ")
+                if (about.isNotEmpty()) {
+                    Text(about, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
+                if (call != null && call != t.who) {
+                    Text(t.who, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            if (photo != null) {
+                CachedImage(photo, Modifier.align(Alignment.BottomEnd).size(88.dp).clip(RoundedCornerShape(12.dp)))
             }
             Text(
                 mmss(elapsed(t)), Modifier.align(Alignment.TopEnd), fontFamily = FontFamily.Monospace,
@@ -300,20 +315,26 @@ private fun LevelMeter(dbfs: Double) {
 }
 
 @Composable
-private fun HeardRow(t: Talker, session: Session) {
+private fun HeardRow(t: Talker, session: Session, onOpen: (Talker) -> Unit) {
     val live = session.talker === t
-    Row(Wide.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Wide.clip(RoundedCornerShape(8.dp)).clickable { onOpen(t) }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(t.at, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             val u = t.user
+            val q = t.qrz
             Text(
-                if (u != null) "${u.callsign}  ${u.name}" else t.who,
+                when {
+                    u != null -> "${u.callsign}  ${u.name}"
+                    q != null -> "${q.call}  ${q.name}"
+                    else -> t.who
+                },
                 style = MaterialTheme.typography.bodyMedium, fontWeight = if (live) FontWeight.SemiBold else FontWeight.Normal,
                 color = if (live) Talking else MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
-            if (u != null && u.place.isNotEmpty()) {
-                Text(u.place, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val place = u?.place?.ifEmpty { null } ?: q?.qth ?: ""
+            if (place.isNotEmpty()) {
+                Text(place, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Text(

@@ -155,6 +155,115 @@ or
 		
 to rebuild every platform's library too and also rebuilds codecall.jar.
 
+## Omnivox: building releases for testers
+
+Omnivox (`kmp/`, with the iOS shell in `Omnivox/`) is the cross-platform app
+for iOS, macOS, Android, Windows and Linux. Run these scripts from the
+repository root. Each one writes its build into `dist/`, which git ignores.
+
+| Platform | Command | Result | Signed with |
+|---|---|---|---|
+| iPhone, iPad | `tools/release-ios.sh` (`--upload` also sends it to TestFlight) | `dist/Omnivox.ipa` | Apple Distribution (Xcode automatic signing) |
+| Mac (App Store / TestFlight) | `tools/release-mac-appstore.sh` | `dist/Omnivox-<v>.pkg` | 3rd Party Mac Developer Application + Installer |
+| Android (sideload) | `tools/release-android.sh` | `dist/Omnivox-<v>.apk` | `~/.config/omnivox/omnivox-release.jks` |
+| Windows x64 | `tools/package-windows.sh` (Docker) | `dist/Omnivox-<v>-windows-x64.zip`, `…-setup.exe` | unsigned |
+| Linux x86_64 / aarch64 | `tools/package-linux.sh [x86_64\|aarch64\|all]` (Docker) | `dist/Omnivox-<v>-<arch>.AppImage` | unsigned |
+
+What you need:
+
+- JDK 17. The scripts find it with `/usr/libexec/java_home -v 17`.
+- Xcode, for the iOS and Mac builds.
+- Docker Desktop, running, for the Windows and Linux builds. These are built
+  entirely in containers from `tools/docker/`: the Windows Java runtime is
+  linked from the Windows JDK's modules, and the launcher and installer are
+  made with Linux tools (Launch4j, NSIS).
+
+**Version numbers.**
+
+- `kmp/gradle.properties` holds `omnivox.version` (for example 1.0.0) and
+  `omnivox.build` (for example 1). The desktop and Android builds use them.
+- The Xcode project has its own `MARKETING_VERSION` and
+  `CURRENT_PROJECT_VERSION`. Keep them the same as the Gradle values.
+- App Store Connect refuses two uploads with the same build number, so raise
+  `omnivox.build` and `CURRENT_PROJECT_VERSION` before every upload.
+
+**Half-rate codec.** Every release includes the AMBE+2-compatible half-rate
+modes used by DMR, YSF and NXDN. Two settings turn them on, and both must stay
+on:
+
+- `vocals.hr=true` in `kmp/gradle.properties`;
+- `HR=1` when building the native libraries.
+
+If you run plain `make app` it rebuilds `build/native` *without* half-rate. Run
+`make jni HR=1` (or `make jni-all HR=1`) afterwards to put it back. See
+[docs/PATENTS.md](docs/PATENTS.md).
+
+**Getting it to testers.**
+
+- **iOS and Mac:** testers join through TestFlight. Add them in App Store
+  Connect, under TestFlight.
+- **Android:** send the `.apk`. Testers allow "Install unknown apps" for their
+  browser or file app, then open the file.
+- **Windows:** send `setup.exe`. It installs for the current user and needs no
+  admin rights. The `.zip` is a portable copy: unzip it and run `Omnivox.exe`.
+  Both are unsigned, so SmartScreen warns; testers click "More info", then
+  "Run anyway".
+- **Linux:** send the AppImage for the tester's architecture. They run
+  `chmod +x Omnivox-*.AppImage` and then start it.
+
+### One-time setup
+
+**App Store Connect.** Under Apps, choose **+ New App**:
+
+- name Omnivox;
+- bundle ID `org.wonderly.Omnivox`;
+- platforms **iOS and macOS**.
+
+One record covers both; the Mac build is a separate binary with the same
+bundle ID.
+
+**Mac App Store signing.** The Compose packager looks for the older
+certificate names.
+
+1. At developer.apple.com, under Certificates, create two certificates and
+   double-click each to add it to the login keychain:
+   - **Mac App Distribution**. It installs as "3rd Party Mac Developer
+     Application: GREGG WONDERLY (9S2QFHB63Q)".
+   - **Mac Installer Distribution**. It installs as "3rd Party Mac Developer
+     Installer: …".
+2. Under Profiles, choose **+**, then Distribution, then **Mac App Store
+   Connect**:
+   - App ID `org.wonderly.Omnivox`;
+   - the Mac App Distribution certificate;
+   - save it as `kmp/desktopApp/macos/Omnivox_Mac_App_Store.provisionprofile`
+     (git ignores it).
+3. Run `tools/release-mac-appstore.sh`. Upload the `.pkg` with the
+   **Transporter** app, or with `xcrun altool --upload-app -t macos …`.
+
+How the Mac build is made:
+
+- It builds in a temporary copy of `kmp/`, so it never disturbs a running
+  `:desktopApp:run`.
+- It is Apple-silicon only for now.
+- The sandbox entitlements are in `kmp/desktopApp/macos/`.
+
+**Android release key.** `tools/android-keystore.sh` has already been run
+once. It made `~/.config/omnivox/omnivox-release.jks` and
+`android-signing.properties`.
+
+- **Back up both files.** An installed APK only accepts updates signed with the
+  same key.
+- Never commit either file.
+
+**Icons.** `kmp/branding/make_icons.py` draws the placeholder icon and writes
+every size: the iOS asset, `.icns`, `.ico`, `.png` and the Android mipmaps. To
+use real artwork, replace `icon-1024.png` and `icon-rounded-1024.png`, then
+rerun the script.
+
+More detail is in [kmp/DISTRIBUTION.md](kmp/DISTRIBUTION.md). Day-to-day
+development builds (`./gradlew :desktopApp:run` and others) are listed in
+[kmp/README.md](kmp/README.md).
+
 
 ## More
 

@@ -75,6 +75,7 @@ class AppState {
 
     init {
         syncEchoLink()
+        org.wonderly.omnivox.qrz.Qrz.start()
     }
 
     fun sessionFor(c: Channel): Session? = session?.takeIf { it.channel.key == c.key }

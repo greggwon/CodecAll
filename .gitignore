@@ -1,4 +1,7 @@
 brandmeister/
+.cxx/
+xcuserdata/
+kmp/branding/Omnivox.iconset/
 build/
 refs/
 *.o
@@ -11,3 +14,6 @@ examples/android/build/
 examples/android/app/build/
 examples/android/app/.cxx/
 examples/android/local.properties
+
+# Packaged Omnivox builds (tools/package-*.sh)
+dist/

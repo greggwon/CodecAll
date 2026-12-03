@@ -11,6 +11,8 @@ import org.wonderly.omnivox.audio.MicInput
 import org.wonderly.omnivox.audio.Player
 import org.wonderly.omnivox.lookup.P25Hosts
 import org.wonderly.omnivox.lookup.RadioIDs
+import org.wonderly.omnivox.qrz.Qrz
+import org.wonderly.omnivox.qrz.QrzStation
 import org.wonderly.omnivox.net.BMTerminalLink
 import org.wonderly.omnivox.net.DMREngine
 import org.wonderly.omnivox.net.DMRLink
@@ -34,6 +36,20 @@ const val MAX_SECONDS = 180
 /** Someone talking, or who talked: what the link said and what radioid.net knows. */
 class Talker(val who: String, val id: Int, val at: String) {
     var user by mutableStateOf<RadioIDs.User?>(null)
+    /** QRZ.com's record, once looked up (at most once per callsign per run). */
+    var qrz by mutableStateOf<QrzStation?>(null)
+
+    /** The talker's callsign: from the radio ID lookup, or the first word the network gave. */
+    val callsign: String?
+        get() = user?.callsign ?: if (id != 0) null else who.trim().substringBefore(' ').uppercase().takeIf { w ->
+            w.length in 3..12 && w.any(Char::isDigit) && w.any(Char::isLetter) && w.all { it.isLetterOrDigit() || it == '/' || it == '-' }
+        }?.substringBefore('-')
+
+    /** Looks the talker up on QRZ.com (cached per run). */
+    fun lookUpQrz() {
+        val c = callsign ?: return
+        if (qrz == null) Qrz.lookup(c) { qrz = it }
+    }
     var seconds by mutableStateOf(0)
     val started = TimeSource.Monotonic.markNow()
 }
@@ -87,10 +103,15 @@ class Session(val channel: Channel, val station: Station, private val password: 
     /** The engine's note on voice it cannot play faithfully yet (read with packets, which change with each frame). */
     val voiceNote: String? get() = if (packets >= 0) engine?.note else null
 
-    val canTransmit get() = status == Status.CONNECTED && engine?.canTransmit == true
+    val canTransmit get() = status == Status.CONNECTED && engine?.canTransmit == true && Qrz.authorizes(station.callsign)
 
-    /** What the network still needs before it can transmit, when connected. */
-    val txNeeds get() = engine?.takeIf { status == Status.CONNECTED && !it.canTransmit }?.txNeeds
+    /** What is still needed before it can transmit, when connected: the network's needs, then QRZ's. */
+    val txNeeds: String?
+        get() {
+            if (status != Status.CONNECTED) return null
+            engine?.takeIf { !it.canTransmit }?.let { return it.txNeeds }
+            return Qrz.txNeeds(station.callsign)
+        }
 
     fun connect() {
         scope.launch {
@@ -221,7 +242,7 @@ class Session(val channel: Channel, val station: Station, private val password: 
         talker = t
         lastHeard.add(0, t)
         if (lastHeard.size > 50) lastHeard.removeAt(lastHeard.size - 1)
-        if (id != 0) RadioIDs.lookup(id) { t.user = it }
+        if (id != 0) RadioIDs.lookup(id) { t.user = it; t.lookUpQrz() } else t.lookUpQrz()
     }
 
     /** PTT pressed: microphone -> encoder -> engine -> link until stopTransmit(). */
