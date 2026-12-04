@@ -436,11 +436,12 @@ impl Decoder {
                     } else if imbe.decode(&u, &mut p) < 0 {
                         -1
                     } else {
-                        0
+                        // voc_decode reports the bits the FEC corrected.
+                        et
                     }
                 } else {
                     let u: &[u8; IMBE_BITS] = bits[..IMBE_BITS].try_into().unwrap();
-                    imbe.decode(u, &mut p)
+                    imbe.decode(u, &mut p).min(0)
                 };
                 sy.synthesize(&p, pcm);
                 ret
