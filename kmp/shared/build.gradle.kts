@@ -21,7 +21,7 @@ kotlin {
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         val libDir = layout.buildDirectory.dir("vocals/${target.name}").get().asFile
         val build = tasks.register<Exec>("buildVocals${target.name.replaceFirstChar { it.uppercase() }}") {
-            val triple = if (target.name == "iosArm64") "arm64-apple-ios16.0" else "arm64-apple-ios16.0-simulator"
+            val triple = if (target.name == "iosArm64") "arm64-apple-ios26.0" else "arm64-apple-ios26.0-simulator"
             val sdk = if (target.name == "iosArm64") "iphoneos" else "iphonesimulator"
             workingDir = rootDir.parentFile
             commandLine(

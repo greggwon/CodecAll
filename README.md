@@ -182,10 +182,13 @@ What you need:
 
 - `kmp/gradle.properties` holds `omnivox.version` (for example 1.0.0) and
   `omnivox.build` (for example 1). The desktop and Android builds use them.
-- The Xcode project has its own `MARKETING_VERSION` and
-  `CURRENT_PROJECT_VERSION`. Keep them the same as the Gradle values.
-- App Store Connect refuses two uploads with the same build number, so raise
-  `omnivox.build` and `CURRENT_PROJECT_VERSION` before every upload.
+- `tools/release-ios.sh` passes both numbers to `xcodebuild` and copies
+  them into the Xcode project. Don't edit the build number in Xcode: Xcode
+  doesn't save that change to the project file until a build-and-run, so an
+  archive can still go out with the old number.
+- App Store Connect refuses two uploads with the same build number.
+  `tools/release-ios.sh --bump --upload` raises `omnivox.build` by one and then
+  uploads.
 
 **Half-rate codec.** Every release includes the AMBE+2-compatible half-rate
 modes used by DMR, YSF and NXDN. Two settings turn them on, and both must stay

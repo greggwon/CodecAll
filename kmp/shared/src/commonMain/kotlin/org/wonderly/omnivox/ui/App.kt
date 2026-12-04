@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.wonderly.omnivox.AppState
 import org.wonderly.omnivox.Channel
+import org.wonderly.omnivox.Protocol
 
 /**
  * The whole app, on every platform: the channel list and the selected
@@ -30,6 +31,8 @@ fun App(state: AppState = remember { AppState() }) {
             var settings by remember { mutableStateOf(false) }
             var editing by remember { mutableStateOf<Channel?>(null) }
             var adding by remember { mutableStateOf(false) }
+            // Add, step two: the details sheet for a new channel, from a template or a network.
+            var draft by remember { mutableStateOf<Channel?>(null) }
             // Phone: whether the channel is open over the list.
             var showChannel by remember { mutableStateOf(false) }
 
@@ -74,10 +77,31 @@ fun App(state: AppState = remember { AppState() }) {
                 SettingsDialog(state, onDismiss = { settings = false })
             }
             if (adding) {
-                ChannelEditor(null, "", onDismiss = { adding = false }) { c, password ->
+                AddChannelDialog(
+                    onDismiss = { adding = false },
+                    onTemplate = { t ->
+                        adding = false
+                        val c = copyOf(t)
+                        // Complete templates go straight in; one that still needs a
+                        // talkgroup (TGIF) or a password opens the details sheet.
+                        if (c.missing() == null && (!c.protocol.needsPassword || state.password(c).isNotEmpty())) {
+                            state.add(c)
+                            showChannel = true
+                        } else {
+                            draft = c
+                        }
+                    },
+                    onNetwork = { p ->
+                        adding = false
+                        draft = Channel(p, "", talkgroup = 0, module = "")
+                    },
+                )
+            }
+            draft?.let { d ->
+                ChannelEditor(null, state.password(d), onDismiss = { draft = null }, draft = d) { c, password ->
                     state.add(c)
                     state.setPassword(c, password)
-                    adding = false
+                    draft = null
                     showChannel = true
                 }
             }

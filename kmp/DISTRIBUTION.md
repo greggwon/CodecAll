@@ -12,11 +12,17 @@ Every build lands in `dist/` (gitignored). Run the scripts from the repository r
 
 ## Version numbers
 
-`kmp/gradle.properties` holds `omnivox.version` (1.0.0) and `omnivox.build` (1),
-used by the desktop and Android builds. The Xcode project has its own
-`MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`: keep them in step. App Store
-Connect refuses a second upload with the same build number, so raise
-`omnivox.build` (and `CURRENT_PROJECT_VERSION`) for every upload.
+`kmp/gradle.properties` holds `omnivox.version` and `omnivox.build`. Every
+build uses them: desktop, Android, and iOS. `tools/release-ios.sh` passes them
+to `xcodebuild` and copies them into the Xcode project.
+
+Don't change the build number in Xcode's target editor. Xcode doesn't write
+that edit to `project.pbxproj` until a build-and-run, so an archive made right
+after the edit can still carry the old number.
+
+App Store Connect refuses a second upload with the same build number.
+`tools/release-ios.sh --bump --upload` raises `omnivox.build` by one and then
+uploads.
 
 ## Half-rate codec
 

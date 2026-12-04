@@ -106,9 +106,11 @@ private fun ChannelRow(c: Channel, session: Session?, selected: Boolean, onClick
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             val talker = session?.talker
+            val last = session?.lastHeard?.firstOrNull()?.takeIf { session.status == Session.Status.CONNECTED }
             Text(
                 when {
                     talker != null -> "▶ " + (talker.user?.callsign ?: talker.who)
+                    last != null -> "Last: " + (last.user?.callsign ?: last.who)
                     c.title.isNotBlank() -> c.name
                     else -> c.host.ifBlank { "Looked up when connecting" }
                 },

@@ -187,7 +187,10 @@ private fun mmss(s: Int) = "${s / 60}:${(s % 60).toString().padStart(2, '0')}"
 
 @Composable
 private fun NowTalking(session: Session?, onOpen: (Talker) -> Unit) {
-    val t = session?.talker
+    // After the end of a transmission the last talker stays up, marked as
+    // ended, so there's time to read who it was.
+    val live = session?.talker
+    val t = live ?: session?.lastHeard?.firstOrNull()?.takeIf { session.status == Session.Status.CONNECTED }
     val txAt = session?.txStarted
     Box(
         Wide.height(150.dp).clip(RoundedCornerShape(20.dp))
@@ -195,7 +198,7 @@ private fun NowTalking(session: Session?, onOpen: (Talker) -> Unit) {
             .background(
                 when {
                     txAt != null -> Failed.copy(alpha = 0.16f)
-                    t != null -> Talking.copy(alpha = 0.16f)
+                    live != null -> Talking.copy(alpha = 0.16f)
                     else -> MaterialTheme.colorScheme.surfaceContainer
                 }
             )
@@ -242,10 +245,17 @@ private fun NowTalking(session: Session?, onOpen: (Talker) -> Unit) {
             if (photo != null) {
                 CachedImage(photo, Modifier.align(Alignment.BottomEnd).size(88.dp).clip(RoundedCornerShape(12.dp)))
             }
-            Text(
-                mmss(elapsed(t)), Modifier.align(Alignment.TopEnd), fontFamily = FontFamily.Monospace,
-                color = Talking, fontWeight = FontWeight.SemiBold,
-            )
+            if (live != null) {
+                Text(
+                    "● " + mmss(elapsed(t)), Modifier.align(Alignment.TopEnd), fontFamily = FontFamily.Monospace,
+                    color = Talking, fontWeight = FontWeight.SemiBold,
+                )
+            } else {
+                Text(
+                    "ended · " + mmss(t.seconds), Modifier.align(Alignment.TopEnd), fontFamily = FontFamily.Monospace,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

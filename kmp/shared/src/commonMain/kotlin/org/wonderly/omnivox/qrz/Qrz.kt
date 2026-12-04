@@ -70,12 +70,27 @@ object Qrz {
     var subscriber by mutableStateOf(false)
         private set
 
+    /** Why the QRZ login last failed (wrong password, unreachable), or null. */
+    var loginError by mutableStateOf<String?>(null)
+        private set
+    /** Why the Logbook API key last failed, or null. */
+    var keyError by mutableStateOf<String?>(null)
+        private set
+    /** Whether a QRZ password / Logbook API key is in the password store. */
+    var passwordSaved by mutableStateOf(Secrets.get(PASSWORD) != null)
+        private set
+    var apiKeySaved by mutableStateOf(Secrets.get(API_KEY) != null)
+        private set
+
     private var sessionKey: String? = null
     private var loginBlockedUntil: TimeSource.Monotonic.ValueTimeMark? = null
     private var started = false
 
-    fun hasSavedPassword() = Secrets.get(PASSWORD) != null
-    fun hasSavedApiKey() = Secrets.get(API_KEY) != null
+    fun hasSavedPassword() = passwordSaved
+    fun hasSavedApiKey() = apiKeySaved
+
+    private fun savePassword(pw: String?) { Secrets.put(PASSWORD, pw); passwordSaved = Secrets.get(PASSWORD) != null }
+    private fun saveApiKey(key: String?) { Secrets.put(API_KEY, key); apiKeySaved = Secrets.get(API_KEY) != null }
 
     /** For re-checking from Settings without retyping; never shown. */
     internal fun savedPassword() = Secrets.get(PASSWORD)
@@ -108,13 +123,32 @@ object Qrz {
 
     // ---- signing in ------------------------------------------------------------
 
-    /** Signs in with the saved credentials, once, at start. */
+    /**
+     * Signs in with the saved credentials, once, at start. If QRZ can't be
+     * reached yet (no network at launch, waking from sleep) it tries again
+     * after 5, 15, 30 and 60 seconds, then every 2 minutes, so a saved
+     * login isn't mistaken for a missing one.
+     */
     fun start() {
         if (started) return
         started = true
         val pw = Secrets.get(PASSWORD)
         val key = Secrets.get(API_KEY)
-        if ((username.isNotEmpty() && pw != null) || key != null) signIn(username, pw ?: "", key ?: "", save = false) {}
+        if ((username.isEmpty() || pw == null) && key == null) return
+        scope.launch {
+            val waits = listOf(5, 15, 30, 60)
+            var attempt = 0
+            while (true) {
+                var unreachable = false
+                val finished = kotlinx.coroutines.CompletableDeferred<Unit>()
+                signIn(username, pw ?: "", key ?: "", save = false) { finished.complete(Unit) }
+                finished.await()
+                if (message.contains("could not be reached") || message.contains("server error")) unreachable = true
+                if (!unreachable || loginCall != null || logbookCall != null) return@launch
+                kotlinx.coroutines.delay((waits.getOrNull(attempt++) ?: 120).seconds)
+                if (loginCall != null || logbookCall != null) return@launch // signed in from Settings meanwhile
+            }
+        }
     }
 
     /**
@@ -137,30 +171,37 @@ object Qrz {
                 val r = withContext(Dispatchers.IO) { xmlLogin(u, password) }
                 if (r.error == null) {
                     ok = true
-                    if (save) Secrets.put(PASSWORD, password)
+                    loginError = null
+                    if (save) savePassword(password)
                     notes.add("Signed in as ${loginCall}" + if (subscriber) " (XML subscriber)." else " (no XML subscription: lookups are limited).")
                 } else {
+                    loginCall = null
+                    loginError = r.error
                     notes.add("QRZ login: ${r.error}")
                 }
             } else {
                 loginCall = null
+                loginError = null
                 sessionKey = null
-                if (save) Secrets.put(PASSWORD, null)
+                if (save) savePassword(null)
             }
             if (key.isNotEmpty()) {
                 val (call, error) = withContext(Dispatchers.IO) { logbookStatus(key) }
                 if (call != null) {
                     ok = true
                     logbookCall = call
-                    if (save) Secrets.put(API_KEY, key)
+                    keyError = null
+                    if (save) saveApiKey(key)
                     notes.add("Logbook API key works for $call.")
                 } else {
                     logbookCall = null
+                    keyError = error
                     notes.add("Logbook API key: $error")
                 }
             } else {
                 logbookCall = null
-                if (save) Secrets.put(API_KEY, null)
+                keyError = null
+                if (save) saveApiKey(null)
             }
             checking = false
             message = notes.joinToString(" ")
@@ -174,9 +215,11 @@ object Qrz {
         logbookCall = null
         sessionKey = null
         subscriber = false
+        loginError = null
+        keyError = null
         message = "Signed out."
-        Secrets.put(PASSWORD, null)
-        Secrets.put(API_KEY, null)
+        savePassword(null)
+        saveApiKey(null)
     }
 
     private class LoginResult(val error: String?)

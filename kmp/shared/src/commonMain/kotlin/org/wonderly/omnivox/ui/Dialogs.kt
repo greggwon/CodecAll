@@ -51,11 +51,7 @@ fun SettingsDialog(state: AppState, onDismiss: () -> Unit) {
     var dmr by remember { mutableStateOf(if (s.dmrID == 0L) "" else s.dmrID.toString()) }
     var nxdn by remember { mutableStateOf(if (s.nxdnID == 0L) "" else s.nxdnID.toString()) }
     var location by remember { mutableStateOf(s.location) }
-    var qrzUser by remember { mutableStateOf(Qrz.username) }
-    var qrzPassword by remember { mutableStateOf("") }
-    var qrzKey by remember { mutableStateOf("") }
-    val hadPassword = remember { Qrz.hasSavedPassword() }
-    val hadKey = remember { Qrz.hasSavedApiKey() }
+    val qrz = remember { QrzForm() }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Settings") },
@@ -71,47 +67,7 @@ fun SettingsDialog(state: AppState, onDismiss: () -> Unit) {
                 NumberField(nxdn, { nxdn = it }, "NXDN ID", null)
                 OutlinedTextField(location, { location = it }, Modifier.fillMaxWidth(), label = { Text("EchoLink location") }, singleLine = true)
                 HorizontalDivider()
-                Text("QRZ.com", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-                Text(
-                    "Transmitting needs a QRZ.com account for your callsign: your QRZ login or your Logbook API key. " +
-                        "The login also shows heard stations' QRZ details and photos; the API key logs contacts.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                OutlinedTextField(
-                    qrzUser, { qrzUser = it.trim() }, Modifier.fillMaxWidth(), label = { Text("QRZ username") }, singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
-                )
-                OutlinedTextField(
-                    qrzPassword, { qrzPassword = it }, Modifier.fillMaxWidth(), label = { Text("QRZ password") }, singleLine = true,
-                    placeholder = { if (hadPassword) Text("Saved — type to change") },
-                    visualTransformation = PasswordVisualTransformation(),
-                )
-                OutlinedTextField(
-                    qrzKey, { qrzKey = it.trim() }, Modifier.fillMaxWidth(), label = { Text("QRZ Logbook API key") }, singleLine = true,
-                    placeholder = { if (hadKey) Text("Saved — type to change") },
-                    visualTransformation = PasswordVisualTransformation(),
-                    supportingText = { Text("From your QRZ logbook's Settings page. Saved in the system password store.") },
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(
-                        enabled = !Qrz.checking,
-                        onClick = {
-                            Qrz.signIn(
-                                qrzUser,
-                                qrzPassword.ifEmpty { if (hadPassword && qrzUser == Qrz.username) Qrz.savedPassword() ?: "" else "" },
-                                qrzKey.ifEmpty { if (hadKey) Qrz.savedApiKey() ?: "" else "" },
-                            ) {}
-                        },
-                    ) { Text(if (Qrz.checking) "Checking…" else "Sign in") }
-                    if (Qrz.loginCall != null || Qrz.logbookCall != null) TextButton(onClick = { Qrz.signOut() }) { Text("Sign out") }
-                }
-                val qrzState = when {
-                    Qrz.message.isNotEmpty() -> Qrz.message
-                    Qrz.loginCall != null || Qrz.logbookCall != null ->
-                        listOfNotNull(Qrz.loginCall?.let { "Signed in as $it." }, Qrz.logbookCall?.let { "Logbook: $it." }).joinToString(" ")
-                    else -> "Not signed in."
-                }
-                Text(qrzState, style = MaterialTheme.typography.bodySmall)
+                QrzSection(qrz, call)
                 HorizontalDivider()
                 Text("Received audio", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                 Text("Volume boost: ${Settings.outGainDB.roundToInt()} dB", style = MaterialTheme.typography.bodyMedium)
@@ -130,11 +86,128 @@ fun SettingsDialog(state: AppState, onDismiss: () -> Unit) {
         confirmButton = {
             TextButton(onClick = {
                 state.updateStation(s.copy(callsign = call.trim(), dmrID = dmr.toLongOrNull() ?: 0, nxdnID = nxdn.toLongOrNull() ?: 0, location = location.trim()))
+                // QRZ details typed but not yet checked with Sign in: check and save them now.
+                qrz.submitIfChanged()
                 onDismiss()
             }) { Text("Save") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
+}
+
+/** The QRZ part of Settings: what is typed while changing the sign-in. */
+private class QrzForm {
+    var editing by mutableStateOf(Qrz.loginCall == null && Qrz.logbookCall == null && !Qrz.checking)
+    var user by mutableStateOf(Qrz.username)
+    var password by mutableStateOf("")
+    var key by mutableStateOf("")
+    var submitted by mutableStateOf(false)
+
+    /**
+     * Checks the fields with QRZ and saves what works. A blank password or
+     * key keeps the saved one (the password only for the same username).
+     */
+    fun submit() {
+        submitted = true
+        Qrz.signIn(
+            user,
+            password.ifEmpty { if (Qrz.passwordSaved && user.equals(Qrz.username, ignoreCase = true)) Qrz.savedPassword() ?: "" else "" },
+            key.ifEmpty { if (Qrz.apiKeySaved) Qrz.savedApiKey() ?: "" else "" },
+        ) { ok -> if (ok) { editing = false; password = ""; key = "" } }
+    }
+
+    fun submitIfChanged() {
+        if (editing && (password.isNotEmpty() || key.isNotEmpty() || !user.equals(Qrz.username, ignoreCase = true))) submit()
+    }
+}
+
+/** One credential's line: a mark, what it is, and its state. */
+@Composable
+private fun CredentialLine(ok: Boolean?, title: String, detail: String) {
+    Row(verticalAlignment = Alignment.Top) {
+        Text(
+            when (ok) { true -> "✓"; false -> "✕"; null -> "–" },
+            color = when (ok) { true -> Live; false -> Failed; null -> MaterialTheme.colorScheme.onSurfaceVariant },
+            style = MaterialTheme.typography.titleMedium, modifier = Modifier.width(24.dp),
+        )
+        Column {
+            Text(title, style = MaterialTheme.typography.bodyMedium)
+            Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/**
+ * QRZ.com in Settings. Signed in: what is proven and saved (login, Logbook
+ * API key), whether this station may transmit, Change and Sign out. Not
+ * signed in, or changing: the username, password and key fields.
+ */
+@Composable
+private fun QrzSection(form: QrzForm, callsign: String) {
+    Text("QRZ.com", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+    val loginLine: Pair<Boolean?, String> = when {
+        Qrz.loginCall != null -> true to "Signed in as ${Qrz.loginCall}" +
+            (if (Qrz.subscriber) " · XML subscriber" else " · no XML subscription (limited lookups)") +
+            (if (Qrz.passwordSaved) " · password saved" else "")
+        Qrz.loginError != null -> false to "${Qrz.loginError}" + if (Qrz.passwordSaved) " · password saved" else ""
+        Qrz.passwordSaved -> null to "Password saved for ${Qrz.username}; not signed in yet"
+        else -> null to "Not provided. Gives heard stations' QRZ details and photos."
+    }
+    val keyLine: Pair<Boolean?, String> = when {
+        Qrz.logbookCall != null -> true to "Works for ${Qrz.logbookCall}'s logbook · key saved"
+        Qrz.keyError != null -> false to "${Qrz.keyError}" + if (Qrz.apiKeySaved) " · key saved" else ""
+        Qrz.apiKeySaved -> null to "Key saved; not checked yet"
+        else -> null to "Not provided. Needed to log contacts to your QRZ logbook."
+    }
+    val signedIn = Qrz.loginCall != null || Qrz.logbookCall != null
+    if (Qrz.checking) {
+        Text("Checking with QRZ.com…", style = MaterialTheme.typography.bodyMedium)
+    }
+    if (!form.editing) {
+        CredentialLine(loginLine.first, "QRZ login" + if (Qrz.username.isNotEmpty()) " (${Qrz.username})" else "", loginLine.second)
+        CredentialLine(keyLine.first, "Logbook API key", keyLine.second)
+        val tx = Qrz.txNeeds(callsign)
+        CredentialLine(tx == null, "Transmit", tx ?: "Allowed for ${callsign.ifBlank { "your callsign" }}")
+        Row {
+            TextButton(onClick = { form.user = Qrz.username; form.password = ""; form.key = ""; form.editing = true }) {
+                Text(if (signedIn || Qrz.passwordSaved || Qrz.apiKeySaved) "Change" else "Sign in")
+            }
+            if (signedIn || Qrz.passwordSaved || Qrz.apiKeySaved) TextButton(onClick = { Qrz.signOut() }) { Text("Sign out", color = Failed) }
+        }
+        return
+    }
+    Text(
+        "Transmitting needs a QRZ.com account for your callsign: your QRZ login, your Logbook API key, or both. " +
+            "The login shows heard stations' QRZ details and photos; the API key logs contacts.",
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    OutlinedTextField(
+        form.user, { form.user = it.trim() }, Modifier.fillMaxWidth(), label = { Text("QRZ username") }, singleLine = true,
+        // Sent to QRZ exactly as typed: no forced capitals or autocorrect.
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
+    )
+    OutlinedTextField(
+        form.password, { form.password = it }, Modifier.fillMaxWidth(), label = { Text("QRZ password") }, singleLine = true,
+        visualTransformation = PasswordVisualTransformation(),
+        supportingText = {
+            Text(if (Qrz.passwordSaved) "A password is saved for ${Qrz.username}. Leave blank to keep it." else "Saved in the system password store.")
+        },
+    )
+    OutlinedTextField(
+        form.key, { form.key = it.trim() }, Modifier.fillMaxWidth(), label = { Text("QRZ Logbook API key") }, singleLine = true,
+        visualTransformation = PasswordVisualTransformation(),
+        supportingText = {
+            Text(if (Qrz.apiKeySaved) "A key is saved. Leave blank to keep it." else "From your QRZ logbook's Settings page. Saved in the system password store.")
+        },
+    )
+    if (form.submitted && !Qrz.checking) {
+        if (Qrz.loginError != null) CredentialLine(false, "QRZ login", Qrz.loginError!!)
+        if (Qrz.keyError != null) CredentialLine(false, "Logbook API key", Qrz.keyError!!)
+    }
+    Row {
+        TextButton(enabled = !Qrz.checking, onClick = { form.submit() }) { Text(if (Qrz.checking) "Checking…" else "Sign in") }
+        if (signedIn || Qrz.passwordSaved || Qrz.apiKeySaved) TextButton(onClick = { form.editing = false }) { Text("Cancel") }
+    }
 }
 
 @Composable
@@ -155,7 +228,82 @@ private fun NumberField(value: String, set: (String) -> Unit, label: String, hel
     )
 }
 
-/** Adds a channel (original null: from a preset or from scratch) or edits one. */
+/**
+ * What a channel still needs before it can connect, or null when it is
+ * complete: the reflector, talkgroup, room or station, the module, the host.
+ */
+internal fun Channel.missing(): String? = when {
+    protocol == Protocol.P25 && id.trim().toIntOrNull() == null -> "Enter the reflector number."
+    protocol == Protocol.NXDN && id.trim().toIntOrNull()?.takeIf { it in 1..65535 } == null -> "Enter the talkgroup (1-65535)."
+    protocol == Protocol.DMR && talkgroup <= 0 -> "Enter the talkgroup."
+    protocol == Protocol.DSTAR && id.isBlank() -> "Enter the reflector (for example XRF458)."
+    protocol == Protocol.DSTAR && module.trim().uppercase().firstOrNull() !in 'A'..'Z' -> "Enter the module letter (A-Z)."
+    protocol == Protocol.ECHOLINK && id.isBlank() -> "Enter the station or node (for example W0FH-L)."
+    protocol != Protocol.P25 && protocol != Protocol.ECHOLINK && host.isBlank() -> "Enter the host."
+    else -> null
+}
+
+/** A new channel like [c], with its own key. */
+internal fun copyOf(c: Channel) = Channel(c.protocol, c.id, c.host, c.port, c.talkgroup, c.module, c.title)
+
+/** The settings a template brings, in one line: "talkgroup 9990 · 3104.master.brandmeister.network:54006". */
+private fun summary(c: Channel): String {
+    val what = when (c.protocol) {
+        Protocol.DMR -> if (c.talkgroup > 0) "talkgroup ${c.talkgroup}" else "talkgroup: you choose"
+        Protocol.DSTAR -> "${c.id} module ${c.module}"
+        Protocol.YSF -> "room ${c.id}"
+        else -> "${c.protocol.idLabel.lowercase()} ${c.id}"
+    }
+    val where = if (c.host.isBlank()) "host from the Pi-Star list" else "${c.host}:${c.port}"
+    return "${c.protocol.label} $what · $where"
+}
+
+/**
+ * The first step of adding a channel: a KCW template (added as it is, or
+ * opened in the details sheet when it still needs a talkgroup or password),
+ * or just a network, which always goes on to the details sheet.
+ */
+@Composable
+fun AddChannelDialog(onDismiss: () -> Unit, onTemplate: (Channel) -> Unit, onNetwork: (Protocol) -> Unit) {
+    var template by remember { mutableStateOf<Int?>(null) }
+    var protocol by remember { mutableStateOf<Protocol?>(null) }
+    val t = template?.let { Channel.presets[it].second }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Add channel") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Start from a template, or choose a network and enter its details next.",
+                    style = MaterialTheme.typography.bodyMedium)
+                Choice("Start from", Channel.presets.map { it.first }, template) { i ->
+                    template = i
+                    protocol = Channel.presets[i].second.protocol
+                }
+                Choice("Network", Protocol.entries.map { it.label }, protocol?.let { Protocol.entries.indexOf(it) }) { i ->
+                    val p = Protocol.entries[i]
+                    if (p != protocol) { protocol = p; template = null }
+                }
+                if (t != null) {
+                    Text(summary(t), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else if (protocol != null) {
+                    Text("Next: the ${protocol!!.label} details (${protocol!!.idLabel.lowercase()}, host, port).",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = t != null || protocol != null, onClick = {
+                if (t != null) onTemplate(t) else protocol?.let(onNetwork)
+            }) { Text("Add") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+/**
+ * The details sheet: edits [original], or with original null fills in a new
+ * channel starting from [draft] (a template or a network's defaults).
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChannelEditor(
@@ -163,9 +311,10 @@ fun ChannelEditor(
     password: String,
     onDismiss: () -> Unit,
     onDelete: (() -> Unit)? = null,
+    draft: Channel? = null,
     onSave: (Channel, String) -> Unit,
 ) {
-    val start = original ?: Channel.presets.first().second
+    val start = original ?: draft ?: Channel(Protocol.P25, "")
     var protocol by remember { mutableStateOf(start.protocol) }
     var id by remember { mutableStateOf(start.id) }
     var title by remember { mutableStateOf(start.title) }
@@ -175,11 +324,6 @@ fun ChannelEditor(
     var module by remember { mutableStateOf(start.module) }
     var note by remember { mutableStateOf<String?>(null) }
     var secret by remember { mutableStateOf(password) }
-
-    fun from(c: Channel) {
-        protocol = c.protocol; id = c.id; title = c.title; host = c.host; port = c.port.toString()
-        talkgroup = if (c.talkgroup == 0L) "" else c.talkgroup.toString(); module = c.module
-    }
 
     // A P25 reflector is chosen by host and port only: follow the number.
     LaunchedEffect(protocol, id) {
@@ -197,12 +341,9 @@ fun ChannelEditor(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (original == null) "Add channel" else "Edit channel") },
+        title = { Text(if (original == null) "New ${protocol.label} channel" else "Edit channel") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (original == null) {
-                    Choice("Start from", Channel.presets.map { it.first }, null) { i -> from(Channel.presets[i].second) }
-                }
                 Choice("Network", Protocol.entries.map { it.label + if (it.ported) "" else " (coming soon)" }, Protocol.entries.indexOf(protocol)) { i ->
                     val p = Protocol.entries[i]
                     if (p != protocol) {
@@ -241,19 +382,22 @@ fun ChannelEditor(
                     )
                 }
                 note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                Channel(protocol, id, host, port.toIntOrNull() ?: protocol.defaultPort, talkgroup.toLongOrNull() ?: 0, module)
+                    .missing()?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
                 if (onDelete != null) {
                     TextButton(onClick = onDelete) { Text("Delete channel", color = Failed) }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                val base = original ?: Channel(protocol, id)
-                onSave(base.copy(
-                    protocol = protocol, id = id.trim(), title = title.trim(), host = host,
-                    port = port.toIntOrNull() ?: protocol.defaultPort, talkgroup = talkgroup.toLongOrNull() ?: 0,
-                    module = module.ifBlank { "A" },
-                ), if (protocol.needsPassword) secret else "")
+            val base = original ?: Channel(protocol, id)
+            val edited = base.copy(
+                protocol = protocol, id = id.trim(), title = title.trim(), host = host,
+                port = port.toIntOrNull() ?: protocol.defaultPort, talkgroup = talkgroup.toLongOrNull() ?: 0,
+                module = module.trim().uppercase(),
+            )
+            TextButton(enabled = edited.missing() == null, onClick = {
+                onSave(edited, if (protocol.needsPassword) secret else "")
             }) { Text(if (original == null) "Add" else "Save") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },

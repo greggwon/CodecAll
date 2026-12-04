@@ -3,9 +3,35 @@
 # sends it to App Store Connect for TestFlight (Xcode's signed-in account,
 # automatic signing). Without --upload it stops after the archive and an
 # exported .ipa in dist/.
+#
+# The version and build number come from kmp/gradle.properties
+# (omnivox.version, omnivox.build) and are passed to xcodebuild, so the
+# archive never depends on whether Xcode has saved its project edits yet.
+# --bump raises omnivox.build first (and copies it into the Xcode project).
+#
+#   tools/release-ios.sh [--bump] [--upload]
 set -e
 cd "$(dirname "$0")/.."
-upload=no; [ "$1" = --upload ] && upload=yes
+upload=no; bump=no
+for a; do
+    case "$a" in
+        --upload) upload=yes ;;
+        --bump) bump=yes ;;
+        *) echo "usage: $0 [--bump] [--upload]" >&2; exit 2 ;;
+    esac
+done
+props=kmp/gradle.properties
+if [ $bump = yes ]; then
+    next=$(( $(sed -n 's/^omnivox.build=//p' $props) + 1 ))
+    sed -i '' "s/^omnivox.build=.*/omnivox.build=$next/" $props
+fi
+version=$(sed -n 's/^omnivox.version=//p' $props)
+build=$(sed -n 's/^omnivox.build=//p' $props)
+[ -n "$version" ] && [ -n "$build" ] || { echo "omnivox.version/omnivox.build missing from $props" >&2; exit 1; }
+# Keep the project file in step, for builds made from inside Xcode.
+sed -i '' -e "s/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = $build;/" \
+          -e "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = $version;/" Omnivox/Omnivox.xcodeproj/project.pbxproj
+echo "Omnivox $version ($build)"
 work="${TMPDIR:-/tmp}/omnivox-ios"; rm -rf "$work"; mkdir -p "$work" dist
 cat >"$work/export.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -19,7 +45,8 @@ cat >"$work/export.plist" <<PLIST
 </dict></plist>
 PLIST
 xcodebuild -project Omnivox/Omnivox.xcodeproj -scheme Omnivox -configuration Release \
-    -destination 'generic/platform=iOS' -archivePath "$work/Omnivox.xcarchive" -allowProvisioningUpdates archive -quiet
+    -destination 'generic/platform=iOS' -archivePath "$work/Omnivox.xcarchive" -allowProvisioningUpdates \
+    MARKETING_VERSION="$version" CURRENT_PROJECT_VERSION="$build" archive -quiet
 xcodebuild -exportArchive -archivePath "$work/Omnivox.xcarchive" -exportOptionsPlist "$work/export.plist" \
     -exportPath "$work/export" -allowProvisioningUpdates -quiet
 if [ $upload = yes ]; then
