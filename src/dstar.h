@@ -26,6 +26,11 @@
 #define DS_NG           64      /* spectral envelope grid points */
 #define DS_GRID_LO      100.0f  /* Hz, first and last grid point */
 #define DS_GRID_HI      3800.0f
+/* Decoder clarity (2026-12, studio round trips, confirmed by ear): */
+#define DS_JITTER_HZ    1500.0f /* synthesis phase jitter above this */
+#define DS_TILT_PIVOT   (-5.0f) /* dB, 1-3.5 kHz vs 80-700 Hz energy */
+#define DS_TILT_SLOPE   0.2f    /* dB of high-band cut per dB darker */
+#define DS_TILT_OFFSET  1.0f    /* dB of high-band cut at the pivot */
 
 typedef struct {
     float   env[DS_NG];         /* previous frame's envelope, log2 */

@@ -42,6 +42,7 @@ struct voc_synth {
     int32_t    uv_tail[SY_N];   /* Q8 */
     int16_t    hann[2 * SY_N];  /* Q15 */
     uint32_t   rng;
+    float      jit_hz;                  /* phase jitter above this, 0 = off */
     int32_t    re[SY_NFFT], im[SY_NFFT];
 };
 
@@ -110,6 +111,11 @@ static uint32_t xorshift(voc_synth *s)
     x ^= x << 5;
     s->rng = x;
     return x;
+}
+
+void voc_synth_set_jitter(voc_synth *s, float hz)
+{
+    s->jit_hz = hz;
 }
 
 /* Formant enhancement and phase regeneration: see synthesis.c. */
@@ -197,6 +203,8 @@ static void synth_voiced(voc_synth *s, const voc_params *cur, int32_t *out)
         int vc = l <= cur->L && cur->voiced[l] && l * cw < (float)M_PI;
         uint32_t th0 = (uint32_t)l * s->psi + s->phi[l];
         uint32_t th1 = (uint32_t)l * psi1 + phi[l];
+        if (vc && s->jit_hz > 0.0f && l * cw * VOC_FS / SY_TWOPI > s->jit_hz)
+            th1 += xorshift(s);         /* uniform over the whole circle */
         if (vp && vc && smooth && l < 8) {
             /* Phase difference left after the frequency sweep, wrapped to
              * +-pi, spread over the frame as a frequency offset. */

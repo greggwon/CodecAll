@@ -71,11 +71,12 @@ fun SettingsDialog(state: AppState, onDismiss: () -> Unit) {
                 HorizontalDivider()
                 Text("Received audio", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                 Text("Volume boost: ${Settings.outGainDB.roundToInt()} dB", style = MaterialTheme.typography.bodyMedium)
-                Slider(Settings.outGainDB.toFloat(), { Settings.outGainDB = it.toDouble() }, valueRange = 0f..24f, steps = 23)
+                Slider(Settings.outGainDB.toFloat(), { Settings.outGainDB = it.toDouble() }, valueRange = 0f..30f, steps = 29)
                 Toggle("Mute", Settings.muted) { Settings.muted = it }
                 Toggle("Cut rumble (180 Hz high-pass)", Settings.outHighPass) { Settings.outHighPass = it }
                 Toggle("Reduce boominess (250 Hz cut)", Settings.outLowMidCut) { Settings.outLowMidCut = it }
                 Toggle("Soften hiss (3 kHz low-pass)", Settings.outLowPass) { Settings.outLowPass = it }
+                Toggle("Even out loud and quiet (compressor)", Settings.outCompressor) { Settings.outCompressor = it }
                 HorizontalDivider()
                 Text("Transmit audio", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                 Toggle("Cut rumble (200 Hz high-pass)", Settings.txHighPass) { Settings.txHighPass = it }

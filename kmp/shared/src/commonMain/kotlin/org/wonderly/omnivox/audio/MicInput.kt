@@ -94,16 +94,21 @@ class Compressor(private val thresholdDBFS: Double = -17.0, private val ratio: D
 
     fun process(frame: ShortArray) {
         for (i in frame.indices) {
-            val x = frame[i] / 32768.0
-            val p = x * x
-            env += (if (p > env) attack else release) * (p - env)
-            val over = 10 * log10(env + 1e-12) - thresholdDBFS
-            val gr = when {
-                over >= kneeDB / 2 -> (1 - 1 / ratio) * over
-                over > -kneeDB / 2 -> (1 - 1 / ratio) * (over + kneeDB / 2).pow(2) / (2 * kneeDB)
-                else -> 0.0
-            }
-            if (gr > 0) frame[i] = (frame[i] * 10.0.pow(-gr / 20)).roundToInt().coerceIn(-32768, 32767).toShort()
+            val g = gain(frame[i] / 32768.0)
+            if (g < 1) frame[i] = (frame[i] * g).roundToInt().coerceIn(-32768, 32767).toShort()
         }
+    }
+
+    /** The gain (at most 1) for the next sample, x on a full scale of 1. */
+    fun gain(x: Double): Double {
+        val p = x * x
+        env += (if (p > env) attack else release) * (p - env)
+        val over = 10 * log10(env + 1e-12) - thresholdDBFS
+        val gr = when {
+            over >= kneeDB / 2 -> (1 - 1 / ratio) * over
+            over > -kneeDB / 2 -> (1 - 1 / ratio) * (over + kneeDB / 2).pow(2) / (2 * kneeDB)
+            else -> 0.0
+        }
+        return if (gr > 0) 10.0.pow(-gr / 20) else 1.0
     }
 }

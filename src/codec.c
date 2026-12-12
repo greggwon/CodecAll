@@ -150,6 +150,8 @@ voc_enc *voc_enc_new(voc_mode m)
         break;
     case VOC_MODE_DSTAR:
         e->an = voc_analyzer_new();
+        if (e->an)
+            voc_analyzer_set_octave_check(e->an, 1);
         voc_dstar_enc_init(&e->ds);
         break;
     case VOC_MODE_IMBE:
@@ -189,6 +191,8 @@ voc_dec *voc_dec_new(voc_mode m)
         break;
     case VOC_MODE_DSTAR:
         d->sy = voc_synth_new(1);
+        if (d->sy)
+            voc_synth_set_jitter(d->sy, DS_JITTER_HZ);
         voc_dstar_init(&d->ds);
         break;
     case VOC_MODE_IMBE:

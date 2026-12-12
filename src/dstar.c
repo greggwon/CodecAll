@@ -124,6 +124,34 @@ static const uint8_t *vuv_table(int prev, int vi)
     return prev < 0 ? ds_vuv[vi] : ds_vuv_prev[prev][vi];
 }
 
+/* Tilt correction. The decoded spectrum regresses toward an average
+ * tilt: dark frames (nasals, back vowels) come out 4-6 dB too bright
+ * above 1 kHz, bright ones about 1 dB, which turns nasals into a buzz,
+ * worst on voices with many dark frames. Cut 1-3.5 kHz by an amount that
+ * grows with how dark the frame is, ramped in from 700 Hz. Restores the
+ * tilt slope vs the original to ~1.0 on the ARCTIC test speakers. */
+static void detilt(voc_params *p, float f0)
+{
+    float el = 1e-9f, eh = 1e-9f, cut;
+    int l;
+    for (l = 1; l <= p->L; l++) {
+        float hz = l * f0 * VOC_FS, e = p->amp[l] * p->amp[l];
+        if (hz >= 80.0f && hz < 700.0f)
+            el += e;
+        else if (hz >= 1000.0f && hz < 3500.0f)
+            eh += e;
+    }
+    cut = DS_TILT_OFFSET + DS_TILT_SLOPE * (DS_TILT_PIVOT - 10.0f * log10f(eh / el));
+    if (cut <= 0.0f)
+        return;
+    for (l = 1; l <= p->L; l++) {
+        float hz = l * f0 * VOC_FS;
+        float r = hz <= 700.0f ? 0.0f : hz >= 1000.0f ? 1.0f : (hz - 700.0f) / 300.0f;
+        if (r > 0.0f)
+            p->amp[l] *= powf(10.0f, -cut * r / 20.0f);
+    }
+}
+
 void voc_dstar_decode_voice(voc_dstar_state *s, const uint8_t v[DS_VOICE_BITS],
                             voc_params *p)
 {
@@ -153,6 +181,7 @@ void voc_dstar_decode_voice(voc_dstar_state *s, const uint8_t v[DS_VOICE_BITS],
         p->amp[l] = exp2f(h[l] + base);
         p->voiced[l] = vt[band > 7 ? 7 : band];
     }
+    detilt(p, f0);
     s->last = *p;
     s->nbad = 0;
 }
@@ -373,6 +402,12 @@ void voc_dstar_encode(voc_dstar_enc *e, const voc_params *p, uint8_t v[DS_VOICE_
         for (j = 0; j < 8; j++)
             pat = pat << 1 | (nb8[j] && 2 * vb8[j] >= nb8[j] && nv);
         vi = ds_vuv_enc[pat];
+        /* The table sends "only the lowest band voiced" as fully
+         * unvoiced, which played 14-27% of clearly periodic frames as a
+         * noise puff. Send index 8 (lowest two bands voiced), one real
+         * encoders use often, instead. */
+        if (vi == 0 && (pat & 0x80))
+            vi = 8;
     }
 
     /* Gain: the decoder sets the mean log2 amplitude to

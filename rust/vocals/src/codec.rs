@@ -8,8 +8,8 @@
 use crate::ambe2hr::{self, HrState, HR_INVALID, HR_TONE};
 use crate::analysis::Analyzer;
 use crate::consts::{
-    DS_FRAME_BITS, DS_VOICE_BITS, GSM_BITS, GSM_PARAMS, HR_BITS, HR_CH_BITS, IMBE_BITS,
-    IMBE_CH_BITS,
+    DS_FRAME_BITS, DS_JITTER_HZ, DS_VOICE_BITS, GSM_BITS, GSM_PARAMS, HR_BITS, HR_CH_BITS,
+    IMBE_BITS, IMBE_CH_BITS,
 };
 use crate::dstar::{self, DstarEnc, DstarState};
 use crate::gsm610::{self, GsmDec, GsmEnc};
@@ -160,7 +160,11 @@ impl Encoder {
             #[cfg(not(feature = "hr"))]
             Mode::Hr49 | Mode::Hr72 => return None,
             Mode::Dstar => EncInner::Dstar {
-                an: Box::new(Analyzer::new()),
+                an: {
+                    let mut an = Box::new(Analyzer::new());
+                    an.set_octave_check(true);
+                    an
+                },
                 ds: Box::new(DstarEnc::new()),
             },
             Mode::Imbe => EncInner::Imbe {
@@ -326,7 +330,11 @@ impl Decoder {
             #[cfg(not(feature = "hr"))]
             Mode::Hr49 | Mode::Hr72 => return None,
             Mode::Dstar => DecInner::Dstar {
-                sy: Box::new(Synth::new(1)),
+                sy: {
+                    let mut sy = Box::new(Synth::new(1));
+                    sy.set_jitter(DS_JITTER_HZ);
+                    sy
+                },
                 ds: Box::new(DstarState::new()),
             },
             Mode::Imbe => DecInner::Imbe {

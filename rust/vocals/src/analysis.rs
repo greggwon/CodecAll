@@ -33,6 +33,8 @@ const AN_REFINE_IT: usize = 20;
 const AN_TRACK_ERR: f32 = 0.35;
 /// +/-20% continuation window.
 const AN_TRACK_RANGE: f32 = 1.2;
+/// Octave-up check in tracking, fraction of the tolerance.
+const AN_OCT_SLACK: f32 = 0.5;
 /// Band residual below this => voiced.
 const AN_VUV_TH: f32 = 0.4;
 const AN_NOISE_FIT: f32 = 5.3;
@@ -68,6 +70,8 @@ pub struct Analyzer {
     hp_x1: f32,
     hp_y1: f32,
     prev_f0: f32,
+    /// Octave-up check in pitch tracking (the D-STAR encoder turns it on).
+    oct_check: bool,
     /// Pitch fit error of the previous frame.
     prev_err: f32,
     /// Recent frame energies, for the floor.
@@ -124,6 +128,7 @@ impl Analyzer {
             hp_x1: 0.0,
             hp_y1: 0.0,
             prev_f0: 100.0,
+            oct_check: false,
             prev_err: 1.0,
             ehist: [0.0; AN_FLOOR_N],
             eh_n: 0,
@@ -290,6 +295,18 @@ impl Analyzer {
                 }
             }
             if best > 0.0 && te <= emin + tol {
+                // Tracking must not hold a sub-multiple: if about double
+                // the tracked pitch fits nearly as well, take it. D-STAR
+                // only (`voc_analyzer_set_octave_check`).
+                if self.oct_check {
+                    for j in 0..nm {
+                        let r2 = rf[j] / best;
+                        if r2 > 1.85f32 && r2 < 2.15f32 && re_[j] <= te + AN_OCT_SLACK * tol {
+                            te = re_[j];
+                            best = rf[j];
+                        }
+                    }
+                }
                 return (best, te);
             }
             best = 0.0;
@@ -304,6 +321,12 @@ impl Analyzer {
     }
 
     /// Analyze one 160-sample PCM frame into model parameters (`voc_analyze`).
+    /// Octave-up check in pitch tracking (`voc_analyzer_set_octave_check`).
+    /// Off by default; the D-STAR encoder turns it on.
+    pub fn set_octave_check(&mut self, on: bool) {
+        self.oct_check = on;
+    }
+
     pub fn analyze(&mut self, input: &[i16; FRAME], p: &mut Params) {
         let kmax = (BW_MAX * AN_NFFT as f32 / FS as f32) as i32;
         let mut etot = 0.0f32;

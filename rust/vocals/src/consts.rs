@@ -26,6 +26,14 @@ pub const DS_NG: usize = 64;
 pub const DS_GRID_LO: f32 = 100.0;
 /// Last grid point, Hz.
 pub const DS_GRID_HI: f32 = 3800.0;
+/// Decoder clarity (see `src/dstar.h`): synthesis phase jitter above this, Hz.
+pub const DS_JITTER_HZ: f32 = 1500.0;
+/// Tilt correction pivot, dB (1-3.5 kHz vs 80-700 Hz energy).
+pub const DS_TILT_PIVOT: f32 = -5.0;
+/// dB of high-band cut per dB darker than the pivot.
+pub const DS_TILT_SLOPE: f32 = 0.2;
+/// dB of high-band cut at the pivot.
+pub const DS_TILT_OFFSET: f32 = 1.0;
 /// Rows of `ds_env` (declared `[][DS_NG]` in C; counted in dstar_tables.c).
 pub const DS_ENV_ROWS: usize = 112;
 /// Spectrum points for the encoder's field model.

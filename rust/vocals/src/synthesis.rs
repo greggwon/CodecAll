@@ -43,6 +43,8 @@ pub struct Synth {
     uv_tail: [f32; SY_N],
     hann: [f32; 2 * SY_N],
     rng: u32,
+    /// Phase jitter above this, Hz; 0 = off.
+    jit_hz: f32,
     fft: Fft,
     re: [f32; SY_NFFT],
     im: [f32; SY_NFFT],
@@ -76,10 +78,18 @@ impl Synth {
             uv_tail: [0.0; SY_N],
             hann,
             rng: if seed != 0 { seed } else { 0x1234_5678 },
+            jit_hz: 0.0,
             fft,
             re: [0.0; SY_NFFT],
             im: [0.0; SY_NFFT],
         }
+    }
+
+    /// Randomise the starting phase of voiced harmonics above `hz` each
+    /// frame (`voc_synth_set_jitter`); 0 = off. The D-STAR decoder uses
+    /// 1500 Hz.
+    pub fn set_jitter(&mut self, hz: f32) {
+        self.jit_hz = hz;
     }
 
     fn rnd01(&mut self) -> f32 {
@@ -112,11 +122,14 @@ impl Synth {
             } else {
                 0.0f32
             };
-            let th1 = if vc {
+            let mut th1 = if vc {
                 wrap(lf * psi1 + phi[lu])
             } else {
                 0.0f32
             };
+            if vc && self.jit_hz > 0.0 && lf * cw * FS as f32 / SY_TWOPI > self.jit_hz {
+                th1 = wrap(th1 + pi_f32 * (2.0f32 * self.rnd01() - 1.0f32));
+            }
             if vp && vc && smooth && l < 8 {
                 let d = th1 - th0 - lf * 0.5f32 * SY_N as f32 * (pw + cw);
                 let dw = (d - SY_TWOPI * ((d + pi_f32) / SY_TWOPI).floor()) / SY_N as f32;

@@ -46,6 +46,7 @@ struct voc_synth {
     float      uv_tail[SY_N];
     float      hann[2 * SY_N];
     uint32_t   rng;
+    float      jit_hz;                  /* phase jitter above this, 0 = off */
     voc_fft   *fft;
     float      re[SY_NFFT], im[SY_NFFT];
 };
@@ -94,6 +95,11 @@ static float rnd01(voc_synth *s)
     return (x >> 8) * (1.0f / 16777216.0f);
 }
 
+void voc_synth_set_jitter(voc_synth *s, float hz)
+{
+    s->jit_hz = hz;
+}
+
 static float wrap(float ph)
 {
     ph = fmodf(ph, SY_TWOPI);
@@ -139,6 +145,8 @@ static void synth_voiced(voc_synth *s, const voc_params *cur, float *out)
         int vc = l <= cur->L && cur->voiced[l] && l * cw < (float)M_PI;
         float th0 = vp ? wrap(l * s->psi + s->phi[l]) : 0.0f;
         float th1 = vc ? wrap(l * psi1 + phi[l]) : 0.0f;
+        if (vc && s->jit_hz > 0.0f && l * cw * VOC_FS / SY_TWOPI > s->jit_hz)
+            th1 = wrap(th1 + (float)M_PI * (2.0f * rnd01(s) - 1.0f));
         if (vp && vc && smooth && l < 8) {
             /* Phase polynomial from th0 at the start to th1 at the end,
              * with frequency l*pw at the start, about l*cw at the end. */

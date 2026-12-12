@@ -38,6 +38,7 @@
 #endif
 #define AN_TRACK_ERR   0.35f   /* previous frame counts as voiced below this */
 #define AN_TRACK_RANGE 1.2f    /* +/-20% continuation window */
+#define AN_OCT_SLACK   0.5f    /* octave-up check, fraction of tol */
 #define AN_VUV_TH   0.4f        /* band residual below this => voiced */
 /* Noise gate: a sinusoid fitted to a band of white noise B FFT bins wide
  * explains about AN_NOISE_FIT / B of its energy (simulated for this window
@@ -74,6 +75,7 @@ struct voc_analyzer {
     float    wnorm;             /* sum over all bins of |W(k)|^2 */
     float    hp_x1, hp_y1;      /* DC blocker state */
     float    prev_f0;
+    int      oct_check;         /* octave-up check in tracking (D-STAR) */
     float    prev_err;          /* pitch fit error of the previous frame */
     float    ehist[AN_FLOOR_N]; /* recent frame energies, for the floor */
     int      eh_n, eh_i;
@@ -91,6 +93,11 @@ int voc_num_harmonics(float w0)
     if (L > VOC_MAX_HARM)
         L = VOC_MAX_HARM;
     return L;
+}
+
+void voc_analyzer_set_octave_check(voc_analyzer *a, int on)
+{
+    a->oct_check = on;
 }
 
 voc_analyzer *voc_analyzer_new(void)
@@ -286,6 +293,19 @@ static float estimate_pitch(voc_analyzer *a, float etot, int kmax,
             }
         }
         if (best > 0 && te <= emin + tol) {
+            /* Tracking must not hold a sub-multiple: if about double the
+             * tracked pitch fits nearly as well, take it (the highest-f0
+             * rule below). Without this a breathy onset could lock a
+             * voice an octave low for a whole word (8-12% of periodic
+             * frames on some ARCTIC speakers; heard as buzz). Only the
+             * D-STAR encoder turns this on; other modes are unchanged. */
+            for (j = 0; a->oct_check && j < nm; j++) {
+                float r2 = rf[j] / best;
+                if (r2 > 1.85f && r2 < 2.15f && re_[j] <= te + AN_OCT_SLACK * tol) {
+                    te = re_[j];
+                    best = rf[j];
+                }
+            }
             *best_err = te;
             return best;
         }

@@ -50,12 +50,21 @@ voc_analyzer *voc_analyzer_new(void);
 void          voc_analyzer_free(voc_analyzer *a);
 void          voc_analyze(voc_analyzer *a, const int16_t in[VOC_FRAME],
                           voc_params *out);
+/* Octave-up check in pitch tracking (0 = off, the default). Stops a
+ * breathy onset locking the pitch an octave low; the D-STAR encoder
+ * turns it on. */
+void          voc_analyzer_set_octave_check(voc_analyzer *a, int on);
 
 /* Synthesis: one parameter frame in, 160 output samples out. */
 voc_synth *voc_synth_new(uint32_t seed);
 void       voc_synth_free(voc_synth *s);
 void       voc_synthesize(voc_synth *s, const voc_params *p,
                           int16_t out[VOC_FRAME]);
+/* Randomise the starting phase of voiced harmonics above hz each frame
+ * (0 = off, the default). Breaks up the rigid, buzzy harmonics a coarse
+ * voicing decision leaves on hard syllables; the D-STAR decoder uses
+ * 1500 Hz. */
+void       voc_synth_set_jitter(voc_synth *s, float hz);
 
 /* Number of harmonics used for a given fundamental (radians/sample). */
 int voc_num_harmonics(float w0);

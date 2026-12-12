@@ -21,7 +21,11 @@ import org.wonderly.omnivox.Settings
  * Settings, and a lead of silence whenever playback restarts after running
  * dry, since network voice arrives with jitter. Running dry
  * mid-transmission (new audio within half a second) grows the lead by
- * 0.2 s, up to 1 s.
+ * 0.2 s, up to 1 s. After the boost, an optional compressor (3:1 over
+ * -24 dBFS, then 8 dB of make-up) brings soft syllables and quiet talkers
+ * up against loud ones, and a peak limiter holds the output under -1 dBFS,
+ * so speech plays at a normal listening level (about -18 dBFS) without
+ * clipping the loudest syllables.
  */
 class Player {
     private var queue = Channel<ShortArray>(Channel.UNLIMITED)
@@ -30,6 +34,8 @@ class Player {
     private val hpf = Biquad.highPass(180.0, 1 / sqrt(2.0), 8000.0)
     private val cut = Biquad.peaking(250.0, -4.0, 1.4, 8000.0)
     private val lpf = arrayOf(Biquad.lowPass(3000.0, 0.5412, 8000.0), Biquad.lowPass(3000.0, 1.3066, 8000.0))
+    private var peak = 0f
+    private val comp = Compressor(thresholdDBFS = -24.0, ratio = 3.0, kneeDB = 6.0)
 
     /** Starts the output; onError gets the reason if there is none. */
     fun start(onError: (String) -> Unit) {
@@ -92,17 +98,27 @@ class Player {
         val highPass = Settings.outHighPass
         val lowMidCut = Settings.outLowMidCut
         val lowPass = Settings.outLowPass
+        val compress = Settings.outCompressor
         val gain = if (Settings.muted) 0.0 else 10.0.pow(Settings.outGainDB / 20)
         return ShortArray(pcm.size) { i ->
             var x = pcm[i].toFloat()
             if (highPass) x = hpf.process(x)
             if (lowMidCut) x = cut.process(x)
             if (lowPass) x = lpf[1].process(lpf[0].process(x))
-            (x * gain).roundToInt().coerceIn(-32768, 32767).toShort()
+            x *= gain.toFloat()
+            if (compress) x *= (comp.gain(x / 32768.0) * MAKEUP).toFloat()
+            // Peak limiter: instant attack, 100 ms release.
+            val a = kotlin.math.abs(x)
+            peak = if (a > peak) a else peak * LIMIT_RELEASE + a * (1 - LIMIT_RELEASE)
+            if (peak > LIMIT_CEILING) x *= LIMIT_CEILING / peak
+            x.roundToInt().coerceIn(-32768, 32767).toShort()
         }
     }
 
     private companion object {
         const val MAX_PREBUFFER = 1.0
+        const val MAKEUP = 2.512 // +8 dB after the compressor
+        const val LIMIT_CEILING = 29200f // -1 dBFS
+        const val LIMIT_RELEASE = 0.99875f // exp(-1 / (0.1 s * 8000))
     }
 }

@@ -7,12 +7,45 @@
 
 use crate::consts::{
     DS_ENC_HID, DS_ENC_IN, DS_ENC_NG, DS_ENC_OUT, DS_FRAME_BITS, DS_GRID_HI, DS_GRID_LO,
-    DS_NFIELDS, DS_NG, DS_VOICE_BITS,
+    DS_NFIELDS, DS_NG, DS_TILT_OFFSET, DS_TILT_PIVOT, DS_TILT_SLOPE, DS_VOICE_BITS,
 };
 use crate::fec::{golay23r_decode, golay23r_encode, golay24r_decode, golay24r_encode};
 use crate::{tables, Params, FS, MAX_HARM};
 
 const DS_MUTE_AFTER: i32 = 3;
+
+/// Tilt correction (`detilt` in `src/dstar.c`): cut 1-3.5 kHz by an amount
+/// that grows with how dark the decoded frame is, ramped in from 700 Hz.
+fn detilt(p: &mut Params, f0: f32) {
+    let mut el = 1e-9f32;
+    let mut eh = 1e-9f32;
+    for l in 1..=p.l {
+        let hz = l as f32 * f0 * FS as f32;
+        let e = p.amp[l as usize] * p.amp[l as usize];
+        if (80.0f32..700.0f32).contains(&hz) {
+            el += e;
+        } else if (1000.0f32..3500.0f32).contains(&hz) {
+            eh += e;
+        }
+    }
+    let cut = DS_TILT_OFFSET + DS_TILT_SLOPE * (DS_TILT_PIVOT - 10.0f32 * (eh / el).log10());
+    if cut <= 0.0 {
+        return;
+    }
+    for l in 1..=p.l {
+        let hz = l as f32 * f0 * FS as f32;
+        let r = if hz <= 700.0 {
+            0.0f32
+        } else if hz >= 1000.0 {
+            1.0f32
+        } else {
+            (hz - 700.0f32) / 300.0f32
+        };
+        if r > 0.0 {
+            p.amp[l as usize] *= 10.0f32.powf(-cut * r / 20.0f32);
+        }
+    }
+}
 
 const PB: [u8; 7] = [0, 1, 2, 3, 4, 5, 47]; // pitch
 const GB: [u8; 6] = [6, 7, 8, 9, 41, 42]; // gain
@@ -95,6 +128,7 @@ impl DstarState {
             p.amp[lu] = (h[lu] + base).exp2();
             p.voiced[lu] = vt[if band > 7 { 7 } else { band as usize }];
         }
+        detilt(p, f0);
         self.last = *p;
         self.nbad = 0;
     }
@@ -212,7 +246,14 @@ impl DstarEnc {
             for j in 0..8 {
                 pat = (pat << 1) | i32::from(nb8[j] != 0 && 2 * vb8[j] >= nb8[j] && nv != 0);
             }
-            tables::ds_vuv_enc()[pat as usize] as i32
+            let vi = tables::ds_vuv_enc()[pat as usize] as i32;
+            // "Only the lowest band voiced" maps to fully unvoiced in the
+            // table (a noise puff); send index 8 (lowest two voiced).
+            if vi == 0 && (pat & 0x80) != 0 {
+                8
+            } else {
+                vi
+            }
         };
 
         // Gain.

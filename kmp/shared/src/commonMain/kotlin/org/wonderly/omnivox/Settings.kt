@@ -6,10 +6,11 @@ import androidx.compose.runtime.setValue
 
 /** App-wide settings, kept in Store; Compose state, so screens follow them. */
 object Settings {
-    var outGainDB by double("outputGainDB", 12.0)
+    var outGainDB by double("outputGainDB", 18.0)
     var outHighPass by flag("outputHighPass", true)
     var outLowMidCut by flag("outputLowMidCut", false)
     var outLowPass by flag("outputLowPass", false)
+    var outCompressor by flag("outputCompressor", true)
     var muted by flag("muted", false)
     var txHighPass by flag("txHighPass", true)
     var txLowMidCut by flag("txLowMidCut", true)
