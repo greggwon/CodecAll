@@ -56,6 +56,23 @@ done
 unzip -p $W/Omnivox/app/desktopApp.jar org/wonderly/vocals/native/windows-x86_64/vocals_jni.dll | strings | grep -q hr72 \
     || { echo "vocals_jni.dll has no half-rate"; exit 1; }
 
+# Authenticode signing, when /sign/windows-signing.conf is mounted: it sets
+# JSIGN_ARGS (key store, alias, password or token, timestamp server).
+signer=""
+if [ -f /sign/windows-signing.conf ]; then
+    signer=/tmp/sign.sh
+    cat >$signer <<'SIGN'
+#!/bin/sh
+set -e
+. /sign/windows-signing.conf
+# shellcheck disable=SC2086
+exec java -jar /opt/jsign.jar $JSIGN_ARGS --name Omnivox "$@"
+SIGN
+    chmod +x $signer
+    echo "Signing Omnivox.exe and the runtime's programs and libraries"
+    find $W/Omnivox -type f \( -name '*.exe' -o -name '*.dll' \) -exec $signer {} +
+fi
+
 mkdir -p /dist
 zip="/dist/Omnivox-$VERSION-windows-x64.zip"
 rm -f "$zip"; (cd $W && zip -qr -9 "$zip" Omnivox)
@@ -69,6 +86,7 @@ InstallDir "\$LOCALAPPDATA\\Programs\\Omnivox"
 InstallDirRegKey HKCU "Software\\Omnivox" "InstallDir"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
+$( [ -n "$signer" ] && printf '!finalize %s\n!uninstfinalize %s\n' "'$signer \"%1\"' = 0" "'$signer \"%1\"' = 0" )
 VIProductVersion "$VERSION.$BUILD"
 VIAddVersionKey "ProductName" "Omnivox"
 VIAddVersionKey "ProductVersion" "$VERSION"

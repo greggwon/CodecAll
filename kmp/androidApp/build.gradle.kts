@@ -19,12 +19,12 @@ val releaseKey = Properties().apply { if (signingFile.isFile) signingFile.inputS
 
 android {
     namespace = "org.wonderly.omnivox.android"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "org.wonderly.omnivox"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = (findProperty("omnivox.build") as String).toInt()
         versionName = findProperty("omnivox.version") as String
         externalNativeBuild {

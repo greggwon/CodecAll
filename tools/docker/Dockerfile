@@ -31,6 +31,11 @@ RUN curl -fsSL -o /tmp/l4j.tgz "https://sourceforge.net/projects/launch4j/files/
     && ln -sf /usr/bin/i686-w64-mingw32-windres /opt/launch4j/bin/windres \
     && ln -sf /usr/bin/i686-w64-mingw32-ld /opt/launch4j/bin/ld
 
+# Jsign (a Java program) Authenticode-signs the Windows files when a signing
+# setup is given (tools/package-windows.sh): a certificate file, Azure
+# Artifact Signing or another key store.
+RUN curl -fsSL -o /opt/jsign.jar "https://github.com/ebourg/jsign/releases/download/7.2/jsign-7.2.jar"
+
 # The AppImage type 2 runtimes (and appimagetool, unused under emulation), both arches.
 RUN for a in x86_64 aarch64; do \
         curl -fsSL -o /opt/appimagetool-$a.AppImage "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$a.AppImage" \

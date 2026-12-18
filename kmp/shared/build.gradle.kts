@@ -12,7 +12,7 @@ val hr = (findProperty("vocals.hr") as String?)?.toBoolean() ?: false
 kotlin {
     androidLibrary {
         namespace = "org.wonderly.omnivox.shared"
-        compileSdk = 35
+        compileSdk = 36
         minSdk = 24
     }
     jvm("desktop")

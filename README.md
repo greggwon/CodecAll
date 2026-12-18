@@ -170,14 +170,17 @@ for iOS, macOS, Android, Windows and Linux. [docs/Omnivox.md](docs/Omnivox.md)
 describes what it does: the networks, the channel screen, the AF meter,
 scrolling graph and Last heard level chips, audio processing, transmitting,
 QRZ.com and how passwords are kept. [docs/TRY-OMNIVOX.md](docs/TRY-OMNIVOX.md)
-is the guide for testers. Run these scripts from the repository root. Each one writes its build into `dist/`, which git ignores.
+is the guide for testers, and [docs/STORES.md](docs/STORES.md) the checklist
+for Google Play and the Microsoft Store. Run these scripts from the
+repository root. Each one writes its build into `dist/`, which git ignores.
 
 | Platform | Command | Result | Signed with |
 |---|---|---|---|
 | iPhone, iPad | `tools/release-ios.sh` (`--upload` also sends it to TestFlight) | `dist/Omnivox.ipa` | Apple Distribution (Xcode automatic signing) |
 | Mac (App Store / TestFlight) | `tools/release-mac-appstore.sh` | `dist/Omnivox-<v>.pkg` | 3rd Party Mac Developer Application + Installer |
 | Android (sideload) | `tools/release-android.sh` | `dist/Omnivox-<v>.apk` | `~/.config/omnivox/omnivox-release.jks` |
-| Windows x64 | `tools/package-windows.sh` (Docker) | `dist/Omnivox-<v>-windows-x64.zip`, `…-setup.exe` | unsigned |
+| Android (Google Play) | `tools/release-play.sh` | `dist/Omnivox-<v>-<build>.aab` | the same key, as Play's upload key |
+| Windows x64 | `tools/package-windows.sh` (Docker) | `dist/Omnivox-<v>-windows-x64.zip`, `…-setup.exe` | unsigned, or Authenticode with `~/.config/omnivox/windows-signing.conf` (docs/STORES.md) |
 | Linux x86_64 / aarch64 | `tools/package-linux.sh [x86_64\|aarch64\|all]` (Docker) | `dist/Omnivox-<v>-<arch>.AppImage` | unsigned |
 
 What you need:
