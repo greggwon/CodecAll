@@ -1,0 +1,67 @@
+name: Tester report
+description: Tell us how Omnivox ran for you (Android, Windows, Linux, iPhone, iPad or Mac)
+title: "[Tester] <device> - <what you tried>"
+labels: ["tester report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying Omnivox! Short reports are welcome: "it installed and played audio for an hour" is exactly what we need to hear.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Android
+        - Windows
+        - Linux
+        - iPhone / iPad
+        - Mac
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and OS version
+      placeholder: "Pixel 7, Android 15  /  Dell laptop, Windows 11"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Omnivox version
+      description: From the file name you downloaded, or Settings.
+      placeholder: "1.0.0 (3)"
+  - type: textarea
+    id: tried
+    attributes:
+      label: What you connected to, and for how long
+      placeholder: "BrandMeister TG 91 for 40 minutes, then P25 31313 for 10"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Did it install and start?
+      options:
+        - Yes, no trouble
+        - Yes, after some fiddling (say what below)
+        - No (say what happened below)
+    validations:
+      required: true
+  - type: textarea
+    id: audio
+    attributes:
+      label: How did it sound?
+      description: Clear, robotic, choppy, too quiet, too loud? If you transmitted, what did other stations say about your audio?
+  - type: input
+    id: frames
+    attributes:
+      label: Details tab numbers
+      description: After a while connected, the Voice frames line (decoded, concealed).
+      placeholder: "18234 decoded, 41 concealed"
+  - type: textarea
+    id: problems
+    attributes:
+      label: Anything that crashed, froze or looked wrong
+      description: Screenshots help; drag them in here.

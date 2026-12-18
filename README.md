@@ -9,6 +9,13 @@ implementations; see [docs/CLEANROOM.md](docs/CLEANROOM.md) for how.
 `CodecAll/` is a macOS SwiftUI app that uses the library on the live
 networks; it is the test platform.
 
+> **Want to listen in? Omnivox needs Android and Windows testers.**
+> Omnivox is this project's app for DMR, P25, YSF, NXDN, D-STAR and
+> EchoLink: it runs on Android, Windows, Linux, iPhone, iPad and Mac, and
+> needs no radio or hotspot. Download it from **Releases** and see
+> [docs/TRY-OMNIVOX.md](docs/TRY-OMNIVOX.md) for installing (sideloading on
+> Android), what to try, and how to send a tester report.
+
 ## Where it is today (November 2026)
 
 | Mode | Vocoder frame | Library mode | RX | TX | Network in CodecAll | Tested on air |

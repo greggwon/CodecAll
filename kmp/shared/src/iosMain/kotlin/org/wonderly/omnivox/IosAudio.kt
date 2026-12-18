@@ -13,6 +13,8 @@ import kotlinx.cinterop.ptr
 import kotlinx.cinterop.set
 import kotlinx.cinterop.value
 import org.wonderly.omnivox.audio.Biquad
+import platform.AVFAudio.AVAudioApplication
+import platform.AVFAudio.AVAudioApplicationRecordPermissionGranted
 import platform.AVFAudio.AVAudioEngine
 import platform.AVFAudio.AVAudioFormat
 import platform.AVFAudio.AVAudioPCMBuffer
@@ -22,8 +24,12 @@ import platform.AVFAudio.AVAudioSession
 import platform.AVFAudio.AVAudioSessionCategoryOptionAllowBluetoothA2DP
 import platform.AVFAudio.AVAudioSessionCategoryOptionDefaultToSpeaker
 import platform.AVFAudio.AVAudioSessionCategoryPlayAndRecord
-import platform.AVFAudio.AVAudioSessionRecordPermissionGranted
 import platform.AVFAudio.setActive
+import platform.AVFoundation.AVAuthorizationStatusAuthorized
+import platform.AVFoundation.AVCaptureDevice
+import platform.AVFoundation.AVMediaTypeAudio
+import platform.AVFoundation.authorizationStatusForMediaType
+import platform.AVFoundation.requestAccessForMediaType
 import platform.Foundation.NSCondition
 import platform.Foundation.NSError
 import platform.darwin.DISPATCH_TIME_FOREVER
@@ -52,11 +58,20 @@ internal object IosAudioSession {
         return null
     }
 
-    @Suppress("DEPRECATION")
-    fun micGranted() = AVAudioSession.sharedInstance().recordPermission == AVAudioSessionRecordPermissionGranted
+    // Running as an iPad app on a Mac, AVAudioSession's permission request
+    // answered "not determined" (log: "Got Permission value 0") without ever
+    // asking macOS, so no prompt appeared and Omnivox never showed up under
+    // Privacy & Security > Microphone. Ask through AVAudioApplication (its
+    // replacement) and AVCaptureDevice (the camera/microphone privacy check
+    // macOS itself uses) as well; either one granting is enough.
+    fun micGranted() =
+        AVAudioApplication.sharedInstance.recordPermission == AVAudioApplicationRecordPermissionGranted ||
+            AVCaptureDevice.authorizationStatusForMediaType(AVMediaTypeAudio) == AVAuthorizationStatusAuthorized
 
-    @Suppress("DEPRECATION")
-    fun requestMic() = AVAudioSession.sharedInstance().requestRecordPermission { }
+    fun requestMic() {
+        AVAudioApplication.requestRecordPermissionWithCompletionHandler { }
+        AVCaptureDevice.requestAccessForMediaType(AVMediaTypeAudio) { }
+    }
 }
 
 private val PCM8K = AVAudioFormat(AVAudioPCMFormatFloat32, 8000.0, 1u, false)

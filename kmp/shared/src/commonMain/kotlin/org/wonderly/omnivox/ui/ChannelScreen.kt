@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -24,8 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
@@ -37,6 +36,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.Tab
+import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -102,28 +104,50 @@ fun ChannelScreen(
             )
         },
     ) { padding ->
-        LazyColumn(
-            Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
+        // The connection, the station talking and Push to Talk stay put; only
+        // Last heard (and the details after it) scrolls, under them.
+        Column(
+            Modifier.fillMaxSize().padding(
                 start = 16.dp, end = 16.dp,
-                top = padding.calculateTopPadding() + 4.dp, bottom = padding.calculateBottomPadding() + 16.dp,
+                top = padding.calculateTopPadding() + 4.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            item { ConnectionBar(state, c, session) }
-            item { NowTalking(session) { card = it } }
+            ConnectionBar(state, c, session)
+            NowTalking(session) { card = it }
             session?.voiceNote?.let { note ->
-                item {
-                    Text(note, Wide, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(note, Wide, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            PushToTalk(session)
+            // Last heard and the protocol details share the rest, as tabs.
+            var tab by rememberSaveable { mutableStateOf(0) }
+            SecondaryTabRow(selectedTabIndex = tab, modifier = Wide) {
+                Tab(tab == 0, onClick = { tab = 0 }, text = { Text("Last heard") })
+                Tab(tab == 1, onClick = { tab = 1 }, text = { Text("Details") })
+            }
+            LazyColumn(
+                Wide.weight(1f),
+                contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + 16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                if (tab == 0) {
+                    val heard = session?.lastHeard.orEmpty()
+                    if (session == null || heard.isEmpty()) {
+                        item {
+                            Text(
+                                if (session?.status == Session.Status.CONNECTED) "No one yet" else "Not connected",
+                                Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    } else {
+                        items(heard, key = { it.hashCode() }) { HeardRow(it, session) { card = it } }
+                    }
+                } else {
+                    item { Details(c, session) }
                 }
             }
-            item { PushToTalk(session) }
-            if (session != null && session.lastHeard.isNotEmpty()) {
-                item { SectionTitle("Last heard") }
-                items(session.lastHeard, key = { it.hashCode() }) { HeardRow(it, session) { card = it } }
-            }
-            item { Details(c, session) }
         }
     }
 }
@@ -135,14 +159,6 @@ private fun Card(content: @Composable () -> Unit) {
     Box(Wide.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(16.dp)) {
         content()
     }
-}
-
-@Composable
-private fun SectionTitle(text: String) {
-    Text(
-        text, Wide.padding(top = 8.dp), style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }
 
 @Composable
@@ -192,7 +208,7 @@ private fun NowTalking(session: Session?, onOpen: (Talker) -> Unit) {
     val live = session?.talker
     val t = live ?: session?.lastHeard?.firstOrNull()?.takeIf { session.status == Session.Status.CONNECTED }
     val txAt = session?.txStarted
-    Box(
+    BoxWithConstraints(
         Wide.height(150.dp).clip(RoundedCornerShape(20.dp))
             .clickable(enabled = t != null && txAt == null) { t?.let(onOpen) }
             .background(
@@ -228,11 +244,19 @@ private fun NowTalking(session: Session?, onOpen: (Talker) -> Unit) {
             val q = t.qrz
             val call = u?.callsign ?: q?.call ?: t.callsign
             val photo = q?.image
-            Column(Modifier.align(Alignment.CenterStart).padding(end = if (photo != null) 100.dp else 0.dp)) {
-                Text(
-                    call ?: t.who, fontSize = if (call != null) 40.sp else 24.sp, fontWeight = FontWeight.Bold,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
+            // The AF meter and graph sit on the callsign's row, in the space to
+            // its right; the rows below keep the full width. The right edge stays
+            // clear of the photo, or of the timer when there's no photo.
+            val endPad = if (photo != null) 100.dp else 64.dp
+            Column(Modifier.align(Alignment.CenterStart).padding(end = endPad)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        call ?: t.who, fontSize = if (call != null) 40.sp else 24.sp, fontWeight = FontWeight.Bold,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    AfDisplay(session!!, Modifier.weight(1f).height(40.dp))
+                }
                 val about = listOf(u?.name?.ifEmpty { null } ?: q?.name ?: "", u?.place?.ifEmpty { null } ?: q?.qth ?: "")
                     .filter { it.isNotEmpty() }.joinToString(" · ")
                 if (about.isNotEmpty()) {
@@ -352,32 +376,25 @@ private fun HeardRow(t: Talker, session: Session, onOpen: (Talker) -> Unit) {
             fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        Spacer(Modifier.width(10.dp))
+        LevelChip(t.levels.summary)
     }
 }
 
 @Composable
 private fun Details(c: Channel, session: Session?) {
-    var open by remember { mutableStateOf(false) }
-    Column(Wide) {
-        TextButton(onClick = { open = !open }) {
-            Text("Protocol and channel details")
-            Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null)
-        }
-        if (open) {
-            Card {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Detail("Host", if (c.host.isBlank()) "Looked up when connecting" else "${c.host}:${c.port}")
-                    Detail("Air interface", c.protocol.air)
-                    Detail("Network", c.protocol.transport)
-                    Detail("Framing", c.protocol.framing)
-                    Detail("Voice", c.protocol.voice)
-                    if (session != null) {
-                        HorizontalDivider()
-                        Detail("Packets", session.packets.toString())
-                        Detail("Voice frames", "${session.decodedFrames} decoded, ${session.concealedFrames} concealed")
-                        session.audioError?.let { Detail("Audio", it) }
-                    }
-                }
+    Card {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Detail("Host", if (c.host.isBlank()) "Looked up when connecting" else "${c.host}:${c.port}")
+            Detail("Air interface", c.protocol.air)
+            Detail("Network", c.protocol.transport)
+            Detail("Framing", c.protocol.framing)
+            Detail("Voice", c.protocol.voice)
+            if (session != null) {
+                HorizontalDivider()
+                Detail("Packets", session.packets.toString())
+                Detail("Voice frames", "${session.decodedFrames} decoded, ${session.concealedFrames} concealed")
+                session.audioError?.let { Detail("Audio", it) }
             }
         }
     }

@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import kotlin.time.TimeSource
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import org.wonderly.omnivox.audio.LevelStats
 import org.wonderly.omnivox.audio.MicInput
 import org.wonderly.omnivox.audio.Player
 import org.wonderly.omnivox.lookup.P25Hosts
@@ -33,6 +34,9 @@ import org.wonderly.omnivox.net.YSFLink
 /** The longest transmission. */
 const val MAX_SECONDS = 180
 
+/** Transmissions kept in Last Heard. */
+const val LAST_HEARD = 25
+
 /** Someone talking, or who talked: what the link said and what radioid.net knows. */
 class Talker(val who: String, val id: Int, val at: String) {
     var user by mutableStateOf<RadioIDs.User?>(null)
@@ -52,6 +56,8 @@ class Talker(val who: String, val id: Int, val at: String) {
     }
     var seconds by mutableStateOf(0)
     val started = TimeSource.Monotonic.markNow()
+    /** The transmission's audio levels, for the Last Heard level picture. */
+    val levels = LevelStats()
 }
 
 /**
@@ -97,6 +103,9 @@ class Session(val channel: Channel, val station: Station, private val password: 
     // Counters at the current talker's start, so each over is logged on its own.
     private var overDecoded = 0
     private var overConcealed = 0
+
+    /** Level of the received audio being heard now, in dBFS, for the AF meter. */
+    fun heardLevelDBFS(): Float = player.heardLevelDBFS()
 
     val isActive get() = status == Status.CONNECTING || status == Status.CONNECTED
 
@@ -227,6 +236,7 @@ class Session(val channel: Channel, val station: Station, private val password: 
     private fun heard(who: String?, id: Int) {
         talker?.let { t ->
             t.seconds = t.started.elapsedNow().inWholeSeconds.toInt()
+            t.levels.finish()
             val name = t.user?.let { "${it.callsign} ${it.name} · " } ?: ""
             println("${clockTime()} $name${t.who} ended: ${decodedFrames - overDecoded} decoded, " +
                 "${concealedFrames - overConcealed} concealed")
@@ -241,7 +251,7 @@ class Session(val channel: Channel, val station: Station, private val password: 
         val t = Talker(who, id, clockTime())
         talker = t
         lastHeard.add(0, t)
-        if (lastHeard.size > 50) lastHeard.removeAt(lastHeard.size - 1)
+        while (lastHeard.size > LAST_HEARD) lastHeard.removeAt(lastHeard.size - 1)
         if (id != 0) RadioIDs.lookup(id) { t.user = it; t.lookUpQrz() } else t.lookUpQrz()
     }
 
@@ -317,6 +327,7 @@ class Session(val channel: Channel, val station: Station, private val password: 
             val pcm = ShortArray(d.frameSamples)
             if (d.decode(bits, pcm) < 0) concealedFrames++
             decodedFrames++
+            talker?.levels?.add(pcm)
             player.play(pcm)
         }
     }

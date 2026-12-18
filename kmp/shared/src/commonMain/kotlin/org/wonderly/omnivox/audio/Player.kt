@@ -1,5 +1,6 @@
 package org.wonderly.omnivox.audio
 
+import kotlin.concurrent.Volatile
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
@@ -37,6 +38,39 @@ class Player {
     private var peak = 0f
     private val comp = Compressor(thresholdDBFS = -24.0, ratio = 3.0, kneeDB = 6.0)
 
+    // Level of each received frame and when it will be heard (microseconds
+    // since origin), so the AF meter moves with the sound, not ahead of it by
+    // the jitter lead. Written by the playback loop, read by the UI; a torn
+    // read only misplaces one meter sample.
+    private val origin = TimeSource.Monotonic.markNow()
+    private val levelStart = LongArray(LEVELS)
+    private val levelEnd = LongArray(LEVELS)
+    private val levelDB = FloatArray(LEVELS)
+    @Volatile private var levels = 0
+
+    /**
+     * RMS level in dBFS of the received audio being heard right now, as
+     * decoded (before the output filters, gain and mute); [SILENT_DBFS] when
+     * nothing is playing.
+     */
+    fun heardLevelDBFS(): Float {
+        val now = origin.elapsedNow().inWholeMicroseconds
+        val n = levels
+        for (k in 1..minOf(n, LEVELS)) {
+            val i = (n - k) % LEVELS
+            if (levelStart[i] <= now) return if (now < levelEnd[i]) levelDB[i] else SILENT_DBFS
+        }
+        return SILENT_DBFS
+    }
+
+    private fun noteLevel(pcm: ShortArray, startsAt: TimeSource.Monotonic.ValueTimeMark) {
+        val i = levels % LEVELS
+        levelStart[i] = (startsAt - origin).inWholeMicroseconds
+        levelEnd[i] = levelStart[i] + pcm.size * 125L
+        levelDB[i] = rmsDBFS(pcm)
+        levels++
+    }
+
     /** Starts the output; onError gets the reason if there is none. */
     fun start(onError: (String) -> Unit) {
         if (job != null) return
@@ -73,7 +107,9 @@ class Player {
                         dry = false
                     }
                     val now = clock.markNow()
-                    endAt = (if (endAt < now) now else endAt) + seconds(pcm.size)
+                    val startsAt = if (endAt < now) now else endAt
+                    noteLevel(pcm, startsAt)
+                    endAt = startsAt + seconds(pcm.size)
                     sink.write(shape(pcm))
                 }
             } finally {
@@ -120,5 +156,9 @@ class Player {
         const val MAKEUP = 2.512 // +8 dB after the compressor
         const val LIMIT_CEILING = 29200f // -1 dBFS
         const val LIMIT_RELEASE = 0.99875f // exp(-1 / (0.1 s * 8000))
+        const val LEVELS = 128 // frames of level history: more than the longest lead
     }
 }
+
+/** What [Player.heardLevelDBFS] reports when nothing is playing. */
+const val SILENT_DBFS = -100f
