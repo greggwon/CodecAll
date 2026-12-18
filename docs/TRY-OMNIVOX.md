@@ -4,7 +4,8 @@ Omnivox listens to (and, for licensed amateurs, talks on) the amateur
 digital-voice networks from one app: **DMR** (BrandMeister, TGIF, XLX),
 **P25**, **YSF**, **NXDN**, **D-STAR** and **EchoLink**. It decodes the voice
 itself, with this repository's own vocoder, so it needs no radio, hotspot or
-DV dongle: just the internet.
+DV dongle: just the internet. [Omnivox.md](Omnivox.md) describes everything
+it does.
 
 The iPhone, iPad and Mac versions are in TestFlight. **The Android and
 Windows versions work, but almost nobody has tried them yet. That's where

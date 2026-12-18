@@ -12,7 +12,8 @@ networks; it is the test platform.
 > **Want to listen in? Omnivox needs Android and Windows testers.**
 > Omnivox is this project's app for DMR, P25, YSF, NXDN, D-STAR and
 > EchoLink: it runs on Android, Windows, Linux, iPhone, iPad and Mac, and
-> needs no radio or hotspot. Download it from **Releases** and see
+> needs no radio or hotspot. [docs/Omnivox.md](docs/Omnivox.md) describes
+> what it does. Download it from **Releases** and see
 > [docs/TRY-OMNIVOX.md](docs/TRY-OMNIVOX.md) for installing (sideloading on
 > Android), what to try, and how to send a tester report.
 
@@ -165,8 +166,11 @@ to rebuild every platform's library too and also rebuilds codecall.jar.
 ## Omnivox: building releases for testers
 
 Omnivox (`kmp/`, with the iOS shell in `Omnivox/`) is the cross-platform app
-for iOS, macOS, Android, Windows and Linux. Run these scripts from the
-repository root. Each one writes its build into `dist/`, which git ignores.
+for iOS, macOS, Android, Windows and Linux. [docs/Omnivox.md](docs/Omnivox.md)
+describes what it does: the networks, the channel screen, the AF meter,
+scrolling graph and Last heard level chips, audio processing, transmitting,
+QRZ.com and how passwords are kept. [docs/TRY-OMNIVOX.md](docs/TRY-OMNIVOX.md)
+is the guide for testers. Run these scripts from the repository root. Each one writes its build into `dist/`, which git ignores.
 
 | Platform | Command | Result | Signed with |
 |---|---|---|---|

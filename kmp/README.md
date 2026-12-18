@@ -22,5 +22,5 @@ library (JNI on Android and desktop, cinterop on iOS).
 `-Pvocals.hr=true` adds the AMBE+2-compatible half-rate modes (DMR, YSF,
 NXDN) to the Android and iOS builds; read `../docs/PATENTS.md` first.
 
-Networks so far: P25 (receive and transmit). The others come over from
-`../java/app` one at a time.
+Networks: DMR, P25, YSF, NXDN, D-STAR and EchoLink. What the app does is
+described in [../docs/Omnivox.md](../docs/Omnivox.md).
