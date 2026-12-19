@@ -34,9 +34,53 @@ dependencies {
     )
 }
 
-// The JNI libraries for every desktop platform (make jni / make jni-all),
+// This machine's codec library (the vocals C library through JNI), built by
+// the repository's Makefile (make jni-host) before it's packed into the app,
+// so a fresh clone builds a desktop app that works without a separate step.
+// Other platforms' libraries come from make jni-all (Docker). When something
+// needed is missing, the build stops and says what to install.
+val hr = (findProperty("vocals.hr") as String?)?.toBoolean() ?: false
+val hostOs = System.getProperty("os.name")
+val repoRoot = rootDir.parentFile
+fun onPath(cmd: String) = (System.getenv("PATH") ?: "").split(File.pathSeparator).any { File(it, cmd).canExecute() }
+val buildHostNative by tasks.registering(Exec::class) {
+    description = "Builds this machine's JNI codec library into build/native (make jni-host)."
+    onlyIf { !hostOs.startsWith("Windows") }
+    workingDir = repoRoot
+    commandLine("make", "-s", "jni-host", "HR=${if (hr) 1 else 0}")
+    doFirst {
+        val missing = listOf("make", "cc").filter { !onPath(it) }
+        if (missing.isNotEmpty()) {
+            throw GradleException(
+                "Omnivox's desktop app needs the codec library built from C, and ${missing.joinToString(" and ")} " +
+                    "isn't installed. " + if (hostOs.startsWith("Mac")) {
+                        "On a Mac, install Apple's command line tools: xcode-select --install"
+                    } else {
+                        "On Linux, install a C compiler and make, e.g. sudo apt install build-essential " +
+                            "(Debian/Ubuntu) or sudo dnf install gcc make (Fedora)."
+                    }
+            )
+        }
+    }
+}
+val checkWindowsNative by tasks.registering {
+    onlyIf { hostOs.startsWith("Windows") }
+    doLast {
+        if (!File(repoRoot, "build/native/windows-x86_64").isDirectory) {
+            throw GradleException(
+                "The Windows codec library isn't built (build/native/windows-x86_64). It's made with Docker: " +
+                    "on a Mac or Linux machine run tools/package-windows.sh for the whole Windows app, or " +
+                    "make jni-all HR=1 for just the libraries. Building the desktop app on Windows itself " +
+                    "isn't supported yet; the Android build works on Windows."
+            )
+        }
+    }
+}
+
+// The JNI libraries for every desktop platform (make jni-host / make jni-all),
 // where org.wonderly.vocals.NativeLibrary looks for them.
 tasks.processResources {
+    dependsOn(buildHostNative, checkWindowsNative)
     from("../../build/native") {
         into("org/wonderly/vocals/native")
     }
@@ -48,6 +92,7 @@ tasks.processResources {
 // and NativeLibrary tries that path first.
 val macResources = layout.buildDirectory.dir("mac-resources")
 val copyMacLibrary by tasks.registering(Copy::class) {
+    dependsOn(buildHostNative)
     from("../../build/native/macos/libvocals_jni.dylib")
     into(macResources.map { it.dir("macos") })
 }

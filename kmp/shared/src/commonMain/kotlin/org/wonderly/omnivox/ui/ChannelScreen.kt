@@ -4,6 +4,11 @@ import androidx.compose.foundation.clickable
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -28,6 +33,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -57,6 +63,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.materialIcon
+import androidx.compose.material.icons.materialPath
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import kotlin.time.TimeSource
 import kotlinx.coroutines.delay
 import org.wonderly.omnivox.AppState
@@ -77,6 +88,13 @@ fun ChannelScreen(
     val session = state.sessionFor(c)
     var card by remember { mutableStateOf<Talker?>(null) }
     card?.let { t -> if (session != null) StationCard(t, session) { card = null } }
+    // Phones (and 4-inch network radios), or large text, which makes any
+    // screen small for it: everything above the tabs shrinks so Last heard
+    // gets room. Tablets and desktop windows keep the big layout.
+    val win = LocalWindowInfo.current.containerSize
+    val compact = with(LocalDensity.current) {
+        win.height.toDp() / fontScale < 640.dp || win.width.toDp() / fontScale < 600.dp
+    }
     Scaffold(
         modifier,
         topBar = {
@@ -86,8 +104,11 @@ fun ChannelScreen(
                 },
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        ProtocolBadge(c.protocol)
-                        Spacer(Modifier.width(10.dp))
+                        // The subtitle already names the network.
+                        if (!compact || c.title.isBlank()) {
+                            ProtocolBadge(c.protocol)
+                            Spacer(Modifier.width(10.dp))
+                        }
                         Column {
                             Text(c.title.ifBlank { c.name }, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             if (c.title.isNotBlank()) {
@@ -97,29 +118,56 @@ fun ChannelScreen(
                     }
                 },
                 actions = {
+                    // Compact and connected: Stop takes Edit's place (edit after stopping).
+                    val stop = compact && session?.status == Session.Status.CONNECTED
+                    if (stop) {
+                        IconButton(onClick = { state.disconnect() }) { Icon(StopIcon, "Disconnect") }
+                    }
                     MuteButton()
-                    IconButton(onClick = onEdit) { Icon(Icons.Filled.Edit, "Edit channel") }
+                    if (!stop) IconButton(onClick = onEdit) { Icon(Icons.Filled.Edit, "Edit channel") }
                     if (onBack != null) IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, "Settings") }
                 },
             )
         },
+        // Keep clear of the camera housing and rounded corners as well as the
+        // system bars (the default): on some iPhones it sits over the top right.
+        contentWindowInsets = WindowInsets.safeDrawing,
     ) { padding ->
+        val dir = LocalLayoutDirection.current
+        // Upright, what the side insets keep clear of (the camera housing and
+        // what hangs down beside it) is only at the top: the connection and
+        // the station talking step in from it, and everything below them has
+        // the full width. Sideways the housing runs the whole height, so it
+        // all steps in.
+        val upright = win.height > win.width
+        val startInset = padding.calculateStartPadding(dir)
+        // At least the fixed reserve, for a bar the system doesn't report.
+        val endInset = maxOf(padding.calculateEndPadding(dir), if (upright) topEndReserve else 0.dp)
+        val gap = if (compact) 8.dp else 12.dp
         // The connection, the station talking and Push to Talk stay put; only
         // Last heard (and the details after it) scrolls, under them.
         Column(
             Modifier.fillMaxSize().padding(
-                start = 16.dp, end = 16.dp,
+                start = (if (upright) 0.dp else startInset) + 16.dp, end = (if (upright) 0.dp else endInset) + 16.dp,
                 top = padding.calculateTopPadding() + 4.dp,
             ),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(gap),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            ConnectionBar(state, c, session)
-            NowTalking(session) { card = it }
+            Column(
+                Modifier.fillMaxWidth().padding(start = if (upright) startInset else 0.dp, end = if (upright) endInset else 0.dp),
+                verticalArrangement = Arrangement.spacedBy(gap),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                // Compact screens: once connected, the station panel and the audio
+                // say so; Disconnect is the stop button in the top bar.
+                if (!compact || session?.status != Session.Status.CONNECTED) ConnectionBar(state, c, session, compact)
+                NowTalking(session, compact) { card = it }
+            }
             session?.voiceNote?.let { note ->
                 Text(note, Wide, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            PushToTalk(session)
+            PushToTalk(session, compact)
             // Last heard and the protocol details share the rest, as tabs.
             var tab by rememberSaveable { mutableStateOf(0) }
             SecondaryTabRow(selectedTabIndex = tab, modifier = Wide) {
@@ -142,7 +190,7 @@ fun ChannelScreen(
                             )
                         }
                     } else {
-                        items(heard, key = { it.hashCode() }) { HeardRow(it, session) { card = it } }
+                        items(heard, key = { it.hashCode() }) { HeardRow(it, session, compact) { card = it } }
                     }
                 } else {
                     item { Details(c, session) }
@@ -154,30 +202,53 @@ fun ChannelScreen(
 
 private val Wide = Modifier.fillMaxWidth().widthIn(max = 640.dp)
 
+/**
+ * Room kept clear at the right of the top section (the connection and the
+ * station talking) when upright, for what iPhones show at the top right
+ * beside the app; the iOS entry point sets it on iPhones.
+ */
+var topEndReserve = 0.dp
+
+/** A filled square: stop listening (Disconnect). */
+private val StopIcon: ImageVector by lazy {
+    materialIcon(name = "Filled.Stop") {
+        materialPath {
+            moveTo(6f, 6f)
+            horizontalLineTo(18f)
+            verticalLineTo(18f)
+            horizontalLineTo(6f)
+            close()
+        }
+    }
+}
+
 @Composable
-private fun Card(content: @Composable () -> Unit) {
-    Box(Wide.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(16.dp)) {
+private fun Card(compact: Boolean = false, content: @Composable () -> Unit) {
+    Box(Wide.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(if (compact) 10.dp else 16.dp)) {
         content()
     }
 }
 
 @Composable
-private fun ConnectionBar(state: AppState, c: Channel, session: Session?) {
-    Card {
+private fun ConnectionBar(state: AppState, c: Channel, session: Session?, compact: Boolean) {
+    Card(compact) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (session != null) StatusDot(session) else Box(Modifier.size(10.dp).clip(CircleShape).background(Color.Gray))
             Spacer(Modifier.width(10.dp))
             val blocked = state.cannotConnect(c)
             Text(
                 session?.statusText ?: blocked ?: "Not connected",
-                Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
+                Modifier.weight(1f),
+                style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
+                maxLines = if (compact) 2 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis,
                 color = if (session?.status == Session.Status.FAILED) Failed else MaterialTheme.colorScheme.onSurface,
             )
             Spacer(Modifier.width(8.dp))
+            val pad = if (compact) PaddingValues(horizontal = 12.dp, vertical = 4.dp) else ButtonDefaults.ContentPadding
             if (session?.isActive == true) {
-                OutlinedButton(onClick = { state.disconnect() }) { Text("Disconnect") }
+                OutlinedButton(onClick = { state.disconnect() }, contentPadding = pad) { Text("Disconnect") }
             } else {
-                Button(onClick = { state.connect(c) }, enabled = blocked == null) { Text("Connect") }
+                Button(onClick = { state.connect(c) }, enabled = blocked == null, contentPadding = pad) { Text("Connect") }
             }
         }
     }
@@ -202,14 +273,16 @@ private fun elapsedSince(mark: TimeSource.Monotonic.ValueTimeMark): Int {
 private fun mmss(s: Int) = "${s / 60}:${(s % 60).toString().padStart(2, '0')}"
 
 @Composable
-private fun NowTalking(session: Session?, onOpen: (Talker) -> Unit) {
+private fun NowTalking(session: Session?, compact: Boolean, onOpen: (Talker) -> Unit) {
+    val callSize = if (compact) 30.sp else 40.sp
+    val photoSize = if (compact) 60.dp else 88.dp
     // After the end of a transmission the last talker stays up, marked as
     // ended, so there's time to read who it was.
     val live = session?.talker
     val t = live ?: session?.lastHeard?.firstOrNull()?.takeIf { session.status == Session.Status.CONNECTED }
     val txAt = session?.txStarted
     BoxWithConstraints(
-        Wide.height(150.dp).clip(RoundedCornerShape(20.dp))
+        Wide.height(if (compact) 108.dp else 150.dp).clip(RoundedCornerShape(if (compact) 16.dp else 20.dp))
             .clickable(enabled = t != null && txAt == null) { t?.let(onOpen) }
             .background(
                 when {
@@ -218,17 +291,32 @@ private fun NowTalking(session: Session?, onOpen: (Talker) -> Unit) {
                     else -> MaterialTheme.colorScheme.surfaceContainer
                 }
             )
-            .padding(18.dp),
+            .padding(if (compact) 12.dp else 18.dp),
     ) {
         if (txAt != null) {
+            // Your own audio on the received audio's scale: the same graph and
+            // meter on the callsign row, fed by the microphone, and this
+            // transmission's level chip, like the ones in Last heard.
+            val mic = session!!.mic
             Column(Modifier.align(Alignment.CenterStart)) {
-                Text("ON AIR", color = Failed, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
-                Text(session!!.station.callsign, fontSize = 40.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("ON AIR", color = Failed, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        mmss(elapsedSince(txAt)), fontFamily = FontFamily.Monospace,
+                        color = Failed, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false,
+                    )
+                    Spacer(Modifier.weight(1f))
+                    LevelChip(session.txLevels?.summary, width = if (compact) 120.dp else 150.dp)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(session.station.callsign, fontSize = callSize, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.width(if (compact) 8.dp else 12.dp))
+                    if (mic != null) {
+                        AfDisplay(mic, { mic.levelDBFS() }, Modifier.weight(1f).height(if (compact) 30.dp else 40.dp))
+                    }
+                }
             }
-            Text(
-                mmss(elapsedSince(txAt)), Modifier.align(Alignment.TopEnd), fontFamily = FontFamily.Monospace,
-                color = Failed, fontWeight = FontWeight.SemiBold,
-            )
         } else if (t == null) {
             Text(
                 when (session?.status) {
@@ -246,46 +334,60 @@ private fun NowTalking(session: Session?, onOpen: (Talker) -> Unit) {
             val photo = q?.image
             // The AF meter and graph sit on the callsign's row, in the space to
             // its right; the rows below keep the full width. The right edge stays
-            // clear of the photo, or of the timer when there's no photo.
-            val endPad = if (photo != null) 100.dp else 64.dp
+            // clear of the photo, and of the timer when it's up there (on
+            // compact screens it's on the ID line instead).
+            val endPad = when {
+                photo != null -> photoSize + 12.dp
+                compact -> 0.dp
+                else -> 64.dp
+            }
+            val timer = @Composable { m: Modifier ->
+                if (live != null) {
+                    Text("● " + mmss(elapsed(t)), m, fontFamily = FontFamily.Monospace, color = Talking, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                } else {
+                    Text("ended · " + mmss(t.seconds), m, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                }
+            }
             Column(Modifier.align(Alignment.CenterStart).padding(end = endPad)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        call ?: t.who, fontSize = if (call != null) 40.sp else 24.sp, fontWeight = FontWeight.Bold,
+                        call ?: t.who, fontSize = if (call != null) callSize else 24.sp, fontWeight = FontWeight.Bold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
-                    Spacer(Modifier.width(12.dp))
-                    AfDisplay(session!!, Modifier.weight(1f).height(40.dp))
+                    Spacer(Modifier.width(if (compact) 8.dp else 12.dp))
+                    AfDisplay(session!!, Modifier.weight(1f).height(if (compact) 30.dp else 40.dp))
                 }
                 val about = listOf(u?.name?.ifEmpty { null } ?: q?.name ?: "", u?.place?.ifEmpty { null } ?: q?.qth ?: "")
                     .filter { it.isNotEmpty() }.joinToString(" · ")
                 if (about.isNotEmpty()) {
-                    Text(about, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(about, style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                if (call != null && call != t.who) {
+                val whoLine = call != null && call != t.who
+                if (compact) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            if (whoLine) t.who else "", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        timer(Modifier)
+                    }
+                } else if (whoLine) {
                     Text(t.who, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             if (photo != null) {
-                CachedImage(photo, Modifier.align(Alignment.BottomEnd).size(88.dp).clip(RoundedCornerShape(12.dp)))
-            }
-            if (live != null) {
-                Text(
-                    "● " + mmss(elapsed(t)), Modifier.align(Alignment.TopEnd), fontFamily = FontFamily.Monospace,
-                    color = Talking, fontWeight = FontWeight.SemiBold,
-                )
-            } else {
-                Text(
-                    "ended · " + mmss(t.seconds), Modifier.align(Alignment.TopEnd), fontFamily = FontFamily.Monospace,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                CachedImage(
+                    photo, Modifier.align(if (compact) Alignment.CenterEnd else Alignment.BottomEnd).size(photoSize).clip(RoundedCornerShape(12.dp)),
                 )
             }
+            if (!compact) timer(Modifier.align(Alignment.TopEnd))
         }
     }
 }
 
 @Composable
-private fun PushToTalk(session: Session?) {
+private fun PushToTalk(session: Session?, compact: Boolean) {
     val can = session?.canTransmit == true
     val tx = session?.transmitting == true
     val bg = when {
@@ -298,9 +400,9 @@ private fun PushToTalk(session: Session?) {
         can -> MaterialTheme.colorScheme.onPrimary
         else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
     }
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    val button = @Composable {
         Box(
-            Modifier.size(132.dp).clip(CircleShape).background(bg)
+            Modifier.size(if (compact) 64.dp else 132.dp).clip(CircleShape).background(bg)
                 .then(
                     if (can && session != null) Modifier.pointerInput(session) {
                         detectTapGestures(onPress = {
@@ -312,12 +414,19 @@ private fun PushToTalk(session: Session?) {
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Filled.Mic, "Push to talk", Modifier.size(52.dp), tint = fg)
+            Icon(Icons.Filled.Mic, "Push to talk", Modifier.size(if (compact) 30.dp else 52.dp), tint = fg)
         }
-        Spacer(Modifier.height(6.dp))
-        val mic = session?.mic
-        if (tx && mic != null) {
-            LevelMeter(mic.levelDBFS)
+    }
+    val words = @Composable {
+        // Your last transmission's levels, to set against the stations heard.
+        val last = session?.txLevels?.summary
+        if (!tx && last != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Your level", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.width(6.dp))
+                LevelChip(last, width = if (compact) 120.dp else 150.dp)
+            }
+            Spacer(Modifier.height(4.dp))
         }
         Text(
             when {
@@ -331,53 +440,76 @@ private fun PushToTalk(session: Session?) {
             color = if (session?.txError != null && !tx) Failed else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-}
-
-/** Microphone level, -60..0 dBFS; green to -12, amber to -3, red over. */
-@Composable
-private fun LevelMeter(dbfs: Double) {
-    val f = ((dbfs + 60) / 60).coerceIn(0.0, 1.0).toFloat()
-    val color = when {
-        dbfs > -3 -> Failed
-        dbfs > -12 -> Talking
-        else -> Live
-    }
-    Box(Modifier.width(180.dp).height(6.dp).clip(RoundedCornerShape(3.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
-        Box(Modifier.fillMaxWidth(f).height(6.dp).background(color))
-    }
-    Spacer(Modifier.height(6.dp))
-}
-
-@Composable
-private fun HeardRow(t: Talker, session: Session, onOpen: (Talker) -> Unit) {
-    val live = session.talker === t
-    Row(Wide.clip(RoundedCornerShape(8.dp)).clickable { onOpen(t) }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(t.at, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            val u = t.user
-            val q = t.qrz
-            Text(
-                when {
-                    u != null -> "${u.callsign}  ${u.name}"
-                    q != null -> "${q.call}  ${q.name}"
-                    else -> t.who
-                },
-                style = MaterialTheme.typography.bodyMedium, fontWeight = if (live) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (live) Talking else MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-            val place = u?.place?.ifEmpty { null } ?: q?.qth ?: ""
-            if (place.isNotEmpty()) {
-                Text(place, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
+    if (compact) {
+        Row(Wide, verticalAlignment = Alignment.CenterVertically) {
+            button()
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) { words() }
         }
+    } else {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            button()
+            Spacer(Modifier.height(6.dp))
+            words()
+        }
+    }
+}
+
+@Composable
+private fun HeardRow(t: Talker, session: Session, compact: Boolean, onOpen: (Talker) -> Unit) {
+    val live = session.talker === t
+    val u = t.user
+    val q = t.qrz
+    val who = when {
+        u != null -> "${u.callsign}  ${u.name}"
+        q != null -> "${q.call}  ${q.name}"
+        else -> t.who
+    }
+    val place = u?.place?.ifEmpty { null } ?: q?.qth ?: ""
+    val whoText = @Composable { m: Modifier ->
+        Text(
+            who, m, style = MaterialTheme.typography.bodyMedium, fontWeight = if (live) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (live) Talking else MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+    }
+    val placeText = @Composable { m: Modifier ->
+        Text(place, m, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+    val duration = @Composable {
         Text(
             if (live) mmss(elapsed(t)) else mmss(t.seconds),
             fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false,
         )
-        Spacer(Modifier.width(10.dp))
-        LevelChip(t.levels.summary)
+    }
+    val row = Wide.clip(RoundedCornerShape(8.dp)).clickable { onOpen(t) }.padding(vertical = 2.dp)
+    if (compact) {
+        // Phones: the callsign gets its own line, so it never competes with
+        // the level chip for width, at any screen or text size.
+        Column(row) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                whoText(Modifier.weight(1f))
+                Spacer(Modifier.width(8.dp))
+                duration()
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                placeText(Modifier.weight(1f))
+                Spacer(Modifier.width(8.dp))
+                LevelChip(t.levels.summary, width = 120.dp)
+            }
+        }
+    } else {
+        Row(row, verticalAlignment = Alignment.CenterVertically) {
+            Text(t.at, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                whoText(Modifier)
+                if (place.isNotEmpty()) placeText(Modifier)
+            }
+            duration()
+            Spacer(Modifier.width(10.dp))
+            LevelChip(t.levels.summary)
+        }
     }
 }
 

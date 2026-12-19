@@ -45,6 +45,15 @@ right-hand side of the repository's front page on GitHub):
 Updates install the same way, over the top, and keep your channels and
 settings.
 
+### Network radios with a PTT button (UNIWA F400 and others)
+
+Omnivox runs on Android network radios such as the UNIWA F400, and their
+PTT button works as Push to Talk while Omnivox is open. If pressing it does
+nothing, open **Settings → Radio PTT button**, press **Learn**, then press
+the radio's PTT button once. Please tell us your radio's model and what
+Settings showed under "Radio PTT button" after you pressed it: it helps
+make it work out of the box for the next owner.
+
 ## Installing on Windows
 
 1. Download `…-setup.exe` and run it. It installs for your user only and

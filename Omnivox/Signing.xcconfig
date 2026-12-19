@@ -1,0 +1,15 @@
+// Signing.xcconfig - who signs the iOS app, and its bundle ID.
+//
+// These are the project owner's. To build Omnivox onto your own iPhone or
+// iPad, don't edit this file: make Omnivox/Local.xcconfig (git ignores it)
+// with your own Apple team ID (Xcode > Settings > Accounts, or
+// developer.apple.com > Membership) and a bundle ID of your own:
+//
+//     DEVELOPMENT_TEAM = ABCDE12345
+//     PRODUCT_BUNDLE_IDENTIFIER = org.yourcallsign.Omnivox
+//
+// A free Apple account works for running it on your own device.
+DEVELOPMENT_TEAM = 9S2QFHB63Q
+PRODUCT_BUNDLE_IDENTIFIER = org.wonderly.Omnivox
+
+#include? "Local.xcconfig"

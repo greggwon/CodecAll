@@ -39,7 +39,7 @@ LIB     := $(LIBDIR)/libvocals.a
 
 TESTS   := build/test_sine build/test_tones build/test_hr build/test_fec build/test_imbe build/test_gsm
 
-.PHONY: all lib test speech clean install uninstall jni jni-all app run-app build/vocals.pc
+.PHONY: all lib test speech clean install uninstall jni jni-host jni-all app run-app build/vocals.pc
 
 PREFIX  ?= /usr/local
 DESTDIR ?=
@@ -146,6 +146,10 @@ NATIVE  := build/native/$(JNI_PLATFORM)/$(notdir $(JNI_LIB))
 JAVA_SRC := $(wildcard java/src/org/wonderly/vocals/*.java) java/examples/EchoTest.java
 
 jni: $(JNI_LIB) build/vocals.jar
+
+# Only this machine's JNI library, in build/native (the Omnivox desktop
+# build runs this itself before packing the libraries into its jar).
+jni-host: $(NATIVE)
 
 # Linux (x86_64, aarch64) and Windows (x86_64) libraries too, built in a
 # Debian container (tools/jni_cross.sh; needs Docker running), then the

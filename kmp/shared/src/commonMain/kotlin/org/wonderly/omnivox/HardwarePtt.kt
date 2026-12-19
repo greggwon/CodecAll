@@ -1,0 +1,103 @@
+package org.wonderly.omnivox
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
+/**
+ * A radio's own PTT button (network radios such as the UNIWA F400 and
+ * Inrico models). Each maker wires it differently: some send a key, some a
+ * broadcast. The platform (Android's MainActivity) reports what it sees;
+ * this decides whether it's the PTT button and starts or stops transmitting
+ * on the live session.
+ *
+ * Broadcasts with a PTT action are always taken. Keys are taken only for the
+ * key code saved in Settings ("Learn"), F11 by default, which UNIWA uses.
+ */
+object HardwarePtt {
+    /** True where the platform reports buttons (Android). */
+    var supported = false
+
+    /** The app's model, for the live session; App sets it. */
+    var state: AppState? = null
+
+    /** While true, the next key is saved as the PTT key instead of acted on. */
+    var learning by mutableStateOf(false)
+
+    /** What the last button press was, for Settings to show. */
+    var lastSeen by mutableStateOf<String?>(null)
+
+    var keyCode by mutableStateOf(Store.get(KEY)?.toIntOrNull() ?: DEFAULT_KEY)
+        private set
+
+    private var down = false
+    /** Whether the press came from a key, which only the screen receives. */
+    private var byKey = false
+
+    /**
+     * A key went down or up; [name] is the platform's name for it.
+     * Returns true if it's the PTT key (or was just learned), so the
+     * platform keeps it from other controls.
+     */
+    fun key(code: Int, name: String, pressed: Boolean): Boolean {
+        if (learning) {
+            if (!pressed) return true
+            keyCode = code
+            Store.put(KEY, code.toString())
+            learning = false
+            lastSeen = "Learned $name ($code)"
+            return true
+        }
+        if (code != keyCode) return false
+        press(pressed, name, key = true)
+        return true
+    }
+
+    /** A broadcast with a PTT action ([action] says which way). */
+    fun broadcast(action: String, pressed: Boolean) {
+        if (learning) {
+            learning = false
+            lastSeen = "This radio sends $action: it works without learning"
+            return
+        }
+        press(pressed, action)
+    }
+
+    /** The screen went away: a held key's release will never arrive. */
+    fun releaseKey() {
+        if (down && byKey) press(false, "screen closed")
+    }
+
+    /** Listening stopped: nothing more will arrive. */
+    fun release() {
+        if (down) press(false, "stopped")
+    }
+
+    private fun press(pressed: Boolean, what: String, key: Boolean = false) {
+        if (pressed == down) return
+        down = pressed
+        byKey = key
+        lastSeen = "PTT ${if (pressed) "pressed" else "released"}: $what"
+        val s = state?.session ?: return
+        if (pressed) s.startTransmit() else s.stopTransmit()
+    }
+
+    fun resetKey() {
+        keyCode = DEFAULT_KEY
+        Store.put(KEY, DEFAULT_KEY.toString())
+        lastSeen = null
+    }
+
+    private const val KEY = "pttKeyCode"
+
+    /** Android's KEYCODE_F11, which UNIWA radios send for PTT. */
+    const val DEFAULT_KEY = 141
+}
+
+/**
+ * Android's Back gesture: what it does in the app right now (App sets it),
+ * or null to leave the app as usual.
+ */
+object SystemBack {
+    var action: (() -> Unit)? = null
+}

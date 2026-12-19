@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,7 +33,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
@@ -75,12 +78,21 @@ private val afBackground = Color(0xFF12161C)
  * the left, then the vertical AF meter itself.
  */
 @Composable
-fun AfDisplay(session: Session, modifier: Modifier = Modifier) {
-    val history = remember { FloatArray(AF_HISTORY) { AF_FLOOR } }
+fun AfDisplay(session: Session, modifier: Modifier = Modifier) =
+    AfDisplay(session, { session.heardLevelDBFS() }, modifier)
+
+/**
+ * The same display for any level, dBFS, read once a frame: the microphone
+ * while transmitting uses it, so your own level reads on the same scale as
+ * every station heard. Starts over when source changes.
+ */
+@Composable
+fun AfDisplay(source: Any, level: () -> Float, modifier: Modifier = Modifier) {
+    val history = remember(source) { FloatArray(AF_HISTORY) { AF_FLOOR } }
     var newest by remember { mutableLongStateOf(0L) } // samples taken; also redraws
     var meter by remember { mutableFloatStateOf(AF_FLOOR) }
 
-    LaunchedEffect(session) {
+    LaunchedEffect(source) {
         var shown = AF_FLOOR
         var lastFrame = 0L
         var nextSample = 0L
@@ -90,7 +102,7 @@ fun AfDisplay(session: Session, modifier: Modifier = Modifier) {
                 val dt = if (lastFrame == 0L) 0f else (now - lastFrame) / 1e9f
                 lastFrame = now
                 // Fast attack, steady fall, like a peak meter.
-                val heard = session.heardLevelDBFS().coerceIn(AF_FLOOR, AF_TOP)
+                val heard = level().coerceIn(AF_FLOOR, AF_TOP)
                 shown = if (heard >= shown) heard else max(heard, shown - AF_FALL_DB_PER_S * dt)
                 meter = shown
                 // One graph sample per 20 ms of real time, whatever the frame rate;
@@ -181,17 +193,26 @@ private fun afHBrush(width: Float) = Brush.horizontalGradient(
  * left, in its colour.
  */
 @Composable
-fun LevelChip(summary: LevelSummary?, modifier: Modifier = Modifier) {
+fun LevelChip(summary: LevelSummary?, modifier: Modifier = Modifier, width: Dp = 150.dp) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Text(
             summary?.let { "${it.mean.roundToInt()}" } ?: "",
-            Modifier.width(30.dp),
-            color = summary?.let { afColor(it.mean) } ?: Color.Unspecified,
+            // Wide enough for "-36" at any text size, never wrapping.
+            Modifier.widthIn(min = 30.dp),
+            maxLines = 1, softWrap = false,
+            // The scale's white end is unreadable on a light background:
+            // the text color stands in for it there.
+            color = summary?.let { m ->
+                val c = afColor(m.mean)
+                if (c.luminance() > 0.7f && MaterialTheme.colorScheme.background.luminance() > 0.5f) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else c
+            } ?: Color.Unspecified,
             fontSize = 12.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace,
             textAlign = TextAlign.End,
         )
         Spacer(Modifier.width(6.dp))
-        Canvas(Modifier.width(150.dp).height(20.dp).clip(RoundedCornerShape(4.dp)).background(afBackground)) {
+        Canvas(Modifier.width(width).height(20.dp).clip(RoundedCornerShape(4.dp)).background(afBackground)) {
             val brush = afHBrush(size.width)
             drawRect(brush, alpha = 0.22f)
             fun x(db: Float) = size.width * afFraction(db)

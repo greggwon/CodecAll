@@ -10,6 +10,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -18,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.wonderly.omnivox.AppState
 import org.wonderly.omnivox.Channel
+import org.wonderly.omnivox.HardwarePtt
+import org.wonderly.omnivox.SystemBack
 import org.wonderly.omnivox.Protocol
 
 /**
@@ -26,6 +29,7 @@ import org.wonderly.omnivox.Protocol
  */
 @Composable
 fun App(state: AppState = remember { AppState() }) {
+    HardwarePtt.state = state
     OmnivoxTheme {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             var settings by remember { mutableStateOf(false) }
@@ -38,6 +42,10 @@ fun App(state: AppState = remember { AppState() }) {
 
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val wide = maxWidth >= 720.dp
+                // Phone: Back from a channel returns to the list.
+                SideEffect {
+                    SystemBack.action = if (!wide && showChannel) ({ showChannel = false }) else null
+                }
                 val list = @Composable { modifier: Modifier ->
                     ChannelList(
                         state, modifier,

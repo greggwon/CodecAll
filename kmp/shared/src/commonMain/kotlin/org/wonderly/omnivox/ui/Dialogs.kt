@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import org.wonderly.omnivox.AppState
 import org.wonderly.omnivox.Channel
+import org.wonderly.omnivox.HardwarePtt
 import org.wonderly.omnivox.Protocol
 import org.wonderly.omnivox.qrz.Qrz
 import org.wonderly.omnivox.Secrets
@@ -82,6 +83,10 @@ fun SettingsDialog(state: AppState, onDismiss: () -> Unit) {
                 Toggle("Cut rumble (200 Hz high-pass)", Settings.txHighPass) { Settings.txHighPass = it }
                 Toggle("Reduce boominess (350 Hz cut)", Settings.txLowMidCut) { Settings.txLowMidCut = it }
                 Toggle("Even out loud peaks (compressor)", Settings.txCompressor) { Settings.txCompressor = it }
+                if (HardwarePtt.supported) {
+                    HorizontalDivider()
+                    PttButtonSection()
+                }
             }
         },
         confirmButton = {
@@ -94,6 +99,25 @@ fun SettingsDialog(state: AppState, onDismiss: () -> Unit) {
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
+}
+
+/** A network radio's own PTT button: learn which key it sends. */
+@Composable
+private fun PttButtonSection() {
+    Text("Radio PTT button", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+    Text(
+        "On radios with a PTT button (UNIWA, Inrico and others), hold it to talk. " +
+            "If it doesn't work, press Learn and then the radio's PTT button.",
+        style = MaterialTheme.typography.bodySmall,
+    )
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Key ${HardwarePtt.keyCode}", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        TextButton(onClick = { HardwarePtt.learning = !HardwarePtt.learning }) {
+            Text(if (HardwarePtt.learning) "Press the PTT button…" else "Learn")
+        }
+        TextButton(onClick = { HardwarePtt.resetKey() }) { Text("Reset") }
+    }
+    HardwarePtt.lastSeen?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
 }
 
 /** The QRZ part of Settings: what is typed while changing the sign-in. */

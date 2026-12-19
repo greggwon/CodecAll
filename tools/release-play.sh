@@ -1,7 +1,7 @@
 #!/bin/sh
 # release-play.sh - the signed App Bundle (.aab) for Google Play, into dist/.
 #
-# Signed with the same key as the sideload APK (tools/android-keystore.sh);
+# Signed with your own key, the same as the sideload APK (tools/android-keystore.sh);
 # for Play that key is the *upload key*: enrol in Play App Signing when you
 # create the app, and Google re-signs what it delivers.
 #
@@ -12,6 +12,11 @@
 # versionCode it has already seen.
 set -e
 cd "$(dirname "$0")/.."
+props="$HOME/.config/omnivox/android-signing.properties"
+if [ ! -f "$props" ]; then
+    echo "No signing key: run tools/android-keystore.sh once to make yours ($props)." >&2
+    exit 1
+fi
 if [ -z "$JAVA_HOME" ]; then JAVA_HOME=$(/usr/libexec/java_home -v 17); export JAVA_HOME; fi
 (cd kmp && ./gradlew --no-daemon -q :androidApp:bundleRelease)
 v=$(sed -n 's/^omnivox.version=//p' kmp/gradle.properties)

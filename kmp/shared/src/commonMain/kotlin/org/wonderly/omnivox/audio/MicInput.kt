@@ -1,15 +1,11 @@
 package org.wonderly.omnivox.audio
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import kotlin.concurrent.Volatile
 import kotlin.math.exp
 import kotlin.math.log10
-import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.roundToInt
-import kotlin.math.sqrt
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -26,9 +22,11 @@ import org.wonderly.omnivox.Settings
  * device: stop() ends the loop and the loop closes it.
  */
 class MicInput(private val frameSamples: Int, private val onFrame: (ShortArray) -> Unit) {
-    /** Speech level, dBFS, smoothed; Compose state for the meter. */
-    var levelDBFS by mutableStateOf(-90.0)
-        private set
+    // The newest frame's RMS level and when it was taken, for the AF meter.
+    // Written by the capture thread, read by the UI.
+    @Volatile private var frameDB = SILENT_DBFS
+    @Volatile private var frameAt = 0L
+    private val origin = TimeSource.Monotonic.markNow()
 
     @Volatile private var running = false
     private var job: Job? = null
@@ -75,10 +73,18 @@ class MicInput(private val frameSamples: Int, private val onFrame: (ShortArray) 
     }
 
     private fun meter(frame: ShortArray) {
-        var sum = 0.0
-        for (s in frame) sum += s.toDouble() * s
-        val level = 20 * log10(max(sqrt(sum / frame.size), 1e-3) / 32768)
-        levelDBFS = if (level > levelDBFS) level else levelDBFS + 0.15 * (level - levelDBFS)
+        frameDB = rmsDBFS(frame)
+        frameAt = origin.elapsedNow().inWholeMicroseconds
+    }
+
+    /**
+     * RMS level in dBFS of the newest frame going to the encoder (after the
+     * filters and compressor), measured like [Player.heardLevelDBFS] so the
+     * same meter shows both; [SILENT_DBFS] once frames stop coming.
+     */
+    fun levelDBFS(): Float {
+        val age = origin.elapsedNow().inWholeMicroseconds - frameAt
+        return if (frameAt != 0L && age < 100_000L) frameDB else SILENT_DBFS
     }
 }
 

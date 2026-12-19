@@ -40,8 +40,11 @@ class LevelStats {
         private set
 
     /** Adds one decoded frame (8 kHz). */
-    fun add(pcm: ShortArray) {
-        val heard = rmsDBFS(pcm).coerceIn(LEVEL_FLOOR_DB, LEVEL_TOP_DB)
+    fun add(pcm: ShortArray) = add(rmsDBFS(pcm))
+
+    /** Adds one 20 ms frame's RMS level, dBFS. */
+    fun add(db: Float) {
+        val heard = db.coerceIn(LEVEL_FLOOR_DB, LEVEL_TOP_DB)
         bins[((heard - LEVEL_FLOOR_DB).toInt()).coerceIn(0, BINS - 1)]++
         if (++count % PUBLISH_EVERY == 0) publish()
     }

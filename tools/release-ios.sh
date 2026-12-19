@@ -32,13 +32,17 @@ build=$(sed -n 's/^omnivox.build=//p' $props)
 sed -i '' -e "s/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = $build;/" \
           -e "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = $version;/" Omnivox/Omnivox.xcodeproj/project.pbxproj
 echo "Omnivox $version ($build)"
+# The signing team: Omnivox/Signing.xcconfig, or yours in Omnivox/Local.xcconfig.
+team=$(xcodebuild -project Omnivox/Omnivox.xcodeproj -target Omnivox -configuration Release -showBuildSettings 2>/dev/null |
+    sed -n 's/^ *DEVELOPMENT_TEAM = //p' | head -1)
+[ -n "$team" ] || { echo "No DEVELOPMENT_TEAM: put yours in Omnivox/Local.xcconfig (see Omnivox/Signing.xcconfig)" >&2; exit 1; }
 work="${TMPDIR:-/tmp}/omnivox-ios"; rm -rf "$work"; mkdir -p "$work" dist
 cat >"$work/export.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>method</key><string>app-store-connect</string>
-  <key>teamID</key><string>9S2QFHB63Q</string>
+  <key>teamID</key><string>$team</string>
   <key>signingStyle</key><string>automatic</string>
   <key>destination</key><string>$( [ $upload = yes ] && echo upload || echo export )</string>
   <key>manageAppVersionAndBuildNumber</key><false/>

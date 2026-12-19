@@ -9,6 +9,16 @@ plugins {
 // androidApp); read docs/PATENTS.md before distributing such a build.
 val hr = (findProperty("vocals.hr") as String?)?.toBoolean() ?: false
 
+// The iOS targets only where they can be built: a Mac with Xcode (its iPhone
+// SDK). Elsewhere (Linux, Windows, a Mac without Xcode) the build is Android
+// and desktop only. -Pomnivox.ios=false leaves them out on a Mac too.
+val iosTargets = (findProperty("omnivox.ios") as String?)?.toBoolean() != false &&
+    System.getProperty("os.name").startsWith("Mac") &&
+    providers.exec {
+        commandLine("xcrun", "--sdk", "iphoneos", "--show-sdk-path")
+        isIgnoreExitValue = true
+    }.result.get().exitValue == 0
+
 kotlin {
     androidLibrary {
         namespace = "org.wonderly.omnivox.shared"
@@ -18,7 +28,7 @@ kotlin {
     jvm("desktop")
     // iOS: the vocals C library through cinterop, built for each target by
     // the repository's Makefile (buildVocals* below).
-    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+    if (iosTargets) listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         val libDir = layout.buildDirectory.dir("vocals/${target.name}").get().asFile
         val build = tasks.register<Exec>("buildVocals${target.name.replaceFirstChar { it.uppercase() }}") {
             val triple = if (target.name == "iosArm64") "arm64-apple-ios26.0" else "arm64-apple-ios26.0-simulator"
@@ -76,5 +86,19 @@ kotlin {
                 implementation("com.github.javakeyring:java-keyring:1.0.4")
             }
         }
+    }
+}
+
+// embedAndSignAppleFrameworkForXcode is Xcode's build step: it takes the
+// architecture, SDK and output folder from the settings Xcode passes it, so
+// run from Terminal it can only fail. Say what to run instead.
+gradle.taskGraph.whenReady {
+    if (allTasks.any { it.name == "embedAndSignAppleFrameworkForXcode" } && System.getenv("SDK_NAME") == null) {
+        throw GradleException(
+            "embedAndSignAppleFrameworkForXcode only runs inside an Xcode build (Xcode passes it the " +
+                "architecture and SDK). From Terminal: tools/release-ios.sh builds the iOS app (Kotlin " +
+                "included) and --upload sends it to TestFlight; ./gradlew :shared:compileKotlinIosArm64 " +
+                "just checks that the Kotlin compiles."
+        )
     }
 }

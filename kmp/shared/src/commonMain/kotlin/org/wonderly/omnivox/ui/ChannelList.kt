@@ -2,6 +2,11 @@ package org.wonderly.omnivox.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -74,10 +79,13 @@ fun ChannelList(
         floatingActionButton = {
             FloatingActionButton(onClick = onAdd) { Icon(Icons.Filled.Add, "Add channel") }
         },
+        // Keep clear of the camera housing and rounded corners too, not only the system bars.
+        contentWindowInsets = WindowInsets.safeDrawing,
     ) { padding ->
+        val dir = LocalLayoutDirection.current
         LazyColumn(
             contentPadding = PaddingValues(
-                start = 12.dp, end = 12.dp,
+                start = padding.calculateStartPadding(dir) + 12.dp, end = padding.calculateEndPadding(dir) + 12.dp,
                 top = padding.calculateTopPadding() + 4.dp,
                 bottom = padding.calculateBottomPadding() + 88.dp,
             ),

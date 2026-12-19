@@ -106,6 +106,15 @@ a busy channel, with someone talking and a few Last heard chips showing.
        say so.
    - **Permissions:** microphone (RECORD_AUDIO) is "used only while the
      user holds Push to Talk, to transmit on amateur radio networks".
+   - **Foreground service permissions:** Omnivox runs a foreground service
+     while a channel is connected, so it keeps listening with the screen
+     off (and a network radio's PTT button keeps working). Declare
+     *Media playback* ("plays the amateur radio channel the user connected
+     to, until they disconnect; a notification shows the channel and has
+     Disconnect") and *Microphone* ("transmits while the user holds Push to
+     Talk or the radio's PTT button, including with the screen off"). Play
+     asks for a short video: connect, press Home, show the notification and
+     audio continuing, hold PTT, then Disconnect from the notification.
    - **Government apps, financial features, health:** none.
 6. **Store listing:** the text above, `play-icon-512.png`,
    `play-feature-1024x500.png`, and at least two phone screenshots.

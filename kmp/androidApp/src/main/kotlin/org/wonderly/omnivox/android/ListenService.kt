@@ -1,0 +1,178 @@
+package org.wonderly.omnivox.android
+
+import android.Manifest
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import androidx.compose.runtime.snapshotFlow
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
+import org.wonderly.omnivox.AppState
+import org.wonderly.omnivox.HardwarePtt
+import org.wonderly.omnivox.Session
+
+/**
+ * Keeps Omnivox listening (and a radio's PTT button working) while its
+ * screen is closed or off: a foreground service, with a notification
+ * naming the channel and who's talking, from Connect until Disconnect.
+ *
+ * MainActivity starts it when a channel connects (and again on each return
+ * to the screen, so it gains the microphone once that's allowed); it stops
+ * itself when the session ends.
+ */
+class ListenService : Service() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var watching = false
+
+    /** Network radios' PTT broadcasts: these arrive with the screen off too. */
+    private val pttReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val action = intent.action ?: return
+            when (action) {
+                in PTT_DOWN -> HardwarePtt.broadcast(action, true)
+                in PTT_UP -> HardwarePtt.broadcast(action, false)
+            }
+        }
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        val nm = getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(
+            NotificationChannel(CHANNEL, "Listening", NotificationManager.IMPORTANCE_LOW).apply {
+                description = "Shown while Omnivox is connected to a channel"
+                setShowBadge(false)
+            }
+        )
+        val filter = IntentFilter().apply { (PTT_DOWN + PTT_UP).forEach(::addAction) }
+        ContextCompat.registerReceiver(this, pttReceiver, filter, ContextCompat.RECEIVER_EXPORTED)
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val state = Model.state
+        if (intent?.action == ACTION_DISCONNECT) {
+            state?.disconnect()
+            stop()
+            return START_NOT_STICKY
+        }
+        val session = state?.session
+        if (session == null || !session.isActive) {
+            stop()
+            return START_NOT_STICKY
+        }
+        // The microphone only if it's allowed: a microphone service without
+        // the permission is refused.
+        val mic = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        val types = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK or
+            (if (mic) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0)
+        ServiceCompat.startForeground(this, NOTE_ID, notification(session), types)
+        if (!watching) {
+            watching = true
+            watch(state)
+        }
+        return START_NOT_STICKY
+    }
+
+    /** Follows the session: the notification's text, and stopping when it ends. */
+    private fun watch(state: AppState) {
+        scope.launch {
+            snapshotFlow {
+                val s = state.session
+                if (s == null || !s.isActive) null else s to (s.talker?.let { it.callsign ?: it.who } to s.statusText)
+            }.distinctUntilChanged().collect { v ->
+                if (v == null) {
+                    stop()
+                } else {
+                    getSystemService(NotificationManager::class.java).notify(NOTE_ID, notification(v.first))
+                }
+            }
+        }
+    }
+
+    private fun notification(s: Session): Notification {
+        val open = PendingIntent.getActivity(
+            this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val disconnect = PendingIntent.getService(
+            this, 1, Intent(this, ListenService::class.java).setAction(ACTION_DISCONNECT),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val c = s.channel
+        val talker = s.talker
+        return NotificationCompat.Builder(this, CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_omnivox)
+            .setContentTitle(c.title.ifBlank { c.name })
+            .setContentText(talker?.let { "${it.callsign ?: it.who} talking" } ?: s.statusText)
+            .setContentIntent(open)
+            .addAction(0, "Disconnect", disconnect)
+            .setOngoing(true)
+            .setSilent(true)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .build()
+    }
+
+    private fun stop() {
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    override fun onDestroy() {
+        HardwarePtt.release()
+        unregisterReceiver(pttReceiver)
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    companion object {
+        private const val CHANNEL = "listening"
+        private const val NOTE_ID = 1
+        private const val ACTION_DISCONNECT = "org.wonderly.omnivox.DISCONNECT"
+
+        /** The PTT broadcasts radio makers use: generic PoC, UNIWA, Zello's own, Sonim. */
+        val PTT_DOWN = setOf(
+            "android.intent.action.PTT.down",
+            "android.intent.action.ptt.down",
+            "com.zello.ptt.down",
+            "com.sonim.intent.action.PTT_KEY_DOWN",
+        )
+        val PTT_UP = setOf(
+            "android.intent.action.PTT.up",
+            "android.intent.action.ptt.up",
+            "com.zello.ptt.up",
+            "com.sonim.intent.action.PTT_KEY_UP",
+        )
+
+        fun start(context: Context) {
+            ContextCompat.startForegroundService(context, Intent(context, ListenService::class.java))
+        }
+    }
+}
+
+/** The app's model, for the whole process: the screen comes and goes, the connection stays. */
+object Model {
+    var state: AppState? = null
+        private set
+
+    fun get(): AppState = state ?: AppState().also { state = it }
+}

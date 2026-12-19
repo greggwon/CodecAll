@@ -165,6 +165,10 @@ to rebuild every platform's library too and also rebuilds codecall.jar.
 
 ## Omnivox: building releases for testers
 
+> **Just want to build Omnivox for yourself?** [docs/BUILDING.md](docs/BUILDING.md)
+> lists what to install for each platform and the one command that builds it.
+> This section is for making the releases handed to testers.
+
 Omnivox (`kmp/`, with the iOS shell in `Omnivox/`) is the cross-platform app
 for iOS, macOS, Android, Windows and Linux. [docs/Omnivox.md](docs/Omnivox.md)
 describes what it does: the networks, the channel screen, the AF meter,
@@ -178,19 +182,68 @@ repository root. Each one writes its build into `dist/`, which git ignores.
 |---|---|---|---|
 | iPhone, iPad | `tools/release-ios.sh` (`--upload` also sends it to TestFlight) | `dist/Omnivox.ipa` | Apple Distribution (Xcode automatic signing) |
 | Mac (App Store / TestFlight) | `tools/release-mac-appstore.sh` | `dist/Omnivox-<v>.pkg` | 3rd Party Mac Developer Application + Installer |
-| Android (sideload) | `tools/release-android.sh` | `dist/Omnivox-<v>.apk` | `~/.config/omnivox/omnivox-release.jks` |
+| Android (sideload) | `tools/release-android.sh` | `dist/Omnivox-<v>.apk` | your own key, `~/.config/omnivox/omnivox-release.jks` (make it once with `tools/android-keystore.sh`) |
 | Android (Google Play) | `tools/release-play.sh` | `dist/Omnivox-<v>-<build>.aab` | the same key, as Play's upload key |
 | Windows x64 | `tools/package-windows.sh` (Docker) | `dist/Omnivox-<v>-windows-x64.zip`, `…-setup.exe` | unsigned, or Authenticode with `~/.config/omnivox/windows-signing.conf` (docs/STORES.md) |
 | Linux x86_64 / aarch64 | `tools/package-linux.sh [x86_64\|aarch64\|all]` (Docker) | `dist/Omnivox-<v>-<arch>.AppImage` | unsigned |
 
 What you need:
 
-- JDK 17. The scripts find it with `/usr/libexec/java_home -v 17`.
+- JDK 17. On a Mac the scripts find it with `/usr/libexec/java_home -v 17`;
+  elsewhere they use `JAVA_HOME` or the `java` on your PATH.
 - Xcode, for the iOS and Mac builds.
 - Docker Desktop, running, for the Windows and Linux builds. These are built
   entirely in containers from `tools/docker/`: the Windows Java runtime is
   linked from the Windows JDK's modules, and the launcher and installer are
   made with Linux tools (Launch4j, NSIS).
+
+### Building only for Android (no Mac, no Xcode)
+
+Linux, Windows or a Mac without Xcode is fine: the build leaves out the
+iPhone and iPad parts by itself when it can't find Xcode's iPhone SDK. (On a
+Mac with Xcode, `-Pomnivox.ios=false` leaves them out too.)
+
+You need:
+
+- JDK 17 or newer, as `JAVA_HOME` or on your PATH.
+- The Android SDK (Android Studio installs it, or the command-line tools).
+  Say where it is with `ANDROID_HOME`, or a `kmp/local.properties` file
+  containing `sdk.dir=/path/to/Android/sdk`. Accept its licenses once with
+  `sdkmanager --licenses`; the build then downloads the NDK and CMake it
+  needs.
+- On Windows, a Unix-style shell (Git Bash or WSL) for the scripts in
+  `tools/`. Gradle itself also runs as `gradlew.bat`.
+
+**A build to try on your own phone or emulator** needs no key; Android signs
+it with a debug key made on your machine:
+
+```
+cd kmp
+./gradlew :androidApp:assembleDebug
+```
+
+The APK is `kmp/androidApp/build/outputs/apk/debug/Omnivox-<v>-debug.apk`.
+With a phone connected over USB (USB debugging on),
+`./gradlew :androidApp:installDebug` installs it.
+
+**A release to hand to other people** is signed with *your* key, never
+someone else's. Make it once:
+
+```
+tools/android-keystore.sh "Your Name or Callsign"
+```
+
+That makes `~/.config/omnivox/omnivox-release.jks` and
+`~/.config/omnivox/android-signing.properties`, outside the repository. Back
+both up: phones only accept an update signed with the same key as the copy
+they have installed, so a lost key means everyone has to uninstall and
+install again. Then `tools/release-android.sh` builds
+`dist/Omnivox-<v>.apk`, and `tools/release-play.sh` builds the Google Play
+bundle. A different key file can be named with
+`-Pomnivox.signing=/path/to/android-signing.properties`.
+
+An APK you sign can't update one signed by somebody else, even for the same
+version: to switch, testers uninstall the other copy first.
 
 **Version numbers.**
 

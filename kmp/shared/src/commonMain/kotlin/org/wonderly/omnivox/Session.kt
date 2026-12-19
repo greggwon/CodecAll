@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import org.wonderly.omnivox.audio.LevelStats
 import org.wonderly.omnivox.audio.MicInput
 import org.wonderly.omnivox.audio.Player
+import org.wonderly.omnivox.audio.rmsDBFS
 import org.wonderly.omnivox.lookup.P25Hosts
 import org.wonderly.omnivox.lookup.RadioIDs
 import org.wonderly.omnivox.qrz.Qrz
@@ -92,6 +93,13 @@ class Session(val channel: Channel, val station: Station, private val password: 
     var mic by mutableStateOf<MicInput?>(null)
         private set
     var txStarted by mutableStateOf<TimeSource.Monotonic.ValueTimeMark?>(null)
+        private set
+    /**
+     * Levels of the current transmission, or the last one once it ends, on
+     * the same scale as each received one's [Talker.levels], so your own
+     * level can be compared with the stations heard.
+     */
+    var txLevels by mutableStateOf<LevelStats?>(null)
         private set
     private var txEncoder: VoiceEncoder? = null
 
@@ -274,10 +282,14 @@ class Session(val channel: Channel, val station: Station, private val password: 
         txEncoder = enc
         transmitting = true
         txStarted = TimeSource.Monotonic.markNow()
+        val levels = LevelStats()
+        txLevels = levels
         for (f in e.begin(station.callsign, station.dmrID)) l.send(f.bytes, f.info)
         var frames = 0
         // Capture thread: the microphone paces the frames, one per 20 ms.
         val m = MicInput(enc.frameSamples) { pcm ->
+            val db = rmsDBFS(pcm)
+            scope.launch { levels.add(db) }
             enc.encode(pcm, bits)
             for (f in e.encode(bits.copyOf())) l.send(f.bytes, f.info)
             if (++frames * enc.frameSamples >= MAX_SECONDS * 8000) {
@@ -313,8 +325,10 @@ class Session(val channel: Channel, val station: Station, private val password: 
         txEncoder = null
         txStarted?.let { println("${clockTime()} transmitted ${it.elapsedNow().inWholeSeconds} s") }
         txStarted = null
+        val levels = txLevels
         scope.launch {
             m?.stop()
+            levels?.finish() // after the last frames' levels, queued before stop() returned
             enc?.close()
             if (e != null && l != null) for (f in e.end()) l.send(f.bytes, f.info)
         }
