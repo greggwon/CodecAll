@@ -16,7 +16,7 @@ examples/android/app/.cxx/
 examples/android/local.properties
 
 # Packaged Omnivox builds (tools/package-*.sh)
-dist/
+dist
 
 # Your own iOS signing team and bundle ID (see Omnivox/Signing.xcconfig)
 Omnivox/Local.xcconfig

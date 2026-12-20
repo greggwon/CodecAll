@@ -48,11 +48,16 @@ settings.
 ### Network radios with a PTT button (UNIWA F400 and others)
 
 Omnivox runs on Android network radios such as the UNIWA F400, and their
-PTT button works as Push to Talk while Omnivox is open. If pressing it does
-nothing, open **Settings → Radio PTT button**, press **Learn**, then press
-the radio's PTT button once. Please tell us your radio's model and what
-Settings showed under "Radio PTT button" after you pressed it: it helps
-make it work out of the box for the next owner.
+PTT button works as Push to Talk: while Omnivox is open, and with the screen
+off while it's connected. On the F400 it works as soon as Omnivox is
+installed; nothing needs setting up.
+
+To check a radio without going on the air, open **Settings → Radio PTT
+button** while not connected and press PTT: it shows what the radio sent,
+such as "PTT pressed: com.ptt1.action.PTT.down". If nothing appears, press
+**Learn** there, then the PTT button once. Please tell us your radio's model
+and what Settings showed: it helps make it work out of the box for the next
+owner.
 
 ## Installing on Windows
 

@@ -149,17 +149,32 @@ class ListenService : Service() {
         private const val NOTE_ID = 1
         private const val ACTION_DISCONNECT = "org.wonderly.omnivox.DISCONNECT"
 
-        /** The PTT broadcasts radio makers use: generic PoC, UNIWA, Zello's own, Sonim. */
+        /**
+         * The PTT broadcasts radio makers use. The UNIWA F400 sends
+         * com.ptt1/com.ptt2 to every app (the others, from its firmware's
+         * list, go to particular PoC apps or to other makers' radios); one
+         * press brings several, and the repeats change nothing.
+         */
         val PTT_DOWN = setOf(
+            "com.ptt1.action.PTT.down",
+            "com.ptt2.action.PTT.down",
             "android.intent.action.PTT.down",
             "android.intent.action.ptt.down",
+            "com.android.action.PTT_DOWN",
             "com.zello.ptt.down",
+            "com.ecom.intent.action.PTT_BUTTON_DOWN",
+            "com.samsung.android.knox.intent.action.PTT_PRESS",
             "com.sonim.intent.action.PTT_KEY_DOWN",
         )
         val PTT_UP = setOf(
+            "com.ptt1.action.PTT.up",
+            "com.ptt2.action.PTT.up",
             "android.intent.action.PTT.up",
             "android.intent.action.ptt.up",
+            "com.android.action.PTT_UP",
             "com.zello.ptt.up",
+            "com.ecom.intent.action.PTT_BUTTON_UP",
+            "com.samsung.android.knox.intent.action.PTT_RELEASE",
             "com.sonim.intent.action.PTT_KEY_UP",
         )
 

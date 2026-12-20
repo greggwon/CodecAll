@@ -19,7 +19,7 @@ val releaseKey = Properties().apply { if (signingFile.isFile) signingFile.inputS
 
 android {
     namespace = "org.wonderly.omnivox.android"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "org.wonderly.omnivox"

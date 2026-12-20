@@ -22,7 +22,7 @@ val iosTargets = (findProperty("omnivox.ios") as String?)?.toBoolean() != false 
 kotlin {
     androidLibrary {
         namespace = "org.wonderly.omnivox.shared"
-        compileSdk = 36
+        compileSdk = 37
         minSdk = 24
     }
     jvm("desktop")

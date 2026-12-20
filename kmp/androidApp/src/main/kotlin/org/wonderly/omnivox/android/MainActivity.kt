@@ -1,6 +1,10 @@
 package org.wonderly.omnivox.android
 
 import android.Manifest
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -11,6 +15,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.snapshotFlow
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -70,6 +75,32 @@ class MainActivity : ComponentActivity() {
         if (Store.get(ASKED_NOTIFY) != null) return
         Store.put(ASKED_NOTIFY, "1")
         askNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    /**
+     * The radio's PTT broadcasts while the screen is in front, so the button
+     * works (and Settings can show it) before connecting; once connected, the
+     * listening service receives them too, with the screen off.
+     */
+    private val pttReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val action = intent.action ?: return
+            when (action) {
+                in ListenService.PTT_DOWN -> HardwarePtt.broadcast(action, true)
+                in ListenService.PTT_UP -> HardwarePtt.broadcast(action, false)
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val filter = IntentFilter().apply { (ListenService.PTT_DOWN + ListenService.PTT_UP).forEach(::addAction) }
+        ContextCompat.registerReceiver(this, pttReceiver, filter, ContextCompat.RECEIVER_EXPORTED)
+    }
+
+    override fun onStop() {
+        unregisterReceiver(pttReceiver)
+        super.onStop()
     }
 
     override fun onPause() {

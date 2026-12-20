@@ -53,15 +53,29 @@ object HardwarePtt {
         return true
     }
 
-    /** A broadcast with a PTT action ([action] says which way). */
+    /**
+     * A broadcast with a PTT action ([action] says which way). Radios send
+     * several for one press (a generic one, Zello's, ...), and the screen and
+     * the listening service may each receive them: repeats of the same
+     * press change nothing.
+     */
     fun broadcast(action: String, pressed: Boolean) {
         if (learning) {
             learning = false
             lastSeen = "This radio sends $action: it works without learning"
+            // The rest of this press's broadcasts aren't a press of their own.
+            ignoreUntilUp = pressed
+            return
+        }
+        if (ignoreUntilUp) {
+            if (!pressed) ignoreUntilUp = false
             return
         }
         press(pressed, action)
     }
+
+    /** The press that ended learning is still held: ignore it until released. */
+    private var ignoreUntilUp = false
 
     /** The screen went away: a held key's release will never arrive. */
     fun releaseKey() {

@@ -38,6 +38,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -110,7 +111,10 @@ fun ChannelScreen(
                             Spacer(Modifier.width(10.dp))
                         }
                         Column {
-                            Text(c.title.ifBlank { c.name }, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                c.title.ifBlank { c.name }, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                style = if (compact) MaterialTheme.typography.titleMedium else LocalTextStyle.current,
+                            )
                             if (c.title.isNotBlank()) {
                                 Text(c.name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
@@ -204,8 +208,9 @@ private val Wide = Modifier.fillMaxWidth().widthIn(max = 640.dp)
 
 /**
  * Room kept clear at the right of the top section (the connection and the
- * station talking) when upright, for what iPhones show at the top right
- * beside the app; the iOS entry point sets it on iPhones.
+ * station talking) when upright, for a bar some phones show at the top
+ * right over the app without reporting it as safe area (the iPhone Duo);
+ * the iOS entry point sets it on those models only.
  */
 var topEndReserve = 0.dp
 
@@ -274,7 +279,7 @@ private fun mmss(s: Int) = "${s / 60}:${(s % 60).toString().padStart(2, '0')}"
 
 @Composable
 private fun NowTalking(session: Session?, compact: Boolean, onOpen: (Talker) -> Unit) {
-    val callSize = if (compact) 30.sp else 40.sp
+    val callSize = if (compact) 24.sp else 40.sp
     val photoSize = if (compact) 60.dp else 88.dp
     // After the end of a transmission the last talker stays up, marked as
     // ended, so there's time to read who it was.
@@ -351,7 +356,7 @@ private fun NowTalking(session: Session?, compact: Boolean, onOpen: (Talker) -> 
             Column(Modifier.align(Alignment.CenterStart).padding(end = endPad)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        call ?: t.who, fontSize = if (call != null) callSize else 24.sp, fontWeight = FontWeight.Bold,
+                        call ?: t.who, fontSize = if (call != null) callSize else if (compact) 20.sp else 24.sp, fontWeight = FontWeight.Bold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(Modifier.width(if (compact) 8.dp else 12.dp))
@@ -477,26 +482,25 @@ private fun HeardRow(t: Talker, session: Session, compact: Boolean, onOpen: (Tal
     }
     val duration = @Composable {
         Text(
-            if (live) mmss(elapsed(t)) else mmss(t.seconds),
+            // Padded to "mm:ss" so the meters line up down the list.
+            (if (live) mmss(elapsed(t)) else mmss(t.seconds)).padStart(5),
             fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false,
         )
     }
     val row = Wide.clip(RoundedCornerShape(8.dp)).clickable { onOpen(t) }.padding(vertical = 2.dp)
     if (compact) {
-        // Phones: the callsign gets its own line, so it never competes with
-        // the level chip for width, at any screen or text size.
+        // Phones: callsign and name, the level chip and the transmission's
+        // length on the first line; the QTH under them on its own line.
         Column(row) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 whoText(Modifier.weight(1f))
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(6.dp))
+                LevelChip(t.levels.summary, width = 96.dp)
+                Spacer(Modifier.width(6.dp))
                 duration()
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                placeText(Modifier.weight(1f))
-                Spacer(Modifier.width(8.dp))
-                LevelChip(t.levels.summary, width = 120.dp)
-            }
+            if (place.isNotEmpty()) placeText(Modifier)
         }
     } else {
         Row(row, verticalAlignment = Alignment.CenterVertically) {
