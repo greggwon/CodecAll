@@ -17,7 +17,8 @@ import org.wonderly.omnivox.Settings
 
 /**
  * Microphone capture as 8 kHz PCM in vocoder-sized frames: 200 Hz
- * high-pass (4th order), the 350 Hz cut, then the optional compressor.
+ * high-pass (4th order), the 350 Hz cut, the AGC (speech to -40 dBFS),
+ * then the optional compressor.
  * Frames go to onFrame on the capture thread, which alone touches the
  * device: stop() ends the loop and the loop closes it.
  */
@@ -36,6 +37,7 @@ class MicInput(private val frameSamples: Int, private val onFrame: (ShortArray) 
     private val hpf = arrayOf(Biquad.highPass(200.0, 0.5412, 8000.0), Biquad.highPass(200.0, 1.3066, 8000.0))
     private val cut = Biquad.peaking(350.0, -5.0, 1.0, 8000.0)
     private val comp = Compressor()
+    private val agc = if (Settings.txAgc) MicAgc(Settings.txAgcGainDB) else null
 
     /** onError (main thread) gets the reason the microphone did not start. */
     fun start(onError: (String) -> Unit) {
@@ -55,6 +57,7 @@ class MicInput(private val frameSamples: Int, private val onFrame: (ShortArray) 
                         if (lowMidCut) x = cut.process(x)
                         x.roundToInt().coerceIn(-32768, 32767).toShort()
                     }
+                    agc?.process(frame)
                     if (compress) comp.process(frame)
                     meter(frame)
                     onFrame(frame)
@@ -70,6 +73,7 @@ class MicInput(private val frameSamples: Int, private val onFrame: (ShortArray) 
         running = false
         job?.join()
         job = null
+        agc?.let { Settings.txAgcGainDB = it.gainDB }
     }
 
     private fun meter(frame: ShortArray) {

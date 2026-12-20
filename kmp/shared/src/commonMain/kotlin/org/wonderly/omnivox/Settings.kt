@@ -15,6 +15,9 @@ object Settings {
     var txHighPass by flag("txHighPass", true)
     var txLowMidCut by flag("txLowMidCut", true)
     var txCompressor by flag("txCompressor", false)
+    var txAgc by flag("txAgc", true)
+    /** The microphone AGC's gain at the end of the last transmission, dB. */
+    var txAgcGainDB by double("txAgcGainDB", 0.0)
 
     private fun flag(key: String, def: Boolean) = Saved(key, Store.get(key)?.toBooleanStrictOrNull() ?: def) { it.toString() }
 

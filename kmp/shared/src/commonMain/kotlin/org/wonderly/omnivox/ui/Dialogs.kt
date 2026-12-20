@@ -82,6 +82,7 @@ fun SettingsDialog(state: AppState, onDismiss: () -> Unit) {
                 Text("Transmit audio", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                 Toggle("Cut rumble (200 Hz high-pass)", Settings.txHighPass) { Settings.txHighPass = it }
                 Toggle("Reduce boominess (350 Hz cut)", Settings.txLowMidCut) { Settings.txLowMidCut = it }
+                Toggle("Automatic level (AGC, speech to -40 dB)", Settings.txAgc) { Settings.txAgc = it }
                 Toggle("Even out loud peaks (compressor)", Settings.txCompressor) { Settings.txCompressor = it }
                 if (HardwarePtt.supported) {
                     HorizontalDivider()
