@@ -3,6 +3,7 @@ package org.wonderly.omnivox.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
@@ -29,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import org.wonderly.omnivox.audio.Tone
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -82,7 +84,18 @@ fun SettingsDialog(state: AppState, onDismiss: () -> Unit) {
                 Text("Transmit audio", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                 Toggle("Cut rumble (200 Hz high-pass)", Settings.txHighPass) { Settings.txHighPass = it }
                 Toggle("Reduce boominess (350 Hz cut)", Settings.txLowMidCut) { Settings.txLowMidCut = it }
-                Toggle("Automatic level (AGC, speech to -40 dB)", Settings.txAgc) { Settings.txAgc = it }
+                val tone = Tone(Settings.txTone)
+                Text(
+                    if (tone.flat) "Tone: flat" else "Tone: lows ${dB(tone.lowsDB)}, highs ${dB(tone.highsDB)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Darker", style = MaterialTheme.typography.bodySmall)
+                    Slider(Settings.txTone.toFloat(), { Settings.txTone = if (kotlin.math.abs(it) < 0.03f) 0.0 else it.toDouble() },
+                        Modifier.weight(1f).padding(horizontal = 8.dp), valueRange = -1f..1f)
+                    Text("Brighter", style = MaterialTheme.typography.bodySmall)
+                }
+                Toggle("Automatic level (AGC: speech -38 to -35 dB, peaks under -30)", Settings.txAgc) { Settings.txAgc = it }
                 Toggle("Even out loud peaks (compressor)", Settings.txCompressor) { Settings.txCompressor = it }
                 if (HardwarePtt.supported) {
                     HorizontalDivider()
@@ -447,4 +460,11 @@ private fun Choice(label: String, options: List<String>, selected: Int?, onPick:
             }
         }
     }
+}
+
+/** A tone gain for the label: "+1.5 dB", "-6 dB", "0 dB". */
+private fun dB(v: Double): String {
+    val r = kotlin.math.round(v * 10) / 10
+    val t = if (r == kotlin.math.floor(r)) r.toInt().toString() else r.toString()
+    return (if (r > 0) "+" else "") + t + " dB"
 }

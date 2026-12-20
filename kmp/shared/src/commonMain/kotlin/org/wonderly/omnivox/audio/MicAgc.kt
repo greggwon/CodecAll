@@ -16,8 +16,9 @@ import kotlin.math.sqrt
  *   room's noise floor (the quietest of the last 2 s) are speech; pauses
  *   and room noise are never counted, so silence never turns the gain up.
  * - Sound check: after checkFrames speech frames (1 s) the gain is set so
- *   the typical (median) frame sits at targetDBFS (-40) and the loud
- *   (95th percentile) frames no higher than peakDBFS (-30).
+ *   the typical (median) frame sits at targetDBFS (-36.5, the middle of
+ *   -38 to -35) and the loud (95th percentile) frames no higher than
+ *   peakDBFS (-26); the limiter takes care of the rest.
  * - After that, once per checkFrames speech frames it judges the last
  *   window (5 s) the same way and moves at most stepDB, nothing within
  *   deadbandDB; an error of recheckDB or more in the last 2 s (the speaker
@@ -28,10 +29,15 @@ import kotlin.math.sqrt
  *   most once per 3 s.
  * - The gain ramps across a frame, so changes do not click, and the next
  *   transmission starts with the last one's gain.
+ * - Limiter, last: no frame leaves louder than ceilingDBFS (-30). A
+ *   louder frame is turned down to it at once; the limiter lets go by
+ *   releaseDB a frame (6 dB in 100 ms).
  */
 class MicAgc(startDB: Double) {
-    var targetDBFS = -40.0
-    var peakDBFS = -30.0
+    var targetDBFS = -36.5
+    var peakDBFS = -26.0
+    var ceilingDBFS = -30.0
+    var releaseDB = 1.2
     var minDB = -30.0
     var maxDB = 20.0
     var checkFrames = 50
@@ -59,6 +65,8 @@ class MicAgc(startDB: Double) {
     private var checked = false
     private var sinceCheck = 0
     private var sinceOverDrive = Int.MAX_VALUE / 2
+    /** The limiter's gain now, dB (0 or less). */
+    private var limitDB = 0.0
 
     /** Applies the gain to frame in place, after measuring it. */
     fun process(frame: ShortArray) {
@@ -83,6 +91,27 @@ class MicAgc(startDB: Double) {
             }
         }
         apply(frame)
+        limit(frame)
+    }
+
+    /** Holds the frame's RMS at or under ceilingDBFS, ramping from the last frame's limit. */
+    private fun limit(frame: ShortArray) {
+        var sum = 0.0
+        for (s in frame) sum += s.toDouble() * s
+        val level = 20 * log10(max(sqrt(sum / frame.size), 1e-3) / 32768)
+        val from = limitDB
+        val to = min(0.0, min(from + releaseDB, ceilingDBFS - level))
+        if (from == 0.0 && to == 0.0) return
+        val g0 = 10.0.pow(from / 20)
+        val g1 = 10.0.pow(to / 20)
+        // Ramp, then make sure the ramp's start did not leave it over.
+        sum = 0.0
+        val out = DoubleArray(frame.size) { i -> frame[i] * (g0 + (g1 - g0) * (i + 1) / frame.size) }
+        for (x in out) sum += x * x
+        val over = 20 * log10(max(sqrt(sum / frame.size), 1e-3) / 32768) - ceilingDBFS
+        val fix = if (over > 0) 10.0.pow(-over / 20) else 1.0
+        for (i in frame.indices) frame[i] = (out[i] * fix).roundToInt().coerceIn(-32768, 32767).toShort()
+        limitDB = to
     }
 
     private fun judge() {

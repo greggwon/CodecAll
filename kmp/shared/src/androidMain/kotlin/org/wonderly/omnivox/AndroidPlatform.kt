@@ -56,7 +56,11 @@ actual class AudioSource actual constructor() {
     actual fun open(frameSamples: Int): String? {
         val min = AudioRecord.getMinBufferSize(8000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val r = try {
-            AudioRecord(MediaRecorder.AudioSource.VOICE_COMMUNICATION, 8000, AudioFormat.CHANNEL_IN_MONO,
+            // VOICE_RECOGNITION: the microphone without the phone's call
+            // processing. VOICE_COMMUNICATION's noise suppression gated soft
+            // syllables away on the UNIWA F400 (2026-12-20), and its AGC
+            // fought ours (MicAgc).
+            AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, 8000, AudioFormat.CHANNEL_IN_MONO,
                 AudioFormat.ENCODING_PCM_16BIT, maxOf(min, frameSamples * 2 * 8))
         } catch (e: Exception) {
             return "Could not start the microphone: ${e.message}"
@@ -65,9 +69,24 @@ actual class AudioSource actual constructor() {
             r.release()
             return "Could not start the microphone"
         }
+        noProcessing(r.audioSessionId)
         r.startRecording()
         record = r
         return null
+    }
+
+    /** Turns off any noise suppressor, AGC or echo canceller the phone attached anyway. */
+    private fun noProcessing(session: Int) {
+        try {
+            if (android.media.audiofx.NoiseSuppressor.isAvailable())
+                android.media.audiofx.NoiseSuppressor.create(session)?.enabled = false
+            if (android.media.audiofx.AutomaticGainControl.isAvailable())
+                android.media.audiofx.AutomaticGainControl.create(session)?.enabled = false
+            if (android.media.audiofx.AcousticEchoCanceler.isAvailable())
+                android.media.audiofx.AcousticEchoCanceler.create(session)?.enabled = false
+        } catch (_: Exception) {
+            // Effects the phone does not offer: nothing to turn off.
+        }
     }
 
     actual fun read(pcm: ShortArray): Boolean {

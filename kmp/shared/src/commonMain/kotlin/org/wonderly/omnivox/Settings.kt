@@ -16,6 +16,8 @@ object Settings {
     var txLowMidCut by flag("txLowMidCut", true)
     var txCompressor by flag("txCompressor", false)
     var txAgc by flag("txAgc", true)
+    /** Transmit tone tilt, -1 (darker) ... 0 (flat) ... +1 (brighter); see [Tone]. */
+    var txTone by double("txTone", 0.0)
     /** The microphone AGC's gain at the end of the last transmission, dB. */
     var txAgcGainDB by double("txAgcGainDB", 0.0)
 
