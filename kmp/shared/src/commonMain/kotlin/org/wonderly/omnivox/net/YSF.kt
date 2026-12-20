@@ -40,9 +40,14 @@ object YSFCodec {
         val dataType get() = ((raw ushr 8) and 3).toInt()
 
         companion object {
-            /** FI, CS=10 (callsigns), CM=00, BN=BT=0, FN, FT, MR=000, VoIP=1, DT=10 (V/D type 2), SQL=0, SC=0. */
+            /**
+             * FI, CS=10 (callsigns), CM=00, BN=BT=0, FN, FT, MR=010 (busy),
+             * VoIP=0, DT=10 (V/D type 2), SQL=0, SC=0: as every station on
+             * US-KCWide sends it (captures of 2026-11 and 12). Our earlier VoIP=1,
+             * MR=000, FT=5 frames reached the reflector but not the Wires-X room.
+             */
             fun make(fi: Int, fn: Int, ft: Int): Long =
-                (fi.toLong() shl 30) or (2L shl 28) or (fn.toLong() shl 19) or (ft.toLong() shl 16) or (1L shl 10) or (2L shl 8)
+                (fi.toLong() shl 30) or (2L shl 28) or (fn.toLong() shl 19) or (ft.toLong() shl 16) or (2L shl 11) or (2L shl 8)
         }
     }
 
@@ -340,11 +345,12 @@ class YSFEngine : FrameEngine {
         val blank = YSFCodec.field("", 10)
         txCSD1 = cat(dest, src)
         txCSD2 = cat(blank, blank)
-        // CC data units by frame number: Dest, Src, Down, Up, Rem1+2, Rem3+4.
-        txUnits = listOf(dest, src, blank, blank, blank, blank)
+        // CC data units by frame number: Dest, Src, Down (the gateway: us,
+        // as hotspots send it), Up, Rem1+2, Rem3+4, then two more (DT).
+        txUnits = listOf(dest, src, src, blank, blank, blank, blank, blank)
         txPending.clear()
         txFN = 0
-        return listOf(FrameEngine.RadioFrame(YSFCodec.headerFrame(0, TX_FT, txCSD1, txCSD2), 0))
+        return listOf(FrameEngine.RadioFrame(YSFCodec.headerFrame(0, HC_FT, txCSD1, txCSD2), 0))
     }
 
     override fun encode(vocoderFrame: ByteArray): List<FrameEngine.RadioFrame> {
@@ -352,7 +358,7 @@ class YSFEngine : FrameEngine {
         if (txPending.size != 5) return emptyList()
         val frame = YSFCodec.voiceFrame(txFN, TX_FT, txUnits[txFN], txPending.toList())
         txPending.clear()
-        txFN = if (txFN == TX_FT) 0 else txFN + 1
+        txFN = (txFN + 1) % txUnits.size
         return listOf(FrameEngine.RadioFrame(frame, 0))
     }
 
@@ -360,13 +366,17 @@ class YSFEngine : FrameEngine {
         val out = ArrayList<FrameEngine.RadioFrame>()
         // Complete the last voice frame with silence.
         while (txPending.isNotEmpty()) out.addAll(encode(YSFCodec.SILENCE49))
-        out.add(FrameEngine.RadioFrame(YSFCodec.headerFrame(2, TX_FT, txCSD1, txCSD2), Link.END_OF_TRANSMISSION))
+        out.add(FrameEngine.RadioFrame(YSFCodec.headerFrame(2, HC_FT, txCSD1, txCSD2), Link.END_OF_TRANSMISSION))
         return out
     }
 
     private companion object {
-        /** Frames 0...TX_FT rotate through the callsign data (Table 4-4, no data). */
-        const val TX_FT = 5
+        /**
+         * FT as KCW traffic carries it: 7 in the header and terminator, 6
+         * in communication frames, whose FN still runs 0...7.
+         */
+        const val HC_FT = 7
+        const val TX_FT = 6
     }
 }
 
