@@ -14,7 +14,6 @@ import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
-import androidx.compose.runtime.snapshotFlow
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -22,7 +21,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.wonderly.omnivox.AppState
 import org.wonderly.omnivox.HardwarePtt
@@ -85,6 +85,7 @@ class ListenService : Service() {
         val types = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK or
             (if (mic) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0)
         ServiceCompat.startForeground(this, NOTE_ID, notification(session), types)
+        CarService.start(this)
         if (!watching) {
             watching = true
             watch(state)
@@ -92,45 +93,32 @@ class ListenService : Service() {
         return START_NOT_STICKY
     }
 
-    /** Follows the session: the notification's text, and stopping when it ends. */
+    /**
+     * Follows the session: the notification's text, and stopping when it
+     * ends. Polled, not snapshotFlow: the session changes on the network
+     * threads, and Compose only reports those writes while it draws, so
+     * with the screen off the notification (and the car) went stale.
+     */
     private fun watch(state: AppState) {
         scope.launch {
-            snapshotFlow {
+            var last: Any? = Unit
+            while (isActive) {
                 val s = state.session
-                if (s == null || !s.isActive) null else s to (s.talker?.let { it.callsign ?: it.who } to s.statusText)
-            }.distinctUntilChanged().collect { v ->
-                if (v == null) {
-                    stop()
-                } else {
+                val v = if (s == null || !s.isActive) null else s to (s.talker?.let { it.callsign ?: it.who } to s.statusText)
+                if (v != last) {
+                    last = v
+                    if (v == null) {
+                        stop()
+                        return@launch
+                    }
                     getSystemService(NotificationManager::class.java).notify(NOTE_ID, notification(v.first))
                 }
+                delay(250)
             }
         }
     }
 
-    private fun notification(s: Session): Notification {
-        val open = PendingIntent.getActivity(
-            this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        val disconnect = PendingIntent.getService(
-            this, 1, Intent(this, ListenService::class.java).setAction(ACTION_DISCONNECT),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        val c = s.channel
-        val talker = s.talker
-        return NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_omnivox)
-            .setContentTitle(c.title.ifBlank { c.name })
-            .setContentText(talker?.let { "${it.callsign ?: it.who} talking" } ?: s.statusText)
-            .setContentIntent(open)
-            .addAction(0, "Disconnect", disconnect)
-            .setOngoing(true)
-            .setSilent(true)
-            .setCategory(NotificationCompat.CATEGORY_SERVICE)
-            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .build()
-    }
+    private fun notification(s: Session): Notification = notification(this, s)
 
     private fun stop() {
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
@@ -138,6 +126,7 @@ class ListenService : Service() {
     }
 
     override fun onDestroy() {
+        CarService.stop(this)
         HardwarePtt.release()
         unregisterReceiver(pttReceiver)
         scope.cancel()
@@ -146,7 +135,33 @@ class ListenService : Service() {
 
     companion object {
         private const val CHANNEL = "listening"
-        private const val NOTE_ID = 1
+        const val NOTE_ID = 1
+
+        /** The "Listening" notification; CarService shares it (the same ID). */
+        fun notification(ctx: Context, s: Session): Notification {
+            val open = PendingIntent.getActivity(
+                ctx, 0, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            val disconnect = PendingIntent.getService(
+                ctx, 1, Intent(ctx, ListenService::class.java).setAction(ACTION_DISCONNECT),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            val c = s.channel
+            val talker = s.talker
+            return NotificationCompat.Builder(ctx, CHANNEL)
+                .setSmallIcon(R.drawable.ic_stat_omnivox)
+                .setContentTitle(c.title.ifBlank { c.name })
+                .setContentText(talker?.let { "${it.callsign ?: it.who} talking" } ?: s.statusText)
+                .setContentIntent(open)
+                .addAction(0, "Disconnect", disconnect)
+                .setOngoing(true)
+                .setSilent(true)
+                .setCategory(NotificationCompat.CATEGORY_SERVICE)
+                .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+                .build()
+        }
+
         private const val ACTION_DISCONNECT = "org.wonderly.omnivox.DISCONNECT"
 
         /**
@@ -186,8 +201,7 @@ class ListenService : Service() {
 
 /** The app's model, for the whole process: the screen comes and goes, the connection stays. */
 object Model {
-    var state: AppState? = null
-        private set
+    val state: AppState? get() = org.wonderly.omnivox.AppModel.peek()
 
-    fun get(): AppState = state ?: AppState().also { state = it }
+    fun get(): AppState = org.wonderly.omnivox.AppModel.get()
 }

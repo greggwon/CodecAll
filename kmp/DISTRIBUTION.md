@@ -1,11 +1,14 @@
 # Shipping Omnivox
 
-Every build lands in `dist/` (gitignored). Run the scripts from the repository root.
+`dist/` holds only the web site downloads (Android, Windows, Linux), so the
+whole folder can be uploaded as it is (`mput *`). The store builds (TestFlight,
+Google Play) land in `dist-store/`. Both are gitignored. Run the scripts from
+the repository root.
 
 | Platform | Command | Result | Signed with |
 |---|---|---|---|
-| iPhone, iPad | `tools/release-ios.sh` (`--upload` sends it to TestFlight) | `dist/Omnivox.ipa` | Apple Distribution (Xcode automatic signing) |
-| Mac (App Store / TestFlight) | `tools/release-mac-appstore.sh` | `dist/Omnivox-<v>.pkg` | 3rd Party Mac Developer Application + Installer |
+| iPhone, iPad | `tools/release-ios.sh` (`--upload` sends it to TestFlight) | `dist-store/Omnivox.ipa` | Apple Distribution (Xcode automatic signing) |
+| Mac (App Store / TestFlight) | `tools/release-mac-appstore.sh` | `dist-store/Omnivox-<v>.pkg` | 3rd Party Mac Developer Application + Installer |
 | Android (sideload) | `tools/release-android.sh` | `dist/Omnivox-<v>.apk` | `~/.config/omnivox/omnivox-release.jks` |
 | Windows x64 | `tools/package-windows.sh` (Docker) | `dist/Omnivox-<v>-windows-x64.zip`, `…-setup.exe` | unsigned |
 | Linux | `tools/package-linux.sh` (Docker) | `dist/Omnivox-<v>-<arch>.AppImage` | unsigned |
@@ -50,7 +53,7 @@ The Compose packager signs with the older certificate names:
 2. Profiles → **+** → Distribution → **Mac App Store Connect**, App ID
    `org.wonderly.Omnivox`, the Mac App Distribution certificate. Download it as
    `kmp/desktopApp/macos/Omnivox_Mac_App_Store.provisionprofile` (gitignored).
-3. `tools/release-mac-appstore.sh`, then upload `dist/Omnivox-<v>.pkg` with the
+3. `tools/release-mac-appstore.sh`, then upload `dist-store/Omnivox-<v>.pkg` with the
    **Transporter** app (or `xcrun altool --upload-app -t macos …`).
 
 The Mac build is Apple-silicon only for now (the bundled Java runtime and Skia
@@ -70,7 +73,12 @@ the APK after allowing "Install unknown apps" for their browser or file app.
 ### Windows and Linux
 
 Built entirely in Docker (Docker Desktop must be running); see
-`tools/docker/`. Windows: the runtime is linked from the Windows JDK's modules,
+`tools/docker/`. The packaging image is published to GitHub's container
+registry as `ghcr.io/greggwon/omnivox-pkg:<hash of the Dockerfile>`, and the
+packagers download it when it matches the tree, otherwise build it.
+After changing `tools/docker/Dockerfile`, publish it again with
+`tools/docker/publish-image.sh` (its first lines say how to log in to ghcr.io
+once and make the package public). Windows: the runtime is linked from the Windows JDK's modules,
 the launcher and installer come from Linux tools. Unsigned builds make Windows
 SmartScreen warn ("More info → Run anyway") until we sign them with a code
 signing certificate.

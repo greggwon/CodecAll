@@ -1,6 +1,7 @@
 package org.wonderly.omnivox.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -20,6 +21,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,6 +40,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import org.wonderly.omnivox.AppState
+import org.wonderly.omnivox.Car
 import org.wonderly.omnivox.Channel
 import org.wonderly.omnivox.HardwarePtt
 import org.wonderly.omnivox.Protocol
@@ -97,6 +100,16 @@ fun SettingsDialog(state: AppState, onDismiss: () -> Unit) {
                 }
                 Toggle("Automatic level (AGC: speech -38 to -35 dB, peaks under -30)", Settings.txAgc) { Settings.txAgc = it }
                 Toggle("Even out loud peaks (compressor)", Settings.txCompressor) { Settings.txCompressor = it }
+                Text("Car and headset play/pause button", style = MaterialTheme.typography.bodyMedium)
+                for (mode in Car.ButtonMode.entries) {
+                    Row(Modifier.fillMaxWidth().clickable { Car.buttonMode = mode }, verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(Car.buttonMode == mode, { Car.buttonMode = mode })
+                        Column {
+                            Text(mode.label, style = MaterialTheme.typography.bodyMedium)
+                            Text(mode.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
                 if (HardwarePtt.supported) {
                     HorizontalDivider()
                     PttButtonSection()
@@ -131,6 +144,7 @@ private fun PttButtonSection() {
         }
         TextButton(onClick = { HardwarePtt.resetKey() }) { Text("Reset") }
     }
+    if (HardwarePtt.present) Toggle("Show the on-screen Push to Talk button too", Settings.screenPtt) { Settings.screenPtt = it }
     HardwarePtt.lastSeen?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
 }
 

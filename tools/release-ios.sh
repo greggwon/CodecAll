@@ -2,7 +2,7 @@
 # release-ios.sh - archives Omnivox for iPhone/iPad and, with --upload,
 # sends it to App Store Connect for TestFlight (Xcode's signed-in account,
 # automatic signing). Without --upload it stops after the archive and an
-# exported .ipa in dist/.
+# exported .ipa in dist-store/.
 #
 # The version and build number come from kmp/gradle.properties
 # (omnivox.version, omnivox.build) and are passed to xcodebuild, so the
@@ -36,7 +36,7 @@ echo "Omnivox $version ($build)"
 team=$(xcodebuild -project Omnivox/Omnivox.xcodeproj -target Omnivox -configuration Release -showBuildSettings 2>/dev/null |
     sed -n 's/^ *DEVELOPMENT_TEAM = //p' | head -1)
 [ -n "$team" ] || { echo "No DEVELOPMENT_TEAM: put yours in Omnivox/Local.xcconfig (see Omnivox/Signing.xcconfig)" >&2; exit 1; }
-work="${TMPDIR:-/tmp}/omnivox-ios"; rm -rf "$work"; mkdir -p "$work" dist
+work="${TMPDIR:-/tmp}/omnivox-ios"; rm -rf "$work"; mkdir -p "$work" dist-store
 cat >"$work/export.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -56,5 +56,5 @@ xcodebuild -exportArchive -archivePath "$work/Omnivox.xcarchive" -exportOptionsP
 if [ $upload = yes ]; then
     echo "Uploaded; it appears in App Store Connect > TestFlight after processing."
 else
-    cp "$work/export/"*.ipa dist/ && ls dist/*.ipa
+    cp "$work/export/"*.ipa dist-store/ && ls dist-store/*.ipa
 fi

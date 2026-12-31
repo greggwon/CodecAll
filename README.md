@@ -176,14 +176,23 @@ scrolling graph and Last heard level chips, audio processing, transmitting,
 QRZ.com and how passwords are kept. [docs/TRY-OMNIVOX.md](docs/TRY-OMNIVOX.md)
 is the guide for testers, and [docs/STORES.md](docs/STORES.md) the checklist
 for Google Play and the Microsoft Store. Run these scripts from the
-repository root. Each one writes its build into `dist/`, which git ignores.
+repository root. Git ignores their output folders, and binaries never go
+into the repository.
+
+- **`dist/`** holds only the downloads for the web site: the Android APK, the
+  Windows installer and zip, and the Linux AppImages. Nothing else goes there,
+  so the whole folder can be uploaded as it is (`mput *`, or with lftp
+  `mirror -R --only-newer -x '^\.stage/' dist .` to send only what changed).
+- **`dist-store/`** holds what goes to Apple and Google instead: the iOS
+  `.ipa`, the Mac App Store `.pkg` and the Google Play `.aab`. iPhone, iPad
+  and Mac users get Omnivox through TestFlight, not as a download.
 
 | Platform | Command | Result | Signed with |
 |---|---|---|---|
-| iPhone, iPad | `tools/release-ios.sh` (`--upload` also sends it to TestFlight) | `dist/Omnivox.ipa` | Apple Distribution (Xcode automatic signing) |
-| Mac (App Store / TestFlight) | `tools/release-mac-appstore.sh` | `dist/Omnivox-<v>.pkg` | 3rd Party Mac Developer Application + Installer |
+| iPhone, iPad | `tools/release-ios.sh` (`--upload` also sends it to TestFlight) | `dist-store/Omnivox.ipa` | Apple Distribution (Xcode automatic signing) |
+| Mac (App Store / TestFlight) | `tools/release-mac-appstore.sh` | `dist-store/Omnivox-<v>.pkg` | 3rd Party Mac Developer Application + Installer |
 | Android (sideload) | `tools/release-android.sh` | `dist/Omnivox-<v>.apk` | your own key, `~/.config/omnivox/omnivox-release.jks` (make it once with `tools/android-keystore.sh`) |
-| Android (Google Play) | `tools/release-play.sh` | `dist/Omnivox-<v>-<build>.aab` | the same key, as Play's upload key |
+| Android (Google Play) | `tools/release-play.sh` | `dist-store/Omnivox-<v>-<build>.aab` | the same key, as Play's upload key |
 | Windows x64 | `tools/package-windows.sh` (Docker) | `dist/Omnivox-<v>-windows-x64.zip`, `…-setup.exe` | unsigned, or Authenticode with `~/.config/omnivox/windows-signing.conf` (docs/STORES.md) |
 | Linux x86_64 / aarch64 | `tools/package-linux.sh [x86_64\|aarch64\|all]` (Docker) | `dist/Omnivox-<v>-<arch>.AppImage` | unsigned |
 
@@ -196,6 +205,32 @@ What you need:
   entirely in containers from `tools/docker/`: the Windows Java runtime is
   linked from the Windows JDK's modules, and the launcher and installer are
   made with Linux tools (Launch4j, NSIS).
+
+### The packaging image on GitHub's container registry
+
+The Windows and Linux builds run in a Docker image holding all the packaging
+tools: the Windows JDK, the Linux JDKs for both architectures, Launch4j,
+NSIS, Jsign and the AppImage runtimes. It's published, for Intel and ARM, as
+
+```
+ghcr.io/greggwon/omnivox-pkg
+```
+
+and anyone can download it without a GitHub account. So to build the Windows
+and Linux releases yourself you need only this repository and Docker: the
+first `tools/package-windows.sh` or `tools/package-linux.sh` downloads the
+image instead of spending several minutes assembling it.
+
+Each published copy is tagged with a hash of `tools/docker/Dockerfile`
+(`tools/docker/image-name.sh` prints the name), so you always get the image
+that matches your checkout. If there isn't one, because you changed the
+Dockerfile or have no network, the scripts build the image locally from the
+Dockerfile as before. A fork can publish its own with
+`OMNIVOX_IMAGE=ghcr.io/YOU/omnivox-pkg`.
+
+After changing the Dockerfile, the maintainer publishes it again with
+`tools/docker/publish-image.sh`; its first lines say how to log in to ghcr.io
+once.
 
 ### Building only for Android (no Mac, no Xcode)
 
@@ -239,7 +274,7 @@ both up: phones only accept an update signed with the same key as the copy
 they have installed, so a lost key means everyone has to uninstall and
 install again. Then `tools/release-android.sh` builds
 `dist/Omnivox-<v>.apk`, and `tools/release-play.sh` builds the Google Play
-bundle. A different key file can be named with
+bundle in `dist-store/`. A different key file can be named with
 `-Pomnivox.signing=/path/to/android-signing.properties`.
 
 An APK you sign can't update one signed by somebody else, even for the same

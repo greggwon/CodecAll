@@ -28,7 +28,7 @@ import org.wonderly.omnivox.Protocol
  * channel side by side on a wide window, one at a time on a phone.
  */
 @Composable
-fun App(state: AppState = remember { AppState() }) {
+fun App(state: AppState = remember { org.wonderly.omnivox.AppModel.get() }) {
     HardwarePtt.state = state
     OmnivoxTheme {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

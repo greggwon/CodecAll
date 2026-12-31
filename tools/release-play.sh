@@ -1,5 +1,5 @@
 #!/bin/sh
-# release-play.sh - the signed App Bundle (.aab) for Google Play, into dist/.
+# release-play.sh - the signed App Bundle (.aab) for Google Play, into dist-store/ (dist/ holds only the web site downloads).
 #
 # Signed with your own key, the same as the sideload APK (tools/android-keystore.sh);
 # for Play that key is the *upload key*: enrol in Play App Signing when you
@@ -45,6 +45,6 @@ done
 rm -rf "$tmp"
 [ "$bad" = 0 ] || { echo "Native libraries need 16 KB alignment for Play" >&2; exit 1; }
 
-mkdir -p dist
-cp "$aab" "dist/Omnivox-$v-$b.aab"
-echo "dist/Omnivox-$v-$b.aab"
+mkdir -p dist-store
+cp "$aab" "dist-store/Omnivox-$v-$b.aab"
+echo "dist-store/Omnivox-$v-$b.aab"

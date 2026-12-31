@@ -27,6 +27,17 @@ object HardwarePtt {
     /** What the last button press was, for Settings to show. */
     var lastSeen by mutableStateOf<String?>(null)
 
+    /**
+     * Whether this device has a PTT button: a press has been seen (kept
+     * from then on), or it's a radio known to have one ([knownRadio]). The
+     * channel screen then leaves out its big on-screen button, unless
+     * Settings.screenPtt asks for it.
+     */
+    val present get() = seen || knownRadio
+    private var seen by mutableStateOf(Store.get(SEEN) == "true")
+    /** A radio known to have a PTT button (UNIWA), set by the platform. */
+    var knownRadio by mutableStateOf(false)
+
     var keyCode by mutableStateOf(Store.get(KEY)?.toIntOrNull() ?: DEFAULT_KEY)
         private set
 
@@ -92,6 +103,10 @@ object HardwarePtt {
         down = pressed
         byKey = key
         lastSeen = "PTT ${if (pressed) "pressed" else "released"}: $what"
+        if (pressed && !seen) {
+            seen = true
+            Store.put(SEEN, "true")
+        }
         val s = state?.session ?: return
         if (pressed) s.startTransmit() else s.stopTransmit()
     }
@@ -103,6 +118,7 @@ object HardwarePtt {
     }
 
     private const val KEY = "pttKeyCode"
+    private const val SEEN = "pttButtonSeen"
 
     /** Android's KEYCODE_F11, which UNIWA radios send for PTT. */
     const val DEFAULT_KEY = 141

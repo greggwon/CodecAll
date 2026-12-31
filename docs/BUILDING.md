@@ -70,6 +70,14 @@ and puts it in the app. To make an installable package:
 
 Building the desktop app on Windows itself isn't supported yet. The Windows
 app is built on a Mac or Linux machine with Docker: `tools/package-windows.sh`.
+`tools/package-linux.sh` makes the Linux AppImages the same way.
+
+Those two run in a Docker image with the packaging tools (the Windows JDK,
+Launch4j, NSIS, the AppImage tools). They download it ready-made from GitHub's
+container registry, `ghcr.io/greggwon/omnivox-pkg`, tagged to match
+`tools/docker/Dockerfile`, so nothing has to be set up besides Docker. If that
+exact image isn't published (a changed Dockerfile, or no network), they build
+it locally from the Dockerfile instead, which takes several minutes once.
 
 ## iPhone and iPad (a Mac with Xcode)
 

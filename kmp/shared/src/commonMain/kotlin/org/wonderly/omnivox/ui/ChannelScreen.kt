@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -72,6 +73,8 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import kotlin.time.TimeSource
 import kotlinx.coroutines.delay
 import org.wonderly.omnivox.AppState
+import org.wonderly.omnivox.HardwarePtt
+import org.wonderly.omnivox.Settings
 import org.wonderly.omnivox.Channel
 import org.wonderly.omnivox.Session
 import org.wonderly.omnivox.Talker
@@ -178,8 +181,19 @@ fun ChannelScreen(
                 Tab(tab == 0, onClick = { tab = 0 }, text = { Text("Last heard") })
                 Tab(tab == 1, onClick = { tab = 1 }, text = { Text("Details") })
             }
+            // The newest station goes in at the top, but a lazy list keeps the
+            // row that was showing in view, which leaves the newcomer just out
+            // of sight above. Always go back to the top: when a station keys
+            // up, at the end of its over, and on a new connection.
+            val list = rememberLazyListState()
+            val newest = session?.lastHeard?.firstOrNull()
+            val over = session?.talker == null
+            LaunchedEffect(session, newest, over, tab) {
+                if (tab == 0) list.animateScrollToItem(0)
+            }
             LazyColumn(
                 Wide.weight(1f),
+                state = list,
                 contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + 16.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
@@ -393,6 +407,8 @@ private fun NowTalking(session: Session?, compact: Boolean, onOpen: (Talker) -> 
 
 @Composable
 private fun PushToTalk(session: Session?, compact: Boolean) {
+    // The radio's own PTT button takes the big button's place: one line instead.
+    val onScreen = !HardwarePtt.present || Settings.screenPtt
     val can = session?.canTransmit == true
     val tx = session?.transmitting == true
     val bg = when {
@@ -435,9 +451,10 @@ private fun PushToTalk(session: Session?, compact: Boolean) {
         }
         Text(
             when {
-                tx -> "Transmitting · release to stop"
+                tx -> if (onScreen) "Transmitting · release to stop" else "Transmitting · release PTT to stop"
                 session?.txError != null -> session.txError!!
                 session?.txNeeds != null -> session.txNeeds!!
+                can && !onScreen -> "Hold the radio's PTT button to talk"
                 can -> "Hold to talk" + if (desktopKeys) " (or hold the space bar)" else ""
                 else -> "Push to talk"
             },
@@ -445,7 +462,15 @@ private fun PushToTalk(session: Session?, compact: Boolean) {
             color = if (session?.txError != null && !tx) Failed else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    if (compact) {
+    if (!onScreen) {
+        Row(Wide, verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(32.dp).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Mic, null, Modifier.size(18.dp), tint = fg)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) { words() }
+        }
+    } else if (compact) {
         Row(Wide, verticalAlignment = Alignment.CenterVertically) {
             button()
             Spacer(Modifier.width(14.dp))

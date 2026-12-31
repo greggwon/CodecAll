@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omnivox</title>
+<meta name="claude:search" content="The home page of Omnivox, an app for listening to and talking on amateur radio digital-voice networks (DMR, P25, YSF, NXDN, D-STAR, EchoLink) over the internet. It shows the app's screens with screenshots and explains its networks, audio level displays, audio processing, car support, platforms and downloads. A product landing page on a deep blue-green ground with amber accents.">
+<meta name="description" content="Listen and talk on DMR, P25, YSF, NXDN, D-STAR and EchoLink from one app. No radio, hotspot or dongle needed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f8,#0f1316);--ink:light-dark(#141a1f,#e9edf0);--soft:light-dark(#4a5560,#a9b4bd);
+--panel:light-dark(#ffffff,#181d22);--line:light-dark(#dfe3e7,#2a3138);
+--amber:light-dark(#b25e00,#ffb74d);--deep:#13203f;--teal:#12857a;
+--p25:light-dark(#0277bd,#4fc3f7);--dmr:light-dark(#2e7d32,#81c784);--ysf:light-dark(#7b1fa2,#ba68c8);
+--nxdn:light-dark(#d84315,#ff8a65);--dstar:light-dark(#303f9f,#7986cb);--echo:light-dark(#c62828,#e57373)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Manrope,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--amber)}
+h1,h2,h3{line-height:1.08;margin:0 0 .5em;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(30px,4.2vw,46px)}
+h3{font-size:20px;line-height:1.25}
+p{margin:0 0 1em;max-width:66ch}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.lede{font-size:clamp(17px,1.6vw,19px);color:var(--soft)}
+.scroll{overflow-x:auto}
+code{overflow-wrap:anywhere}
+
+/* header */
+header{position:sticky;top:0;z-index:5;background:#13203fee;backdrop-filter:blur(8px);color:#fff}
+header .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);max-width:none}
+header .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:#fff;text-decoration:none;flex:none}
+header nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+header nav a{flex:none;color:#dfe7ee;text-decoration:none;font-size:15px;font-weight:500;padding:10px 12px;border-radius:8px}
+header nav a:hover,header nav a:focus-visible{background:#ffffff1a;color:#fff}
+@media(max-width:700px){header nav a:not(.get){display:none}}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#1b2350 0%,#16465e 50%,#12857a 100%);color:#fff;padding-bottom:0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:end}
+.hero .copy{padding-bottom:clamp(40px,6vw,88px);align-self:center}
+.hero h1{font-size:clamp(44px,6.4vw,76px);margin-bottom:.25em}
+.hero .nets{font-size:clamp(19px,2vw,24px);font-weight:500;color:#e3edf3;margin-bottom:.6em}
+.hero p{color:#cfdde6;font-size:18px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;font-weight:700;text-decoration:none}
+.btn.main{background:#ffb74d;color:#2a1700}
+.btn.alt{border:1.5px solid #ffffff80;color:#fff}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.stage{position:relative;padding-top:20px}
+.desk{border-radius:12px 12px 0 0;overflow:hidden;box-shadow:0 -10px 60px #0006;border:1px solid #ffffff30;border-bottom:0}
+.desk .bar{height:28px;background:#2b2f34;display:flex;align-items:center;gap:7px;padding-left:12px}
+.desk .bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.desk .bar i+i{background:#febc2e}.desk .bar i+i+i{background:#28c840}
+.stage .phone{position:absolute;right:-1%;bottom:-30%;width:25%}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .copy{padding-bottom:8px}.stage .phone{display:none}}
+
+/* phone frame */
+.phone{background:#0b0d10;border-radius:clamp(22px,3vw,38px);padding:clamp(7px,.9vw,11px);box-shadow:0 24px 50px #0005,inset 0 0 0 2px #3a4048}
+.phone img{border-radius:clamp(16px,2.2vw,28px);width:100%;background:#fff}
+
+/* networks */
+.nets-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:16px;margin-top:32px}
+.net{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.badge{display:inline-block;font-weight:800;font-size:14px;color:#fff;background:var(--c);padding:3px 10px;border-radius:6px;margin-bottom:12px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .badge{color:#10161b}}
+:root[data-theme=dark] .badge{color:#10161b}
+.net dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:15px}
+.net dt{color:var(--soft)}.net dd{margin:0}
+
+/* feature rows */
+.row{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:start}
+.row.flip{grid-template-columns:minmax(0,7fr) minmax(0,4fr)}
+.row.flip>.shot{order:2}
+.row .shot{position:sticky;top:90px;max-width:330px;justify-self:center;width:100%}
+@media(max-width:820px){.row,.row.flip{grid-template-columns:minmax(0,1fr)}.row.flip>.shot{order:0}.row .shot{position:static;max-width:320px}}
+.parts{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:14px}
+.parts li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;align-items:start}
+.parts li b{display:block}
+.parts .n{width:32px;height:32px;border-radius:50%;background:var(--amber);color:light-dark(#fff,#2a1700);font-weight:800;display:grid;place-items:center;font-size:15px}
+.cap{font-size:14px;color:var(--soft);margin-top:10px;text-align:center}
+
+/* level scale */
+.alt-band{background:var(--panel);border-block:1px solid var(--line)}
+.scale{margin:28px 0 8px;height:34px;border-radius:8px;background:linear-gradient(90deg,#fff 0%,#fff 25%,#4f8ff7 33.3%,#4caf50 41.7%,#ffeb3b 50%,#ff9800 58.3%,#f44336 66.7%,#f44336 100%);box-shadow:inset 0 0 0 1px var(--line)}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
+.chips{display:grid;gap:10px;margin-top:28px}
+.chip{display:grid;grid-template-columns:5.5em 3em minmax(0,1fr);gap:12px;align-items:center;font-size:15px}
+.chip .track{position:relative;height:16px;border-radius:4px;background:light-dark(#eceff2,#232a30)}
+.chip .floor{position:absolute;inset-block:0;left:0;background:light-dark(#cfd6dc,#3a434b);border-radius:4px}
+.chip .voice{position:absolute;inset-block:0;border-radius:4px}
+.chip .mean{position:absolute;inset-block:-3px;width:2px;background:light-dark(#141a1f,#fff)}
+.chip .db{text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px;margin-top:36px}
+.three h3{margin-bottom:.35em}
+.three p{font-size:15.5px;color:var(--soft)}
+
+/* audio chain */
+.chain{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 30px;padding:0;list-style:none}
+.chain li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px;flex:1 1 150px}
+.chain li b{display:block;font-size:15.5px}
+.chain li span{color:var(--soft);font-size:14px}
+.chain li.on{border-color:var(--amber)}
+.chain li.on b::after{content:" · on";color:var(--amber);font-weight:700;font-size:13px}
+
+/* car */
+.car{background:linear-gradient(160deg,#141b26,#0d2330 60%,#0f3a3a);color:#e9eef2}
+.car .lede,.car p{color:#c2ced7}
+.car a{color:#ffb74d}
+.dash{background:#05070a;border-radius:26px;padding:14px;box-shadow:0 30px 60px #0008,inset 0 0 0 2px #2a3038;margin-top:34px}
+.screen{background:#111418;border-radius:14px;display:grid;grid-template-columns:84px minmax(0,1fr);min-height:300px;overflow:hidden;font-size:15px}
+.side{background:#1b1f24;display:flex;flex-direction:column;align-items:center;gap:16px;padding:16px 0}
+.side i{width:40px;height:40px;border-radius:10px;background:#2b3138;display:block}
+.side i.app{background:linear-gradient(135deg,#1b2350,#12857a)}
+.cp{display:flex;flex-direction:column}
+.list{flex:1;padding:8px 18px}
+.list div{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid #262c33}
+.list .pic{width:46px;height:46px;border-radius:8px;background:#2b3a48;display:grid;place-items:center;font-weight:800;color:#9fb3c4;font-size:13px}
+.list b{display:block;color:#fff;font-size:16px}
+.list small{color:#97a4af;font-size:13.5px}
+.list em{font-style:normal;color:#66bb6a;font-size:13px;font-weight:700}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #262c33}
+.tabs span{text-align:center;padding:10px 4px;font-size:13.5px;color:#97a4af}
+.tabs span.sel{color:#4fc3f7;font-weight:700}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:22px}
+.mode{border:1px solid #ffffff26;border-radius:14px;padding:18px;background:#ffffff08}
+.mode h3{color:#fff}
+.mode p{font-size:15px;margin:0}
+.note{font-size:14px;color:#97a4af;margin-top:14px}
+.radio{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(24px,4vw,56px);align-items:center}
+.radio figure{margin:24px 0 0;max-width:340px;justify-self:center}
+.radio img{border-radius:18px;box-shadow:0 24px 50px #0008}
+.radio figcaption{font-size:14px;color:#97a4af;margin-top:10px;text-align:center}
+@media(max-width:820px){.radio{grid-template-columns:minmax(0,1fr)}}
+
+/* platforms */
+.plat{width:100%;border-collapse:collapse;margin-top:24px;font-size:15.5px}
+.plat th,.plat td{text-align:left;padding:13px 14px 13px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.plat th{font-size:14px;color:var(--soft);font-weight:700}
+.plat td:first-child{font-weight:700}
+/* download */
+.dl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;margin-top:32px}
+.dl{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column}
+.dl h3{margin:0 0 4px}
+.dl .need{color:var(--soft);font-size:14.5px;margin:0 0 14px}
+.dl .files{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.dl .file{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:0 16px;border-radius:12px;background:var(--amber);color:light-dark(#fff,#2a1700);font-weight:700;text-decoration:none}
+.dl .file small{font-weight:500;opacity:.85;white-space:nowrap}
+.dl .file:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.dl ol{margin:0;padding-inline-start:1.3em;font-size:15.5px}
+.dl ol li+li{margin-top:6px}
+.dl.apple{background:linear-gradient(160deg,#1b2350,#12857a);color:#eef3f6;border:0}
+.dl.apple .need{color:#c9d6de}
+.dl.apple a{color:#ffd59a}
+.dl code{font-size:14px;background:light-dark(#eef1f4,#23292f);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.gh{margin-top:28px}
+.sums{margin-top:18px;font-size:14px;color:var(--soft)}
+.sums summary{cursor:pointer;font-weight:700}
+.sums code{display:block;overflow-wrap:anywhere;margin-top:6px}
+.get{background:#ffb74d;color:#2a1700 !important;font-weight:700 !important}
+
+/* footer */
+footer{background:#13203f;color:#c6d2dc;font-size:15px}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:28px}
+footer a{color:#fff}
+footer h3{color:#fff;font-size:16px}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--soft);font-weight:500}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-width="5"><path d="M20 20a17 17 0 0 0 0 24M44 20a17 17 0 0 1 0 24" stroke="#fff"/><path d="M12 12a28 28 0 0 0 0 40M52 12a28 28 0 0 1 0 40" stroke="#ffffff99"/></g><circle cx="32" cy="32" r="7" fill="#fff"/></svg>
+      Omnivox
+    </a>
+    <nav aria-label="Sections">
+      <a href="#networks">Networks</a>
+      <a href="#screens">Screens</a>
+      <a href="#levels">Audio levels</a>
+      <a href="#audio">Audio</a>
+      <a href="#car">In the car</a>
+      <a href="#platforms">Platforms</a>
+      <a href="#get">Testing</a>
+      <a class="get" href="#download">Download</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band hero" id="top">
+  <div class="wrap">
+    <div class="copy">
+      <h1>Omnivox</h1>
+      <div class="nets">DMR · P25 · YSF · NXDN · D-STAR · EchoLink</div>
+      <p>One app to listen to, and talk on, the amateur digital-voice networks over the internet. Omnivox decodes and encodes the voice itself, so it needs no radio, hotspot or DV dongle: just a connection.</p>
+      <p>On iPhone, iPad, Mac, Android, Windows and Linux, with the same screens everywhere, plus CarPlay, Android Auto and the PTT button on Android network radios.</p>
+      <div class="cta">
+        <a class="btn main" href="#download">Download Omnivox</a>
+        <a class="btn alt" href="#screens">See the screens</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="desk"><div class="bar"><i></i><i></i><i></i></div><img src="images/desktop.png" alt="Omnivox on a computer: the channel list beside a connected channel, showing the station talking, the level meter and the Last heard list" width="2200" height="1440"></div>
+      <div class="phone"><img src="images/phone-channel.png" alt="Omnivox on a phone: a connected channel with the station talking and Push to Talk" width="800" height="1720"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="networks">
+  <div class="wrap">
+    <h2>Six networks, one list of channels</h2>
+    <p class="lede">A channel is a talkgroup, reflector or station on one network. Add one from a template, or choose a network and enter its talkgroup or reflector, host and port. Each channel's Details tab describes its protocol: air interface, network transport, framing and voice coding.</p>
+    <div class="nets-grid" id="netgrid"></div>
+  </div>
+</section>
+
+<section class="band alt-band" id="screens">
+  <div class="wrap row">
+    <div class="shot">
+      <div class="phone"><img src="images/phone-channel.png" alt="The channel screen on a phone" width="800" height="1720" loading="lazy"></div>
+      <div class="cap">BrandMeister TG 91 Worldwide, live</div>
+    </div>
+    <div>
+      <h2>The channel screen shows who's talking, and how they sound</h2>
+      <p class="lede">Everything about the live conversation is on one screen. The top stays put while the tabs below it scroll.</p>
+      <ol class="parts">
+        <li><span class="n">1</span><div><b>Connection bar</b>Connecting, linked, or the reason it failed, with Connect and Disconnect. Omnivox never connects a channel by itself: you choose when it goes live.</div></li>
+        <li><span class="n">2</span><div><b>Now talking</b>The station on the air: callsign, name and location from radioid.net and QRZ.com, the network's ID line, a running timer and the station's QRZ photo. When a transmission ends the last station stays up, marked "ended" with its length.</div></li>
+        <li><span class="n">3</span><div><b>AF meter and scrolling graph</b>A peak meter of what you're hearing right now, and three seconds of its history scrolling beside it. Each syllable is a quick rise and fall.</div></li>
+        <li><span class="n">4</span><div><b>Push to Talk</b>Hold the button, the space bar on a computer, or the radio's own PTT key. It turns red and shows the time and your microphone level. A transmission stops after 3 minutes.</div></li>
+        <li><span class="n">5</span><div><b>Last heard and Details</b>The last 25 transmissions with time, station, length and a level chip for each. Details counts packets, and voice frames decoded and concealed (lost or damaged in transit and filled in).</div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap row flip">
+    <div class="shot">
+      <div class="phone"><img src="images/phone-station.png" alt="A station card with the station's name, location, grid square and QRZ photo" width="800" height="1720" loading="lazy"></div>
+      <div class="cap">A station card</div>
+    </div>
+    <div>
+      <h2>Every station has a card, with QRZ.com photos and logging</h2>
+      <p class="lede">Tap a callsign, in Now talking or Last heard, for the station card.</p>
+      <p>Sign in to QRZ.com in Settings and each station you hear is looked up once per run: name, location, grid square and the photos from its QRZ page, cached on the device. <b>Open QRZ.com page</b> takes you to the full listing.</p>
+      <p>Add a QRZ Logbook API key and <b>Log this contact</b> writes the contact, with your comment, straight into your QRZ logbook. The same works from the car.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt-band" id="levels">
+  <div class="wrap">
+    <h2>See how loud every station really is</h2>
+    <p class="lede">All three level displays share one scale and one set of colours, and all of them read the received signal as decoded, before your volume, filters and mute. They show how loud the station is, not how loud you've set your speaker.</p>
+    <div class="scale" role="img" aria-label="The level colour scale: white at -45 dBFS and below, then blue, green, yellow, orange, and red at -20 dBFS and above"></div>
+    <div class="ticks"><span>-60 dBFS</span><span>-45</span><span>-30</span><span>-15</span><span>0</span></div>
+    <div class="three">
+      <div><h3>AF meter</h3><p>A vertical bar of the audio you're hearing now. It rises instantly and falls back at 40 dB per second. It follows each 20 ms frame when you hear it, after the jitter buffer, not when it arrives.</p></div>
+      <div><h3>Scrolling graph</h3><p>The meter's reading every 20 ms for the last 3 seconds. Louder readings are taller, hotter in colour and drawn more solidly; pauses show as slopes down to the floor.</p></div>
+      <div><h3>Level chips</h3><p>Each transmission in Last heard gets a chip on the full -60 to 0 dBFS scale. Every row uses the same scale at the same width, so the chips line up and you compare stations at a glance.</p></div>
+    </div>
+    <h3 style="margin-top:44px">Reading a chip: further right is louder, wider is more dynamic range</h3>
+    <div class="chips" id="chips"></div>
+    <p class="cap" style="text-align:left;margin-top:14px">Example chips, drawn to scale. The faint bar runs up to the noise floor (the 10th percentile of all 20 ms readings). The solid bar spans the voice, readings 10 dB or more above the floor, from its 10th to 90th percentile. The line and the number are the voice's working level.</p>
+  </div>
+</section>
+
+<section class="band" id="audio">
+  <div class="wrap">
+    <h2>Audio tuned for internet voice</h2>
+    <p class="lede">Digital voice arrives in uneven bursts and at every level imaginable. Omnivox smooths both, in Settings, on every platform.</p>
+    <h3>What you hear</h3>
+    <ul class="chain" id="rx"></ul>
+    <p>Playback starts after a 0.3 s lead. If it runs dry in the middle of a transmission, the lead grows by 0.2 s at a time, up to 1 s. A peak limiter always keeps the output under -1 dBFS.</p>
+    <h3 style="margin-top:28px">What you send</h3>
+    <ul class="chain" id="tx"></ul>
+    <p>Transmitting needs a licensed callsign proven with QRZ.com: sign in with your QRZ username and password, or a QRZ Logbook API key, for the callsign set as your station. DMR also needs your DMR ID (and on BrandMeister, your hotspot password); NXDN uses your NXDN ID; EchoLink needs your validated account.</p>
+  </div>
+</section>
+
+<section class="band car" id="car">
+  <div class="wrap">
+    <h2>In the car, and on network radios</h2>
+    <p class="lede">Omnivox plays through CarPlay and Android Auto like any audio app, with the station's name and photo on the car's screen. On CarPlay, Omnivox has four tabs; Android Auto shows a tab for each network holding your channels, and finds a channel by voice search.</p>
+    <div class="dash" role="img" aria-label="Drawing of the car screen: the Heard tab listing stations with photos, under four tabs: Channels, Heard, Receiving and Settings">
+      <div class="screen">
+        <div class="side"><i class="app"></i><i></i><i></i><i></i></div>
+        <div class="cp">
+          <div class="list">
+            <div><span class="pic">QRZ</span><span><b>N0CALL · Pat</b><small>Kansas City, MO · P25 31313</small></span><em>On air</em></div>
+            <div><span class="pic">QRZ</span><span><b>N1CALL · Sam</b><small>Olathe, KS · 2 min ago</small></span><small>›</small></div>
+            <div><span class="pic">QRZ</span><span><b>N2CALL · Lee</b><small>Lawrence, KS · 6 min ago</small></span><small>›</small></div>
+          </div>
+          <div class="tabs"><span>Channels</span><span class="sel">Heard</span><span>Receiving</span><span>Settings</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="note">A drawing of CarPlay's Heard tab; the callsigns are examples.</p>
+    <div class="three" style="margin-top:28px">
+      <div><h3>Channels</h3><p>The connected channel first, then your channels by network. Tap one to connect.</p></div>
+      <div><h3>Heard and Receiving</h3><p>Who's been on, with QRZ photos and the station on the air marked, and each station's details. Log a contact to QRZ from the car's + button.</p></div>
+      <div><h3>Settings</h3><p>Mute, the play button's mode and Disconnect, all within reach while driving.</p></div>
+    </div>
+    <h3 style="margin-top:40px;color:#fff">The steering-wheel button works your way</h3>
+    <p>The play/pause button on the wheel, the car's screen or your headset does one of three things, chosen in Settings or from the car. In every mode a press while you're transmitting stops the transmission.</p>
+    <div class="modes">
+      <div class="mode"><h3>PTT (Transmit)</h3><p>Press to key up, press again to stop. Hands on the wheel, eyes on the road.</p></div>
+      <div class="mode"><h3>Connect/Disconnect</h3><p>Press to join your last channel, press again to leave it.</p></div>
+      <div class="mode"><h3>Mute/Unmute</h3><p>Silence the channel without dropping it. The car's screen says "Muted".</p></div>
+    </div>
+    <p style="margin-top:22px">Leave the car and the audio carries on from the phone's speaker instead of stopping. A press in the two seconds after the car connects or disconnects is ignored, so the car's own play command never keys your transmitter.</p>
+    <p class="note">CarPlay awaits Apple's approval of Omnivox's CarPlay audio entitlement; Android Auto works now.</p>
+
+    <div class="radio">
+      <div>
+        <h3 style="margin-top:44px;color:#fff">Network radios with a PTT button</h3>
+        <p>On Android network radios such as the UNIWA F400, the radio's own PTT button is Push to Talk, with Omnivox open or with the screen off while it's connected. On the F400 it works as soon as Omnivox is installed. For other radios, <b>Settings → Radio PTT button</b> shows what the radio sends and can learn its key.</p>
+      </div>
+      <figure><img src="images/f400.jpg" alt="A UNIWA F400 network radio running Omnivox on BrandMeister talkgroup 91, World Wide, with stations from Ukraine, California, Barbados and Australia in Last heard" width="900" height="1340" loading="lazy"><figcaption>Omnivox on a UNIWA F400, on BrandMeister TG 91 World Wide</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="platforms">
+  <div class="wrap">
+    <h2>The same app on six platforms</h2>
+    <p class="lede">Kotlin and Compose Multiplatform share the screens and the network code everywhere; the voice runs through the same clean-room vocoder library on every device.</p>
+    <div class="scroll">
+      <table class="plat stack">
+        <thead><tr><th>Platform</th><th>Needs</th><th>How to get it</th></tr></thead>
+        <tbody id="plat"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="download">
+  <div class="wrap">
+    <h2>Download Omnivox 1.0.0</h2>
+    <p class="lede">Android, Windows and Linux download straight from here. iPhone, iPad and Mac come through Apple's TestFlight: send me the email address of your Apple Account and I'll add you.</p>
+    <div class="dl-grid">
+      <div class="dl">
+        <h3>Android</h3>
+        <p class="need">Android 7.0 or later, phones and network radios</p>
+        <div class="files"><a class="file" href="dist/Omnivox-1.0.0.apk" download>Omnivox-1.0.0.apk <small>16 MB</small></a></div>
+        <ol>
+          <li>Download the APK on the phone and open it from the download notification or the Files app.</li>
+          <li>Android asks to allow installs from your browser or Files app the first time: tap <b>Settings</b>, turn on <b>Allow from this source</b>, then go back and tap <b>Install</b>.</li>
+          <li>To update, install the newer APK over the old one. Your channels and settings stay.</li>
+        </ol>
+      </div>
+      <div class="dl">
+        <h3>Windows</h3>
+        <p class="need">Windows 10 or 11, 64-bit Intel or AMD</p>
+        <div class="files">
+          <a class="file" href="dist/Omnivox-1.0.0-windows-x64-setup.exe" download>Installer (.exe) <small>139 MB</small></a>
+          <a class="file" href="dist/Omnivox-1.0.0-windows-x64.zip" download>Zip, no install <small>145 MB</small></a>
+        </div>
+        <ol>
+          <li>Run the installer. It installs for your account only, without an administrator password, and adds Omnivox to the Start menu.</li>
+          <li>The installer isn't code-signed yet, so Windows shows <b>Windows protected your PC</b>: click <b>More info</b>, then <b>Run anyway</b>.</li>
+          <li>Or unzip the zip anywhere and run <code>Omnivox.exe</code> inside it.</li>
+        </ol>
+      </div>
+      <div class="dl">
+        <h3>Linux</h3>
+        <p class="need">64-bit Linux with a desktop; on a Raspberry Pi, the 64-bit Raspberry Pi OS</p>
+        <div class="files">
+          <a class="file" href="dist/Omnivox-1.0.0-x86_64.AppImage" download>PC (x86_64) AppImage <small>148 MB</small></a>
+          <a class="file" href="dist/Omnivox-1.0.0-aarch64.AppImage" download>ARM (aarch64) AppImage <small>148 MB</small></a>
+        </div>
+        <ol>
+          <li>Make it runnable: <code>chmod +x Omnivox-1.0.0-*.AppImage</code>, or tick <b>Allow executing file as program</b> in its Properties.</li>
+          <li>Double-click it, or run <code>./Omnivox-1.0.0-x86_64.AppImage</code>. Nothing is installed; delete the file to remove it.</li>
+          <li>If it complains about FUSE, run it with <code>--appimage-extract-and-run</code> after the file name.</li>
+        </ol>
+      </div>
+      <div class="dl apple">
+        <h3>iPhone, iPad and Mac</h3>
+        <p class="need">iOS or iPadOS 26 or later; a Mac with Apple silicon and macOS 26 or later</p>
+        <ol>
+          <li>Email me through <a href="https://www.qrz.com/db/W5GGW">my QRZ.com page (W5GGW)</a>; you need to be logged in to QRZ to see the email link. Include your callsign and the email address of the Apple Account (iCloud) you'll use for TestFlight.</li>
+          <li>Apple emails you an invitation. Install the free <b>TestFlight</b> app from the App Store, then open the invitation and tap <b>Accept</b>, then <b>Install</b>.</li>
+          <li>The same invitation works on a Mac: the iPad version runs there. Updates show up in TestFlight.</li>
+        </ol>
+      </div>
+    </div>
+    <p class="gh">Omnivox is open source. On GitHub you'll find <a href="https://github.com/greggwon/CodecAll">the source code</a>, with instructions for building it yourself, and <a href="https://github.com/greggwon/CodecAll/issues">the issue tracker</a> for tester reports and bugs.</p>
+    <details class="sums">
+      <summary>SHA-256 checksums</summary>
+      <code>3798418e6674088a9eeef97cfecaf6968a5a76d0a184ae6718973759921fa672 Omnivox-1.0.0.apk</code>
+      <code>701f078c8e2b99a472de14bb36ffe7eede208346a5f159f39ccc0d88dfe01559 Omnivox-1.0.0-windows-x64-setup.exe</code>
+      <code>19d346ffe03a4362bdccfec3f49e7393f3fdc21a44eb19d4f3fce3af698a1a2e Omnivox-1.0.0-windows-x64.zip</code>
+      <code>04f3f3a44f3f498c0f31a2514d8aa26ae94841f4499c5c81d28264c94395a378 Omnivox-1.0.0-x86_64.AppImage</code>
+      <code>83ba8609aa7528e071f7004b270a99fb51301d20c4ad3176284ddd00fce9bf48 Omnivox-1.0.0-aarch64.AppImage</code>
+    </details>
+  </div>
+</section>
+
+<section class="band alt-band" id="get">
+  <div class="wrap row">
+    <div class="shot">
+      <div class="phone"><img src="images/phone-list.png" alt="The channel list with network badges, one channel connected and showing who's talking" width="800" height="1720" loading="lazy"></div>
+      <div class="cap">Your channels, each with its network badge; the connected one shows who's talking</div>
+    </div>
+    <div>
+      <h2>Help test it</h2>
+      <p class="lede">Every version works, but few people have tried the Android, Windows and Linux ones yet: that's where testers help most.</p>
+      <ol class="parts">
+        <li><span class="n">1</span><div><b>Install it</b>From <a href="#download">Download</a> above, or through TestFlight on Apple devices. The <a href="https://github.com/greggwon/CodecAll/blob/main/docs/TRY-OMNIVOX.md">tester's guide</a> has more detail.</div></li>
+        <li><span class="n">2</span><div><b>Listen to a busy channel</b>Anyone can listen. P25 Kansas City Wide 31313 or P25 North America 10200 need no account; BrandMeister needs your DMR ID and hotspot password even to listen.</div></li>
+        <li><span class="n">3</span><div><b>Key up, if you're licensed</b>Sign in to QRZ.com in Settings, then try a parrot: YSF Parrot, or TG 9990 on BrandMeister.</div></li>
+        <li><span class="n">4</span><div><b>Tell us how it went</b>Open a <a href="https://github.com/greggwon/CodecAll/issues/new/choose">Tester report issue</a> on GitHub: device, what you connected to, how it sounded, and the decoded and concealed counts from Details.</div></li>
+      </ol>
+      <h3 style="margin-top:36px">Your passwords stay in your device's secure store</h3>
+      <p>Hotspot, EchoLink and QRZ passwords and the QRZ API key live in the Keychain, Credential Manager, Secret Service or Android Keystore. Each is stored for its own network host and port and only ever sent there. Omnivox has no accounts, advertising, analytics or tracking; see the <a href="https://github.com/greggwon/CodecAll/blob/main/docs/PRIVACY.md">privacy policy</a>.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <div>
+      <h3>Omnivox</h3>
+      <p>Amateur digital voice, no radio needed. Version 1.0.0.</p>
+    </div>
+    <div>
+      <h3>Read more</h3>
+      <ul>
+        <li><a href="https://github.com/greggwon/CodecAll/blob/main/docs/Omnivox.md">Everything Omnivox does</a></li>
+        <li><a href="https://github.com/greggwon/CodecAll/blob/main/docs/TRY-OMNIVOX.md">Tester's guide</a></li>
+        <li><a href="https://github.com/greggwon/CodecAll/blob/main/docs/PRIVACY.md">Privacy policy</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Under the hood</h3>
+      <ul>
+        <li><a href="https://github.com/greggwon/CodecAll/blob/main/docs/CLEANROOM.md">The clean-room vocoder</a></li>
+        <li><a href="https://github.com/greggwon/CodecAll/blob/main/docs/PATENTS.md">Patents and the half-rate modes</a></li>
+        <li><a href="https://github.com/greggwon/CodecAll">Source code</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const nets = [
+    ['DMR', 'dmr', 'BrandMeister (Open DMR Terminal), or Homebrew/MMDVM masters such as TGIF and XLX', 'Talkgroup', 'AMBE+2 half-rate'],
+    ['P25 Phase 1', 'p25', 'MMDVM P25 reflectors; the host is looked up from the reflector number', 'Reflector', 'IMBE full-rate'],
+    ['YSF', 'ysf', 'Yaesu System Fusion reflectors', 'Reflector', 'AMBE+2 half-rate (DN)'],
+    ['NXDN', 'nxdn', 'NXDN reflectors', 'Talkgroup', 'AMBE+2 half-rate'],
+    ['D-STAR', 'dstar', 'DExtra (XRF/XLX) and DPlus (REF) reflectors', 'Reflector and module', 'AMBE 3600 bit/s'],
+    ['EchoLink', 'echo', 'The EchoLink directory, then the station or node directly', 'Station or node', 'GSM 06.10'],
+  ];
+  document.getElementById('netgrid').innerHTML = nets.map(([n, c, to, id, v]) =>
+    `<div class="net"><span class="badge" style="--c:var(--${c})">${esc(n)}</span><dl><dt>Connects to</dt><dd>${esc(to)}</dd><dt>Channel</dt><dd>${esc(id)}</dd><dt>Voice</dt><dd>${esc(v)}</dd></dl></div>`).join('');
+
+  // Example chips: [label, floor, voice P10, voice P90, mean] in dBFS.
+  const colour = db => db >= -20 ? '#f44336' : db >= -25 ? '#ff9800' : db >= -30 ? '#ffc107' : db >= -35 ? '#4caf50' : db >= -40 ? '#4f8ff7' : '#b8c2cc';
+  const pct = db => ((db + 60) / 60 * 100).toFixed(1) + '%';
+  const chips = [
+    ['Loud', -48, -27, -17, -22],
+    ['Typical', -50, -36, -26, -31],
+    ['Quiet', -55, -45, -38, -41],
+    ['Compressed', -46, -30, -26, -28],
+  ];
+  document.getElementById('chips').innerHTML = chips.map(([l, f, a, b, m]) =>
+    `<div class="chip"><span>${l}</span><span class="db">${m}</span><span class="track"><span class="floor" style="width:${pct(f)}"></span><span class="voice" style="left:${pct(a)};width:calc(${pct(b)} - ${pct(a)});background:linear-gradient(90deg,${colour(a)},${colour(b)})"></span><span class="mean" style="left:${pct(m)}"></span></span></div>`).join('');
+
+  const rx = [
+    ['Volume boost', '0 to 30 dB, default 18', 1],
+    ['Cut rumble', '180 Hz high-pass', 1],
+    ['Reduce boominess', '-4 dB at 250 Hz', 0],
+    ['Soften hiss', '3 kHz low-pass', 0],
+    ['Even out loud and quiet', '3:1 compressor over -24 dBFS, 8 dB make-up', 1],
+    ['Mute', 'stay connected, silently', 0],
+  ];
+  const tx = [
+    ['Cut rumble', '200 Hz high-pass', 1],
+    ['Reduce boominess', '350 Hz cut', 1],
+    ['Tone', 'one slider from Darker to Brighter', 0],
+    ['Automatic level', 'AGC holds speech at -38 to -35 dB, peaks under -30', 1],
+    ['Even out loud peaks', '3:1 compressor over -17 dBFS', 0],
+  ];
+  const chain = list => list.map(([b, s, on]) => `<li${on ? ' class="on"' : ''}><b>${b}</b><span>${s}</span></li>`).join('');
+  document.getElementById('rx').innerHTML = chain(rx);
+  document.getElementById('tx').innerHTML = chain(tx);
+
+  const plat = [
+    ['iPhone, iPad', 'iOS 26 or later', 'TestFlight (ask by email); CarPlay'],
+    ['Mac', 'Apple silicon, macOS 26 or later (the iPad app)', 'TestFlight (ask by email)'],
+    ['Android', 'Android 7.0 or later', '<a href="#download">APK</a>; Android Auto and network radios'],
+    ['Windows', 'Windows 10 or 11, x64', '<a href="#download">Installer or zip</a>'],
+    ['Linux', 'x86_64 or aarch64', '<a href="#download">AppImage</a>'],
+  ];
+  document.getElementById('plat').innerHTML = plat.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('');
+}
+</script>
+</body>
+</html>

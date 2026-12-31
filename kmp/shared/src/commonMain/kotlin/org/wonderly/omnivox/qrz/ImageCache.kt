@@ -29,13 +29,18 @@ object ImageCache {
 
     fun failed(url: String) = url in failed
 
+    private fun fileName(url: String) = "qrz-images/" + Sha256.digest(url.encodeToByteArray()).joinToString("") {
+        (it.toInt() and 0xFF).toString(16).padStart(2, '0')
+    }
+
+    /** The photo's file, once [load] has it; for the car's and lock screen's artwork. */
+    fun bytes(url: String): ByteArray? = if (url in images) CacheFiles.read(fileName(url)) else null
+
     fun load(url: String) {
         if (url in images || url in failed || !loading.add(url)) return
         scope.launch {
             val bmp = withContext(Dispatchers.IO) {
-                val name = "qrz-images/" + Sha256.digest(url.encodeToByteArray()).joinToString("") {
-                    (it.toInt() and 0xFF).toString(16).padStart(2, '0')
-                }
+                val name = fileName(url)
                 CacheFiles.read(name)?.let { decodeImage(it) }
                     ?: httpRequest(url)?.takeIf { it.status == 200 && it.body.size in 1..MAX_BYTES }?.body?.let { bytes ->
                         decodeImage(bytes)?.also { CacheFiles.write(name, bytes) }

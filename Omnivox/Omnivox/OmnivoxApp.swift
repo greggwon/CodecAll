@@ -25,6 +25,7 @@ struct OmnivoxApp: App {
 /// MainViewController() (kmp/shared/src/iosMain) hosts the Compose UI.
 struct SharedScreens: UIViewControllerRepresentable {
 	func makeUIViewController(context: Context) -> UIViewController {
+		MediaControls.shared.start()
 		let compose = MainViewControllerKt.MainViewController()
 		return ProcessInfo.processInfo.isiOSAppOnMac ? MacScaleFix(compose) : compose
 	}

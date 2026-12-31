@@ -12,4 +12,11 @@
 DEVELOPMENT_TEAM = 9S2QFHB63Q
 PRODUCT_BUNDLE_IDENTIFIER = org.wonderly.Omnivox
 
+// CarPlay: Apple grants the CarPlay audio entitlement per App ID. Until
+// it is on this one (developer.apple.com > Identifiers > the app >
+// Additional Capabilities > CarPlay Audio), only the simulator gets it
+// (its CarPlay window: I/O > External Displays > CarPlay). Once it is,
+// remove the [sdk=iphonesimulator*] so device builds get it too.
+CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*] = CarPlay.entitlements
+
 #include? "Local.xcconfig"

@@ -61,7 +61,7 @@ a busy channel, with someone talking and a few Last heard chips showing.
   `compileSdk` 36 there and in `kmp/shared/build.gradle.kts`, as Play
   requires of new apps and updates.
 - **`tools/release-play.sh`** builds the signed App Bundle,
-  `dist/Omnivox-<version>-<build>.aab`, and checks that the 64-bit native
+  `dist-store/Omnivox-<version>-<build>.aab`, and checks that the 64-bit native
   libraries are aligned for 16 KB memory pages (it stops if they aren't).
 - The sideload APK (`tools/release-android.sh`) is built the same way, at
   API 36.

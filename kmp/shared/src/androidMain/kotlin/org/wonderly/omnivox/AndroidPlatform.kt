@@ -5,10 +5,91 @@ import androidx.compose.ui.graphics.asImageBitmap
 import android.content.Context
 import android.content.SharedPreferences
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.media.AudioTrack
+
+/**
+ * The audio focus for the playing channel, as a media app must hold it:
+ * Android Auto plays the phone's audio in the car only while an app on the
+ * phone holds the focus. When the car takes it back (its own radio, a
+ * call, the Assistant, or Android Auto connecting after we started
+ * playing, 2026-12-22), the channel keeps running and the car is silent.
+ * A connected channel is one the operator wants to hear (CarPlay just
+ * plays it), so the next station to talk asks for the focus again
+ * (spoke()); so does play. A loss that ends by itself (a call, the
+ * Assistant: LOSS_TRANSIENT) is waited out, not fought.
+ */
+object AudioFocus {
+    @Volatile var held = false
+        private set
+    /** When the focus last changed hands (uptime ms): the car connecting or dropping moves it. */
+    @Volatile var changedAt = 0L
+        private set
+    /** Lost for good (not for a moment): the next talker asks again. */
+    @Volatile private var taken = false
+    @Volatile private var request: AudioFocusRequest? = null
+    /** Called (on a binder thread) whenever held changes. */
+    @Volatile var onChange: (() -> Unit)? = null
+
+    private fun set(now: Boolean, why: String) {
+        if (held == now) return
+        held = now
+        println("audio: focus ${if (now) "held" else "lost"} ($why)")
+        onChange?.invoke()
+    }
+
+    fun claim(attributes: AudioAttributes) {
+        val r = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(attributes)
+            .setOnAudioFocusChangeListener { change ->
+                changedAt = android.os.SystemClock.uptimeMillis()
+                when (change) {
+                    AudioManager.AUDIOFOCUS_GAIN -> { taken = false; set(true, "given back") }
+                    AudioManager.AUDIOFOCUS_LOSS -> { taken = true; set(false, "taken") }
+                    AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> set(false, "taken for a moment")
+                    // CAN_DUCK: the system lowers us; we keep playing.
+                }
+            }
+            .build()
+        request = r
+        taken = false
+        ask(r)
+    }
+
+    /** A station started talking: take the car's audio back if it was taken for good. */
+    fun spoke() {
+        if (!taken || held) return
+        val r = request ?: return
+        println("audio: a station is talking; asking for the focus back")
+        if (ask(r)) taken = false
+    }
+
+    /** Ask again for the open channel's focus. False when nothing is open or it was refused. */
+    fun reclaim(): Boolean {
+        val r = request ?: return false
+        return ask(r)
+    }
+
+    private fun ask(r: AudioFocusRequest): Boolean {
+        val am = Store.context?.getSystemService(AudioManager::class.java) ?: return false
+        val granted = am.requestAudioFocus(r) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        if (granted) taken = false
+        set(granted, if (granted) "asked" else "refused")
+        return granted
+    }
+
+    fun release() {
+        val r = request ?: return
+        request = null
+        taken = false
+        Store.context?.getSystemService(AudioManager::class.java)?.abandonAudioFocusRequest(r)
+        set(false, "channel closed")
+    }
+}
 
 actual class AudioSink actual constructor() {
     private var track: AudioTrack? = null
@@ -20,13 +101,12 @@ actual class AudioSink actual constructor() {
             .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
             .build()
         val min = AudioTrack.getMinBufferSize(8000, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
+        val attributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_MEDIA)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+            .build()
         track = AudioTrack.Builder()
-            .setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                    .build()
-            )
+            .setAudioAttributes(attributes)
             .setAudioFormat(format)
             .setBufferSizeInBytes(maxOf(min, 8000 * 2 / 5)) // 200 ms
             .setTransferMode(AudioTrack.MODE_STREAM)
@@ -35,17 +115,29 @@ actual class AudioSink actual constructor() {
             track = null
             return "No audio output"
         }
+        AudioFocus.claim(attributes)
         track?.play()
         return null
     }
 
+    /** When the last write ended (ms, uptime): a gap over SPURT_GAP_MS starts a new talker. */
+    private var lastWrite = 0L
+
     actual fun write(pcm: ShortArray) {
-        track?.write(pcm, 0, pcm.size)
+        val now = android.os.SystemClock.uptimeMillis()
+        if (now - lastWrite > SPURT_GAP_MS) AudioFocus.spoke()
+        track?.write(pcm, 0, pcm.size) // blocks while the track's buffer is full
+        lastWrite = android.os.SystemClock.uptimeMillis()
+    }
+
+    private companion object {
+        const val SPURT_GAP_MS = 1000L
     }
 
     actual fun close() {
         track?.apply { stop(); release() }
         track = null
+        AudioFocus.release()
     }
 }
 
@@ -109,8 +201,17 @@ actual class AudioSource actual constructor() {
 actual object Store {
     private var prefs: SharedPreferences? = null
 
-    /** MainActivity calls this before the UI starts. */
+    /** The application context, from init; for system services. */
+    var context: Context? = null
+        private set
+
+    /**
+     * MainActivity calls this before the UI starts, and CarService when
+     * Android Auto starts the app without it; once is enough.
+     */
     fun init(context: Context) {
+        if (this.context != null) return
+        this.context = context.applicationContext
         prefs = context.applicationContext.getSharedPreferences("omnivox", Context.MODE_PRIVATE)
         Secrets.prefs = context.applicationContext.getSharedPreferences("omnivox.secrets", Context.MODE_PRIVATE)
         CacheFiles.root = java.io.File(context.applicationContext.cacheDir, "omnivox")

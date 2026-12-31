@@ -68,6 +68,8 @@ android {
 dependencies {
     implementation(project(":shared"))
     implementation("androidx.activity:activity-compose:1.10.1")
+    // Android Auto and media controls (CarService)
+    implementation("androidx.media3:media3-session:1.11.1")
 }
 
 // apk name: Omnivox-1.0.0-release.apk

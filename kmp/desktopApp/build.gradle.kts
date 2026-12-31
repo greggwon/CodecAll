@@ -45,7 +45,9 @@ val repoRoot = rootDir.parentFile
 fun onPath(cmd: String) = (System.getenv("PATH") ?: "").split(File.pathSeparator).any { File(it, cmd).canExecute() }
 val buildHostNative by tasks.registering(Exec::class) {
     description = "Builds this machine's JNI codec library into build/native (make jni-host)."
-    onlyIf { !hostOs.startsWith("Windows") }
+    // Not when packaging for another platform (the Docker packagers): those
+    // libraries are cross-built beforehand (tools/jni_cross.sh).
+    onlyIf { !hostOs.startsWith("Windows") && desktopTarget == null }
     workingDir = repoRoot
     commandLine("make", "-s", "jni-host", "HR=${if (hr) 1 else 0}")
     doFirst {
@@ -171,11 +173,30 @@ tasks.register<JavaExec>("snapshot") {
     jvmArgs("--enable-native-access=ALL-UNNAMED", "-Djava.awt.headless=true")
 }
 
+tasks.register<JavaExec>("screenshots") {
+    description = "Listens to a busy reflector, then renders the web page's screenshots: -Pout=dir -Pminutes=N [-Ptg=91 for a BrandMeister talkgroup]"
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("org.wonderly.omnivox.desktop.ScreenShotsKt")
+    args(listOfNotNull(findProperty("out") as String? ?: "build/screenshots", findProperty("minutes") as String? ?: "6", findProperty("tg") as String?))
+    jvmArgs("--enable-native-access=ALL-UNNAMED", "-Djava.awt.headless=true")
+}
+
 // The app's jar and its runtime classpath, for packaging outside jpackage
 // (tools/package-windows.sh, tools/package-linux.sh run this in Docker).
 tasks.register<Sync>("collectAppJars") {
     description = "Copies desktopApp.jar and its runtime classpath into build/app-jars"
     from(tasks.jar)
-    from(configurations.runtimeClasspath)
+    // Some jar names repeat with different contents (androidx and JetBrains
+    // both ship runtime-saveable-desktop-1.13.0.jar): keep each, named with
+    // its group in front.
+    val artifacts = configurations.runtimeClasspath.get().incoming.artifacts.resolvedArtifacts
+    val clashes = artifacts.map { all ->
+        all.groupBy { it.file.name }.filterValues { it.size > 1 }.values.flatten().associate {
+            it.file to ((it.id.componentIdentifier as? org.gradle.api.artifacts.component.ModuleComponentIdentifier)?.group ?: "local")
+        }
+    }
+    from(configurations.runtimeClasspath) {
+        eachFile { clashes.get()[file]?.let { name = "$it-$name" } }
+    }
     into(layout.buildDirectory.dir("app-jars"))
 }

@@ -22,11 +22,20 @@ private val topRightBarModels = setOf("iPhone19,4")
 
 /** The Omnivox screens for the SwiftUI app (Omnivox/ at the repository root). */
 fun MainViewController(): UIViewController {
-    MicPermission.granted = { IosAudioSession.micGranted() }
-    MicPermission.request = { IosAudioSession.requestMic() }
+    start()
     // Keep the top section clear of that bar, only on those phones.
     if (modelIdentifier() in topRightBarModels) topEndReserve = 60.dp
     return ComposeUIViewController { App() }
+}
+
+/**
+ * What the app needs before its model is used, by the phone's screen or by
+ * CarPlay (which can start the app without it). Main thread; once is enough,
+ * more is harmless.
+ */
+fun start() {
+    MicPermission.granted = { IosAudioSession.micGranted() }
+    MicPermission.request = { IosAudioSession.requestMic() }
 }
 
 /**

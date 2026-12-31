@@ -42,6 +42,8 @@ class MainActivity : ComponentActivity() {
         }
         MicPermission.request = { askMic.launch(Manifest.permission.RECORD_AUDIO) }
         HardwarePtt.supported = true
+        // UNIWA's network radios (the F400) have a PTT button.
+        HardwarePtt.knownRadio = android.os.Build.MANUFACTURER.equals("UNIWA", ignoreCase = true)
         val state = Model.get()
         // Back inside the app (a channel back to the list) before leaving it.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
