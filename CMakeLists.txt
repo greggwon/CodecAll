@@ -26,7 +26,7 @@ set(VOCALS_SOURCES
     src/fft.c src/analysis.c src/wav.c
     src/ambe2hr.c src/ambe2hr_tables.c src/tonedet.c src/fec.c src/fec_tables.c
     src/dstar.c src/dstar_tables.c src/dstar_enc_tables.c
-    src/imbe.c src/imbe_tables.c src/gsm610.c src/codec.c)
+    src/imbe.c src/imbe_tables.c src/gsm610.c src/codec.c src/ysf.c)
 if(VOCALS_FIXED)
     list(APPEND VOCALS_SOURCES src/synthesis_fx.c src/costab_fx.c)
 else()

@@ -1,0 +1,10 @@
+/* libvocals.so exports: the public C API, as tools/vocals.def for Windows. */
+{
+  global:
+    voc_mode_by_name; voc_mode_name;
+    voc_enc_new; voc_dec_new; voc_enc_free; voc_dec_free;
+    voc_enc_frame_samples; voc_enc_frame_bits; voc_dec_frame_samples; voc_dec_frame_bits;
+    voc_codec_link; voc_encode; voc_decode; voc_decode_erasure;
+    voc_ysf_voice; voc_ysf_decode;
+  local: *;
+};

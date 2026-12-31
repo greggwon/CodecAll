@@ -4,7 +4,7 @@ CFLAGS  += -Iinclude -Isrc -D_DEFAULT_SOURCE $(EXTRA)
 LDLIBS  += -lm
 
 LIB_SRC := src/fft.c src/analysis.c src/synthesis.c src/wav.c \
-           src/ambe2hr.c src/ambe2hr_tables.c src/tonedet.c src/fec.c src/fec_tables.c src/dstar.c src/dstar_tables.c src/dstar_enc_tables.c src/imbe.c src/imbe_tables.c src/gsm610.c src/codec.c
+           src/ambe2hr.c src/ambe2hr_tables.c src/tonedet.c src/fec.c src/fec_tables.c src/dstar.c src/dstar_tables.c src/dstar_enc_tables.c src/imbe.c src/imbe_tables.c src/gsm610.c src/codec.c src/ysf.c
 
 # AMBE+2-compatible half-rate frame (US 8,359,197, in force in the US until
 # ~2028-05-20; see docs/PATENTS.md). Off by default: build with `make HR=1`.
@@ -39,7 +39,7 @@ LIB     := $(LIBDIR)/libvocals.a
 
 TESTS   := build/test_sine build/test_tones build/test_hr build/test_fec build/test_imbe build/test_gsm
 
-.PHONY: all lib test speech clean install uninstall jni jni-host jni-all app run-app build/vocals.pc
+.PHONY: all lib test speech clean install uninstall jni jni-host jni-all shared-libs app run-app build/vocals.pc
 
 PREFIX  ?= /usr/local
 DESTDIR ?=
@@ -109,7 +109,7 @@ build/vocals.pc: Makefile | build
 install: $(LIB) build/vocodec build/vocals.pc
 	install -d $(DESTDIR)$(PREFIX)/lib/pkgconfig $(DESTDIR)$(PREFIX)/include/vocals $(DESTDIR)$(PREFIX)/bin
 	install -m 644 $(LIB) $(DESTDIR)$(PREFIX)/lib/
-	install -m 644 include/voc.h include/voc_codec.h $(DESTDIR)$(PREFIX)/include/vocals/
+	install -m 644 include/voc.h include/voc_codec.h include/voc_ysf.h $(DESTDIR)$(PREFIX)/include/vocals/
 	install -m 644 build/vocals.pc $(DESTDIR)$(PREFIX)/lib/pkgconfig/
 	install -m 755 build/vocodec $(DESTDIR)$(PREFIX)/bin/
 
@@ -158,6 +158,12 @@ jni-all: $(NATIVE)
 	docker run --rm -v "$(CURDIR)":/src -w /src debian:bookworm sh tools/jni_cross.sh $(if $(filter 1,$(HR)),1,0)
 	rm -f build/vocals.jar build/codecall.jar
 	$(MAKE) build/vocals.jar build/codecall.jar
+
+# Plain shared libraries for programs in any language (docs/INTEGRATION.md):
+# vocals.dll and libvocals.so for Linux x86_64 and aarch64, with the
+# half-rate modes unless HR=0, into build/shared-libs/ (Docker).
+shared-libs:
+	docker run --rm -v "$(CURDIR)":/src -w /src debian:bookworm sh tools/shared_libs.sh $(if $(filter 0,$(HR)),0,1)
 
 $(NATIVE): $(JNI_LIB)
 	mkdir -p $(dir $@) && cp $< $@

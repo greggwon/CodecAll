@@ -21,3 +21,9 @@ dist-store
 
 # Your own iOS signing team and bundle ID (see Omnivox/Signing.xcconfig)
 Omnivox/Local.xcconfig
+
+# Editor and tool caches (clangd's index, Python bytecode)
+.cache/
+__pycache__/
+*.pyc
+.DS_Store
