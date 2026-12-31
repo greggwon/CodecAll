@@ -37,6 +37,8 @@ extern "C" {
 #define VOC_YSF_NO_VOICE       0   /* header or terminator: no audio in it */
 #define VOC_YSF_BAD_FRAME     -1   /* the frame's control field (FICH) failed its check */
 #define VOC_YSF_OTHER_MODE    -2   /* voice in a mode not decoded (Voice FR / VW, V/D type 1) */
+#define VOC_YSF_NO_DECODER    -3   /* d is NULL: voc_dec_new(VOC_MODE_HR49) returns NULL
+                                      when the library was built without HR=1 */
 
 /*
  * The five 49-bit AMBE+2 voice frames in a 120-byte radio frame, one bit

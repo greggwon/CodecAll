@@ -46,7 +46,7 @@ DESTDIR ?=
 VERSION := 0.12.0
 PC_REQ  := $(if $(filter 1,$(C2)),codec2,)
 
-all: $(LIB) build/vocodec build/vocompare build/rewind_cap build/hb_cap build/ysf_cap build/nxdn_cap build/p25_cap build/dstar_cap build/vocals.pc build/example_minimal $(TESTS)
+all: $(LIB) build/vocodec build/vocompare build/rewind_cap build/hb_cap build/ysf_cap build/ysf_decode build/nxdn_cap build/p25_cap build/dstar_cap build/vocals.pc build/example_minimal $(TESTS)
 
 lib: $(LIB)
 
@@ -81,6 +81,10 @@ build/hb_cap: tools/hb_cap.c tools/sha256.h | build
 
 build/ysf_cap: tools/ysf_cap.c | build
 	$(CC) $(CFLAGS) -o $@ $<
+
+# A YSF capture (.ysc) to a WAV through voc_ysf_decode (needs HR=1 to decode).
+build/ysf_decode: tools/ysf_decode.c $(LIB) | build
+	$(CC) $(CFLAGS) -o $@ $< $(LIB) $(LDLIBS)
 
 build/nxdn_cap: tools/nxdn_cap.c | build
 	$(CC) $(CFLAGS) -o $@ $<

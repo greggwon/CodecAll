@@ -147,7 +147,10 @@ int voc_ysf_decode(voc_dec *d, const uint8_t frame[VOC_YSF_FRAME_BYTES],
                    int16_t pcm[VOC_YSF_SAMPLES])
 {
     uint8_t voice[VOC_YSF_VOICE_FRAMES][VOC_YSF_VOICE_BITS];
-    int r = voc_ysf_voice(frame, voice), i;
+    int r, i;
+    if (!d)
+        return VOC_YSF_NO_DECODER;
+    r = voc_ysf_voice(frame, voice);
     if (r != VOC_YSF_VOICE)
         return r;
     for (i = 0; i < VOC_YSF_VOICE_FRAMES; i++)
