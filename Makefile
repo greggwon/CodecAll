@@ -39,7 +39,7 @@ LIB     := $(LIBDIR)/libvocals.a
 
 TESTS   := build/test_sine build/test_tones build/test_hr build/test_fec build/test_imbe build/test_gsm
 
-.PHONY: all lib test speech clean install uninstall jni jni-host jni-all shared-libs app run-app build/vocals.pc
+.PHONY: all lib test speech clean install uninstall jni jni-host jni-all linux windows shared-libs app run-app build/vocals.pc
 
 PREFIX  ?= /usr/local
 DESTDIR ?=
@@ -163,9 +163,37 @@ jni-all: $(NATIVE)
 	rm -f build/vocals.jar build/codecall.jar
 	$(MAKE) build/vocals.jar build/codecall.jar
 
-# Plain shared libraries for programs in any language (docs/INTEGRATION.md):
-# vocals.dll and libvocals.so for Linux x86_64 and aarch64, with the
-# half-rate modes unless HR=0, into build/shared-libs/ (Docker).
+# The codecs as a shared library any program can load: C, C++, Python, C#
+# (docs/INTEGRATION.md). Add HR=1 for DMR, YSF and NXDN (docs/PATENTS.md).
+#
+#   make linux HR=1     on Linux (a PC or a Raspberry Pi): build/linux/libvocals.so
+#   make windows HR=1   on Linux or WSL with MinGW-w64: build/windows/vocals.dll
+#                       (sudo apt install gcc-mingw-w64-x86-64)
+#
+# Each folder also gets the headers. Only the public voc_* functions are
+# exported (tools/vocals.map, tools/vocals.def).
+LINUX_DIR   ?= build/linux
+WINDOWS_DIR ?= build/windows
+MINGW       ?= x86_64-w64-mingw32-gcc
+SHARED_HDRS := include/voc_codec.h include/voc_ysf.h
+HR_NOTE      = $(if $(filter 1,$(HR)),, (no half-rate modes: add HR=1 for DMR, YSF and NXDN))
+
+linux:
+	@[ "$$(uname -s)" = Linux ] || [ "$(origin CC)" = "command line" ] || { echo "make linux runs on Linux (a PC, a Raspberry Pi, or WSL)."; exit 1; }
+	mkdir -p $(LINUX_DIR)
+	$(CC) $(CFLAGS) -fPIC -shared -s -Wl,--version-script=tools/vocals.map -o $(LINUX_DIR)/libvocals.so $(LIB_SRC) $(LDLIBS)
+	cp $(SHARED_HDRS) $(LINUX_DIR)/
+	@echo "built $(LINUX_DIR)/libvocals.so$(HR_NOTE)"
+
+windows:
+	@command -v $(MINGW) >/dev/null || { echo "make windows needs MinGW-w64: sudo apt install gcc-mingw-w64-x86-64 (Linux or WSL), or brew install mingw-w64 (Mac)."; exit 1; }
+	mkdir -p $(WINDOWS_DIR)
+	$(MINGW) $(CFLAGS) -D_USE_MATH_DEFINES -shared -static-libgcc -s -o $(WINDOWS_DIR)/vocals.dll $(LIB_SRC) tools/vocals.def -Wl,--out-implib,$(WINDOWS_DIR)/vocals.lib $(LDLIBS)
+	cp $(SHARED_HDRS) $(WINDOWS_DIR)/
+	@echo "built $(WINDOWS_DIR)/vocals.dll$(HR_NOTE)"
+
+# All three from a Mac or any machine with Docker, into build/shared-libs/:
+# windows-x86_64, linux-x86_64 and linux-aarch64 (a Raspberry Pi), with HR=1.
 shared-libs:
 	docker run --rm -v "$(CURDIR)":/src -w /src debian:bookworm sh tools/shared_libs.sh $(if $(filter 0,$(HR)),0,1)
 

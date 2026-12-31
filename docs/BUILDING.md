@@ -1,5 +1,8 @@
 # Building Omnivox yourself
 
+Want only the codecs, for a program of your own? See
+[INTEGRATION.md](INTEGRATION.md) instead.
+
 Omnivox is one Kotlin code base (`kmp/`) with a C codec library (`src/`),
 built for Android, desktop (macOS, Linux) and iPhone/iPad. You only need the
 tools for the platform you want. Each build checks for what it needs: it

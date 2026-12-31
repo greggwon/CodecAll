@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- docs/INTEGRATION.md. Put vocals.dll (Windows) or libvocals.so (Linux),
+       built with HR=1, in this folder; the build copies it next to the program. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net7.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="vocals.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="libvocals.so" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="libvocals.dylib" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

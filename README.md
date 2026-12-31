@@ -55,6 +55,12 @@ D-STAR (whose AMBE patents have expired) and Codec 2. See
 
 ## Build
 
+> **Using the codecs in your own program on Linux, a Raspberry Pi or
+> Windows?** [docs/INTEGRATION.md](docs/INTEGRATION.md) shows how: build the
+> shared library with `make linux HR=1`, or `make windows HR=1` in WSL, then
+> load it from Python, C# or C. It includes a ready-made YSF decoder and
+> working examples in `examples/python` and `examples/csharp`.
+
 ```sh
 make HR=1          # library, tools, tests
 make HR=1 test
