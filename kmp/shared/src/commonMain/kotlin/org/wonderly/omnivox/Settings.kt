@@ -18,6 +18,8 @@ object Settings {
     var txAgc by flag("txAgc", true)
     /** On a device with a PTT button (HardwarePtt.present): show the on-screen one too. */
     var screenPtt by flag("screenPttOnRadio", false)
+    /** The on-screen Push to Talk button on the right (right thumb) instead of the left. */
+    var pttOnRight by flag("pttOnRight", false)
     /**
      * What the car's (or headset's) play/pause button does: "connect"
      * (connect/disconnect), "mute" (mute/unmute) or "transmit" (PTT), as

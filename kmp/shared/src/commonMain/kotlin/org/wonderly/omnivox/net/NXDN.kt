@@ -203,8 +203,9 @@ class NXDNLink(host: String, port: Int, callsign: String, talkgroup: Int, radioI
             val src = (b[5].toInt() and 0xFF shl 8) or (b[6].toInt() and 0xFF)
             if (src != source) {
                 source = src
-                // NXDN IDs are their own plan, not DMR IDs: no radioid.net DMR lookup.
-                listener.talker("NXDN ID $src", 0)
+                // NXDN IDs are their own plan, not DMR IDs: Session looks
+                // them up in radioid.net's NXDN registry.
+                listener.talker("NXDN ID $src", src)
             }
             listener.frame(b.copyOfRange(10, 43), b[9].toInt() and 0xFF)
             if (b[9].toInt() and 0x08 != 0) {

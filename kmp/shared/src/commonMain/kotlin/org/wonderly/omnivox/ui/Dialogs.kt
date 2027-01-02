@@ -110,6 +110,18 @@ fun SettingsDialog(state: AppState, onDismiss: () -> Unit) {
                         }
                     }
                 }
+                if (!HardwarePtt.present || Settings.screenPtt) {
+                    // Left or right handed: which side the on-screen button sits on.
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Push to Talk button on the", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        for ((right, name) in listOf(false to "Left", true to "Right")) {
+                            Row(Modifier.clickable { Settings.pttOnRight = right }, verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(Settings.pttOnRight == right, { Settings.pttOnRight = right })
+                                Text(name, Modifier.padding(end = 8.dp), style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                    }
+                }
                 if (HardwarePtt.supported) {
                     HorizontalDivider()
                     PttButtonSection()

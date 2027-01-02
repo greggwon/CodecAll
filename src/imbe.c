@@ -182,7 +182,7 @@ static void reconstruct(const voc_imbe_state *s, int L, const int *b, float *lm)
     }
     predict(s, L, pred);
     for (i = 1; i <= 6; i++) {
-        float C[11];
+        float C[11] = {0}; /* every block has n >= 1; zeroed to keep GCC quiet */
         int n = J[i - 1];
         C[1] = R[i];
         for (k = 2; k <= n; k++, mm++) {
@@ -293,7 +293,7 @@ void voc_imbe_encode(voc_imbe_state *s, const voc_params *in,
     pos = 1;
     mm = 8;
     for (i = 1; i <= 6; i++) {
-        float C[11];
+        float C[11] = {0}; /* every block has n >= 1; zeroed to keep GCC quiet */
         int n = J[i - 1], j;
         for (k = 1; k <= n; k++) {
             C[k] = 0;

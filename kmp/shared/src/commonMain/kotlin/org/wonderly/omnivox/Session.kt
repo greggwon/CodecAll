@@ -260,7 +260,9 @@ class Session(val channel: Channel, val station: Station, private val password: 
         talker = t
         lastHeard.add(0, t)
         while (lastHeard.size > LAST_HEARD) lastHeard.removeAt(lastHeard.size - 1)
-        if (id != 0) RadioIDs.lookup(id) { t.user = it; t.lookUpQrz() } else t.lookUpQrz()
+        // NXDN's IDs are a plan of their own; DMR and P25 share DMR IDs.
+        val ids = if (channel.protocol == Protocol.NXDN) RadioIDs.NXDN else RadioIDs.DMR
+        if (id != 0) ids.lookup(id) { t.user = it; t.lookUpQrz() } else t.lookUpQrz()
     }
 
     /** PTT pressed: microphone -> encoder -> engine -> link until stopTransmit(). */

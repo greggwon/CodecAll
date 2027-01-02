@@ -16,13 +16,14 @@ import org.wonderly.omnivox.httpRequest
 
 /**
  * Callsign lookup for the numeric radio IDs DMR and P25 (which uses DMR
- * IDs) carry, from radioid.net's public user API
- * (https://radioid.net/api/dmr/user/?id=N). Main thread only.
+ * IDs) carry, and NXDN's own 16-bit IDs, from radioid.net's public user
+ * APIs (https://radioid.net/api/dmr/user/?id=N, .../api/nxdn/user/?id=N,
+ * the same reply): [DMR] and [NXDN]. Main thread only.
  *
  * radioid.net rate-limits its API, and a busy talkgroup brings a new ID
  * every few seconds, so lookups are frugal:
  *  - the [MAX_ENTRIES] most recently heard IDs are kept, on disk too
- *    (radioid.tsv in the cache folder), so regulars are never asked about
+ *    (radioid.tsv, radioid-nxdn.tsv in the cache folder), so regulars are never asked about
  *    again: registrations don't change for years. An ID that isn't
  *    registered is asked about again after a day;
  *  - one request at a time, at least [SPACING_MS] apart, newest ID first
@@ -32,9 +33,21 @@ import org.wonderly.omnivox.httpRequest
  *    queued IDs wait. The pause is saved, so a restart doesn't skip it.
  */
 @OptIn(ExperimentalTime::class)
-object RadioIDs {
+class RadioIDs private constructor(private val plan: String, private val file: String, private val pauseKey: String) {
     /** radioid.net's registration for an ID. */
     data class User(val callsign: String, val name: String, val place: String)
+
+    companion object {
+        val DMR = RadioIDs("dmr", "radioid.tsv", "radioidPausedUntil")
+        val NXDN = RadioIDs("nxdn", "radioid-nxdn.tsv", "radioidNxdnPausedUntil")
+
+        private const val MISSING_TTL = 24L * 3600
+        private const val SPACING_MS = 1500L
+        private const val MIN_BACKOFF_MS = 5 * 60_000L
+        private const val MAX_BACKOFF_MS = 30 * 60_000L
+        private const val MAX_QUEUE = 40
+        private const val MAX_ENTRIES = 100
+    }
 
     private class Entry(val user: User?, val at: Long)
 
@@ -49,15 +62,6 @@ object RadioIDs {
     private var saving = false
     private var backoffMs = 0L
 
-    private const val FILE = "radioid.tsv"
-    private const val MISSING_TTL = 24L * 3600
-    private const val SPACING_MS = 1500L
-    private const val MIN_BACKOFF_MS = 5 * 60_000L
-    private const val MAX_BACKOFF_MS = 30 * 60_000L
-    private const val PAUSE_KEY = "radioidPausedUntil"
-    private const val MAX_QUEUE = 40
-    private const val MAX_ENTRIES = 100
-
     private fun now() = Clock.System.now().epochSeconds
 
     /** The cached answer, or null if not known (yet). */
@@ -69,7 +73,7 @@ object RadioIDs {
             // The disk cache first, once; lookups queue meanwhile.
             loaded = true
             scope.launch {
-                val text = withContext(Dispatchers.IO) { CacheFiles.read(FILE)?.decodeToString() }
+                val text = withContext(Dispatchers.IO) { CacheFiles.read(file)?.decodeToString() }
                 // The file is least recently used first, like the map.
                 text?.lineSequence()?.forEach { line -> parseLine(line)?.let { (k, e) -> if (k !in cache) cache[k] = e } }
                 // Answer what arrived while loading, from the cache where possible.
@@ -122,18 +126,18 @@ object RadioIDs {
         if (worker?.isActive == true) return
         worker = scope.launch {
             // A pause from an earlier run still holds.
-            val until = Store.get(PAUSE_KEY)?.toLongOrNull() ?: 0L
+            val until = Store.get(pauseKey)?.toLongOrNull() ?: 0L
             val left = until - now()
             if (left > 0) delay(left * 1000)
             while (queue.isNotEmpty()) {
                 val id = queue.removeFirst()
-                val reply = withContext(Dispatchers.IO) { httpRequest("https://radioid.net/api/dmr/user/?id=$id") }
+                val reply = withContext(Dispatchers.IO) { httpRequest("https://radioid.net/api/$plan/user/?id=$id") }
                 if (reply == null || reply.status != 200) {
                     // Refused or unreachable: put it back and pause everything.
                     queue.addFirst(id)
                     backoffMs = (backoffMs * 2).coerceIn(MIN_BACKOFF_MS, MAX_BACKOFF_MS)
-                    Store.put(PAUSE_KEY, (now() + backoffMs / 1000).toString())
-                    println("radioid.net: ${reply?.status ?: "no answer"}; no lookups for ${backoffMs / 60_000} min")
+                    Store.put(pauseKey, (now() + backoffMs / 1000).toString())
+                    println("radioid.net $plan: ${reply?.status ?: "no answer"}; no lookups for ${backoffMs / 60_000} min")
                     delay(backoffMs)
                     continue
                 }
@@ -161,7 +165,7 @@ object RadioIDs {
                     append('\n')
                 }
             }
-            withContext(Dispatchers.IO) { CacheFiles.write(FILE, text.encodeToByteArray()) }
+            withContext(Dispatchers.IO) { CacheFiles.write(file, text.encodeToByteArray()) }
         }
     }
 

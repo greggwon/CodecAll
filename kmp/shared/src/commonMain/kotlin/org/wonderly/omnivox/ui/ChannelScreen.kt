@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -49,6 +50,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -103,6 +105,8 @@ fun ChannelScreen(
         modifier,
         topBar = {
             TopAppBar(
+                // Compact: as tall as its two title lines, not Material's 64 dp.
+                expandedHeight = if (compact) 48.dp else TopAppBarDefaults.TopAppBarExpandedHeight,
                 navigationIcon = {
                     if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Channels") }
                 },
@@ -150,13 +154,13 @@ fun ChannelScreen(
         val startInset = padding.calculateStartPadding(dir)
         // At least the fixed reserve, for a bar the system doesn't report.
         val endInset = maxOf(padding.calculateEndPadding(dir), if (upright) topEndReserve else 0.dp)
-        val gap = if (compact) 8.dp else 12.dp
+        val gap = if (compact) 4.dp else 12.dp
         // The connection, the station talking and Push to Talk stay put; only
         // Last heard (and the details after it) scrolls, under them.
         Column(
             Modifier.fillMaxSize().padding(
                 start = (if (upright) 0.dp else startInset) + 16.dp, end = (if (upright) 0.dp else endInset) + 16.dp,
-                top = padding.calculateTopPadding() + 4.dp,
+                top = padding.calculateTopPadding() + if (compact) 0.dp else 4.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(gap),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -178,8 +182,10 @@ fun ChannelScreen(
             // Last heard and the protocol details share the rest, as tabs.
             var tab by rememberSaveable { mutableStateOf(0) }
             SecondaryTabRow(selectedTabIndex = tab, modifier = Wide) {
-                Tab(tab == 0, onClick = { tab = 0 }, text = { Text("Last heard") })
-                Tab(tab == 1, onClick = { tab = 1 }, text = { Text("Details") })
+                // Compact: a shorter tab row than Material's 48 dp.
+                val tabH = if (compact) Modifier.height(28.dp) else Modifier
+                Tab(tab == 0, onClick = { tab = 0 }, tabH, text = { Text("Last heard") })
+                Tab(tab == 1, onClick = { tab = 1 }, tabH, text = { Text("Details") })
             }
             // The newest station goes in at the top, but a lazy list keeps the
             // row that was showing in view, which leaves the newcomer just out
@@ -301,7 +307,9 @@ private fun NowTalking(session: Session?, compact: Boolean, onOpen: (Talker) -> 
     val t = live ?: session?.lastHeard?.firstOrNull()?.takeIf { session.status == Session.Status.CONNECTED }
     val txAt = session?.txStarted
     BoxWithConstraints(
-        Wide.height(if (compact) 108.dp else 150.dp).clip(RoundedCornerShape(if (compact) 16.dp else 20.dp))
+        // As tall as what it shows (a floor keeps it from jumping between
+        // Listening and a talker), not a fixed block with space above and below.
+        Wide.heightIn(min = if (compact) 72.dp else 112.dp).clip(RoundedCornerShape(if (compact) 16.dp else 20.dp))
             .clickable(enabled = t != null && txAt == null) { t?.let(onOpen) }
             .background(
                 when {
@@ -310,7 +318,7 @@ private fun NowTalking(session: Session?, compact: Boolean, onOpen: (Talker) -> 
                     else -> MaterialTheme.colorScheme.surfaceContainer
                 }
             )
-            .padding(if (compact) 12.dp else 18.dp),
+            .padding(horizontal = if (compact) 12.dp else 18.dp, vertical = if (compact) 6.dp else 12.dp),
     ) {
         if (txAt != null) {
             // Your own audio on the received audio's scale: the same graph and
@@ -407,7 +415,7 @@ private fun NowTalking(session: Session?, compact: Boolean, onOpen: (Talker) -> 
 
 @Composable
 private fun PushToTalk(session: Session?, compact: Boolean) {
-    // The radio's own PTT button takes the big button's place: one line instead.
+    // The radio's own PTT button takes the big button's place: nothing shown.
     val onScreen = !HardwarePtt.present || Settings.screenPtt
     val can = session?.canTransmit == true
     val tx = session?.transmitting == true
@@ -451,10 +459,9 @@ private fun PushToTalk(session: Session?, compact: Boolean) {
         }
         Text(
             when {
-                tx -> if (onScreen) "Transmitting · release to stop" else "Transmitting · release PTT to stop"
+                tx -> "Transmitting · release to stop"
                 session?.txError != null -> session.txError!!
                 session?.txNeeds != null -> session.txNeeds!!
-                can && !onScreen -> "Hold the radio's PTT button to talk"
                 can -> "Hold to talk" + if (desktopKeys) " (or hold the space bar)" else ""
                 else -> "Push to talk"
             },
@@ -462,22 +469,34 @@ private fun PushToTalk(session: Session?, compact: Boolean) {
             color = if (session?.txError != null && !tx) Failed else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+    // Left or right handed (Settings): the button goes on that side.
+    val right = Settings.pttOnRight
     if (!onScreen) {
-        Row(Wide, verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(32.dp).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.Mic, null, Modifier.size(18.dp), tint = fg)
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) { words() }
+        // The radio's PTT needs no room here: ON AIR above shows a
+        // transmission. Only say why it can't transmit, when it can't.
+        val why = session?.txError ?: session?.txNeeds
+        if (why != null && !tx) {
+            Text(
+                why, Wide, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                color = if (session?.txError != null) Failed else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     } else if (compact) {
         Row(Wide, verticalAlignment = Alignment.CenterVertically) {
-            button()
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) { words() }
+            if (!right) {
+                button()
+                Spacer(Modifier.width(14.dp))
+            }
+            Column(Modifier.weight(1f), horizontalAlignment = if (right) Alignment.End else Alignment.Start) { words() }
+            if (right) {
+                Spacer(Modifier.width(14.dp))
+                button()
+            }
         }
     } else {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        // At the screen's edge, not the content's (which stops at 640 dp), so
+        // a thumb reaches it holding a tablet.
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = if (right) Alignment.End else Alignment.Start) {
             button()
             Spacer(Modifier.height(6.dp))
             words()
